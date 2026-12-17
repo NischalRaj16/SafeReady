@@ -11,8 +11,8 @@ import { mountFirstAid } from './firstaid.mjs';
 import { mountAccount } from './account.mjs';
 import { mountProfile } from './profile.mjs';
 import { mountWeather,mountHomeWeather } from './weather.mjs';
-import { mountExplore } from './explore.mjs';
-import { mountChat } from './captain-chat.mjs';
+import { mountExplore, loadAtlas, loadOfficial, readCity, weatherFor } from './explore.mjs';
+import { mountChat, takeHandoff, detectMood } from './captain-chat.mjs';
 import { mountWellness, saveMoodEntry } from './wellness.mjs';
 import { streamAiChat } from './ai-stream.mjs';
 
@@ -24,7 +24,7 @@ const copy = {
     flow:'Understand · Calm · Guide · Connect', form:'What’s happening?', explain:'Type in English or Traditional Chinese, then select Get guidance. Voice input needs browser microphone support.',
     example:'For example, “The building shook and I can’t reach my family.”', quick:'Try a situation', chips:['Earthquake','Flooding','Lost on trail'],
     samples:['The building shook so hard, I’m really scared, and I can’t reach my brother.','The street is flooding and water is rising around me.','I am hiking alone and lost on a trail. I need help finding my location.'],
-    go:'Get guidance', privacy:'Typed descriptions stay on this device.', blank:'Describe your situation or choose an example.',
+    go:'Get guidance', privacy:'Safety steps run on this device. SafeReady may check English reports for emotional tone.', blank:'Describe your situation or choose an example.',
     numbers:'Emergency contacts', rescue:'Fire, ambulance & rescue', police:'Police assistance', dialer:'Opens your phone’s dialer.',
     updatesDesc:'Check reports from official sources.', shelterDesc:'Find listed earthquake shelters offline.',
     edit:'Edit my description', guidance:'Your guidance', heard:'What SafeReady understood', read:'Read aloud', silence:'Stop reading',
@@ -151,7 +151,7 @@ function showGuide(main,t) {
       </form></section><div id="result"></div></div>
     <aside><section class="card contacts-card"><div class="form-heading"><span class="tile amber">${icon('phone')}</span><h2>${t.numbers}</h2></div>
       ${[[119,t.rescue,'plus'],[110,t.police,'badge']].map(([n,label,i])=>`<a class="number-row" href="tel:${n}"><span class="number-icon">${icon(i)}</span><span>${label}</span><strong>${n}</strong></a>`).join('')}
-      <small>${t.dialer}</small></section>
+      <small>${t.dialer}</small></section><section class="card panic-autocall" id="urgent-contact"></section>
       <div class="card resource-card">${resource('updates','radio',t.updates,t.updatesDesc)}${resource('maps','pin',t.maps,lang==='zh'?'街道、步道、避難處所與離線地圖。':lang==='vi'?'Đường phố, đường mòn, nơi trú ẩn và bản đồ ngoại tuyến.':'Streets, trails, shelters and offline areas.')}${resource('shelters','house',t.shelters,t.shelterDesc)}${resource('firstaid','plus',t.firstaid,'')}</div>
       <details class="card more-tools"><summary>${t.moreTools}</summary><div class="resource-card">${resource('account','contacts',t.account,'')}${resource('profile','contacts',t.profile,'')}${Object.keys(extra).map((k,i)=>resource(k,['book','contacts','globe','message'][i],t[k],'')).join('')}</div><div class="role-option"><label>${lang==='zh'?'在臺身分':'I’m in Taiwan as'} <select id="role"></select></label><p class="hint" id="role-help"></p></div></details>
     </aside></div>`;
@@ -160,14 +160,27 @@ function showGuide(main,t) {
   select.value=profile||'0';select.onchange=()=>{profile=select.value;const k=roles[Number(profile)][2];$('#role-help').innerHTML=k?`<a href="#${k}">${t[k]}</a>`:'';};select.onchange();
   const input=$('#situation');input.value=activeQuick?activeQuick.label[lang==='zh'?1:lang==='vi'?2:0]:draft;
   input.addEventListener('input',()=>{emotionSequence++;draft=input.value; activeQuick=null; result=null; detectedEmotion=''; $('#validation').textContent=''; cleanupResult(); cleanupResult=()=>{}; stopGuidance(); $('#result').replaceChildren();});
-  dispose=mountVoice($('#voice'),input,lang);
+  const stopVoice=mountVoice($('#voice'),input,lang);
+  const stopDialer=mountTrustedDialer($('#urgent-contact'));
+  dispose=()=>{stopVoice();stopDialer();};
   $('#situation-form').addEventListener('submit',e=>{e.preventDefault(); draft=activeQuick?activeQuick.input:input.value.trim(); if(!draft){$('#validation').textContent=t.blank; input.focus();return;} result=classify(draft,lang);if(lang==='vi'&&activeQuick)result=applyQuickVietnamese(result,activeQuick);showResult(true);});
   if(lang==='vi'){const notice=document.createElement('p');notice.className='hint';notice.textContent='Chọn tình huống để nhận hướng dẫn tiếng Việt ngoại tuyến. Nhập tự do hiện được nhận diện bằng tiếng Anh hoặc tiếng Trung.';$('#voice').after(notice);}
   document.querySelectorAll('[data-sample]').forEach(button=>button.onclick=()=>{
     const q=quickSituations[Number(button.dataset.sample)]; input.value=q.label[lang==='zh'?1:lang==='vi'?2:0];input.dispatchEvent(new Event('input'));draft=q.input;activeQuick=q;
     result=classify(q.input,lang);if(lang==='vi')result=applyQuickVietnamese(result,q);showResult(true);
   });
-  if(result) showResult(false);
+  const handoff=takeHandoff();
+  if(handoff){
+    activeQuick=null;
+    draft=handoff.text||handoff.input||'';
+    input.value=draft;
+    result=classify(handoff.input||draft,lang,{personalSafety:handoff.kind==='personal'});
+    main.querySelector('.hero').hidden=true;
+    const resultHost=$('#result');
+    resultHost.dataset.handoff='true';
+    resultHost.parentElement.prepend(resultHost);
+    showResult(true);
+  }else if(result) showResult(false);
 }
 function resource(page,i,title,subtitle) {
   return `<a class="resource" href="#${page}"><span class="tile">${icon(i)}</span><span><strong>${title}</strong><small>${subtitle}</small></span>${icon('chevron')}</a>`;
@@ -175,6 +188,7 @@ function resource(page,i,title,subtitle) {
 function showResult(focus) {
   cleanupResult();stopGuidance();
   const t=copy[lang], r=result, el=$('#result'), urgent=r.urgency==='immediate';
+  const police=r.sources.some(source=>source.url.startsWith('https://english.police.gov.taipei/'));
   const tags=[...r.labels.hazards,...r.labels.needs];
   const support=`<section class="support"><h3>${t.calm}</h3><p>${esc(r.support)}</p>
     <button class="btn" type="button" id="ground">${t.calmStart}</button><p id="ground-text" role="status"></p></section>`;
@@ -183,7 +197,7 @@ function showResult(focus) {
   el.innerHTML=`<article class="card result-card ${urgent?'urgent':''}"><div class="cat-reply"><img src="./assets/captain-cat-happy.png" alt="" width="64" height="64"><strong>${t.catReply}</strong></div><div class="inline"><span class="tile">${icon('list')}</span><h2 id="result-heading" tabindex="-1">${t.guidance}</h2></div><strong class="urgency">${esc(r.labels.urgency)}</strong>
     <div class="reading"><h3>${t.heard}</h3><div class="tags">${(tags.length?tags:[t.unknown]).map(s=>`<span>${esc(s)}</span>`).join('')}</div>
     <button id="edit" class="text-btn">${t.edit}</button></div>${r.clarification?`<p>${esc(r.clarification)}</p>`:''}
-    ${checks}${support}
+    ${urgent?`<div class="inline">${police?`<a class="btn help-btn" href="tel:110">${esc(t.police)} · 110</a>`:`<a class="btn help-btn" href="tel:119">${esc(t.emergency)}</a>`}</div>`:''}${checks}${support}
     <section class="emotion-result" id="emotion-result" aria-live="polite"></section>
     <section class="cat-chat stack"><h3>${lang==='zh'?'問問貓隊長':lang==='vi'?'Hỏi Captain Cat':'Ask Captain Cat'}</h3><p class="hint">${lang==='zh'?'可以詢問上述步驟。AI 回覆可能出錯；緊急時請先遵照安全步驟並撥打 119。':lang==='vi'?'Hỏi về các bước ở trên. Câu trả lời AI có thể sai; khi khẩn cấp, làm theo các bước an toàn và gọi 119.':'Ask about the steps above. AI can be wrong; in immediate danger follow the safety steps and call 119.'}</p><label for="cat-question">${lang==='zh'?'你的問題':lang==='vi'?'Câu hỏi của bạn':'Your question'}</label><textarea id="cat-question" maxlength="1000" rows="2" placeholder="${lang==='zh'?'下一步該做什麼？':lang==='vi'?'Tôi nên làm gì tiếp theo?':'What should I do next?'}"></textarea><div id="cat-voice"></div><div class="inline"><label>${lang==='zh'?'AI 服務':lang==='vi'?'Dịch vụ AI':'AI service'} <select id="cat-provider"><option value="local">Local Ollama</option><option value="groq">Groq · verified account</option></select></label><button class="btn" id="cat-send" type="button">${lang==='zh'?'詢問':lang==='vi'?'Hỏi':'Ask'}</button></div><label id="cat-memory-wrap" hidden><input type="checkbox" id="cat-memory"> ${lang==='zh'?'使用已儲存的記憶（選用）':lang==='vi'?'Dùng thông tin đã lưu (tùy chọn)':'Use my saved memory (optional)'}</label><p id="cat-groq-note" class="hint" hidden>${lang==='zh'?'Groq 會收到您的描述與問題。':lang==='vi'?'Groq nhận mô tả và câu hỏi của bạn.':'Groq receives your report and question.'}</p><p id="cat-status" role="status"></p><div id="cat-answer" class="cat-answer" aria-live="polite"></div></section>
     ${soloTip?`<p>${soloTip}</p>`:''}
@@ -240,35 +254,141 @@ function showResult(focus) {
     finally{chatBusy=false;if(button.isConnected)button.removeAttribute('aria-busy');}
   };
   cleanupResult=()=>{chatAbort.abort();chatVoice();if(speaking)stopGuidance();};
-  showEmotionResult();
-  if(focus) $('#result-heading').focus();
-}
-async function showEmotionResult(){
-  const sequence=++emotionSequence, box=$('#emotion-result');
-  if(!box)return;
-  if(lang!=='en'){
-    box.textContent=lang==='zh'?'Lena 的情緒模型目前只支援英文；不會從此文字推測情緒。':'Mô hình cảm xúc của Lena chỉ hỗ trợ tiếng Anh; không suy đoán cảm xúc từ văn bản này.';
-    return;
+  showEmotionResult(chatAbort.signal);
+  if(focus){
+    const heading=$('#result-heading');
+    heading.focus({preventScroll:true});
+    el.scrollIntoView({block:'start'});
   }
-  if(activeQuick){box.textContent='The sample situation is illustrative. Describe your own situation to check emotion.';return;}
-  box.textContent='Checking emotional tone with Lena’s local English model… First use may take up to a minute; safety guidance above is ready.';
-  try{
-    const response=await fetch('/api/emotion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:draft,language:'en'})});
-    if(!response.ok)throw Error();
-    const data=await response.json();
-    if(sequence!==emotionSequence||!box.isConnected)return;
-    if(!['Calm','Anger','Sadness','Anxiety','Panic'].includes(data.emotion))throw Error();
-    const suggestions={Calm:'Keep following the safety steps at your own pace.',Anger:'It may help to pause before deciding the next safe step.',Sadness:'You can contact someone you trust when it is safe.',Anxiety:'Focus on one immediate, practical step at a time.',Panic:'If you are in danger, use the emergency contact above. Then focus on one step at a time.'};
-    box.replaceChildren();
-    const heading=document.createElement('h3');heading.textContent='Emotional tone · '+data.emotion;
-    const note=document.createElement('p');note.textContent='Lena’s RoBERTa model suggests this tone from your English text. It can be wrong and does not assess physical safety.';
-    const tip=document.createElement('p');tip.textContent=suggestions[data.emotion];
-    detectedEmotion=data.emotion;
-    const mood=box.closest('.result-card')?.querySelector('.cat-reply img');
-    if(mood)mood.src=`./assets/captain-cat-${data.emotion.toLowerCase()}.png`;
-    box.append(heading,note,tip);
-  }catch{if(sequence===emotionSequence&&box.isConnected)box.textContent='Emotion check unavailable. Your safety guidance above is still ready.';}
 }
+function mountTrustedDialer(host){
+  host.setAttribute('aria-labelledby','urgent-contact-heading');
+  host.innerHTML=`<h2 id="urgent-contact-heading">Trusted contact</h2>
+    <p>Save a number on this device for moments when you want someone with you.</p>
+    <label for="urgent-contact-input">Trusted contact number</label>
+    <input type="tel" id="urgent-contact-input" inputmode="tel" autocomplete="off">
+    <div class="inline">
+      <button type="button" class="btn" id="contact-save">Save number</button>
+      <a class="btn btn-primary" id="contact-dial" hidden>Open dialer</a>
+      <button type="button" class="btn" id="contact-countdown" disabled>Open dialer in 5 seconds</button>
+      <button type="button" class="btn" id="contact-cancel" hidden>Cancel countdown</button>
+    </div>
+    <p>The phone may ask you to confirm the call. For urgent rescue in Taiwan, use 119.</p>
+    <p id="contact-status" role="status"></p>`;
+  const field=$('#urgent-contact-input'), dial=$('#contact-dial'), start=$('#contact-countdown');
+  const cancel=$('#contact-cancel'), status=$('#contact-status');
+  const normalize=raw=>raw.trim().replace(/[ ()-]/g,'');
+  const valid=number=>/^\+?\d{6,15}$/.test(number);
+  let saved='', timer=null;
+  try{saved=normalize(localStorage.getItem('sr-urgent-contact')||'');}catch{}
+  if(!valid(saved))saved='';
+  field.value=saved;
+  const update=()=>{
+    dial.hidden=!saved;
+    if(saved)dial.href='tel:'+saved;
+    else dial.removeAttribute('href');
+    start.disabled=!saved||timer!==null;
+  };
+  const stopCountdown=(message='')=>{
+    if(timer!==null)clearInterval(timer);
+    timer=null;
+    cancel.hidden=true;
+    status.textContent=message;
+    update();
+  };
+  $('#contact-save').onclick=()=>{
+    const number=normalize(field.value);
+    stopCountdown();
+    if(number&&!valid(number)){
+      status.textContent='Enter a valid phone number with area or country code where needed.';
+      field.focus();
+      return;
+    }
+    try{
+      if(number)localStorage.setItem('sr-urgent-contact',number);
+      else localStorage.removeItem('sr-urgent-contact');
+    }catch{
+      status.textContent='This browser could not save the number.';
+      return;
+    }
+    saved=number;
+    field.value=number;
+    status.textContent=saved?'Trusted contact saved on this device.':'Trusted contact removed.';
+    update();
+  };
+  const cancelIfRunning=()=>{if(timer!==null)stopCountdown('Countdown cancelled.');};
+  field.oninput=cancelIfRunning;
+  dial.onclick=()=>stopCountdown('Complete the call in your phone app.');
+  cancel.onclick=cancelIfRunning;
+  start.onclick=()=>{
+    if(!saved||timer!==null)return;
+    const deadline=Date.now()+5000;
+    const tick=()=>{
+      if(!host.isConnected||document.hidden){cancelIfRunning();return;}
+      const seconds=Math.ceil((deadline-Date.now())/1000);
+      if(seconds<=0){
+        stopCountdown('Dialer requested. Tap Open dialer if it does not appear.');
+        location.href=dial.href;
+        return;
+      }
+      status.textContent=`Opening the dialer for ${saved} in ${seconds} seconds.`;
+    };
+    timer=setInterval(tick,1000);
+    cancel.hidden=false;
+    update();
+    tick();
+  };
+  const visibility=()=>{if(document.hidden)cancelIfRunning();};
+  document.addEventListener('visibilitychange',visibility);
+  update();
+  return ()=>{cancelIfRunning();document.removeEventListener('visibilitychange',visibility);};
+}
+
+async function showEmotionResult(signal){
+  const sequence=++emotionSequence, box=$('#emotion-result');
+  detectedEmotion='';
+  if(!box||activeQuick)return;
+  const suggestions={
+    Calm:'Follow the steps above one at a time.',
+    Anger:'If you are physically safe, give yourself a moment before deciding what to do next.',
+    Sadness:'If you are safe, consider telling someone you trust what you need right now.',
+    Anxiety:'Focus on one step. If you are safe, notice where your feet touch the ground.',
+    Panic:'If you are in danger, focus on the first safety step. If you are safe, feel your feet on the ground and let your breath slow at a comfortable pace.'
+  };
+  const renderSupport=(emotion)=>{
+    if(signal.aborted||sequence!==emotionSequence||!box.isConnected)return;
+    detectedEmotion=emotion||'';
+    const tip=document.createElement('p');
+    tip.textContent=suggestions[emotion]||'If you feel overwhelmed, focus on the first safety step above. You can reach someone you trust when it is safe.';
+    box.replaceChildren(tip);
+    if(emotion){
+      const cat=box.closest('.result-card')?.querySelector('.cat-reply img');
+      if(cat)cat.src=`./assets/captain-cat-${emotion.toLowerCase()}.png`;
+    }
+    if(emotion==='Panic'){
+      const contact=document.createElement('button');
+      contact.type='button';
+      contact.className='btn';
+      contact.textContent='Open trusted contact';
+      contact.onclick=()=>{
+        $('#urgent-contact-input').focus();
+        $('#urgent-contact').scrollIntoView({block:'nearest'});
+      };
+      box.append(contact);
+    }
+  };
+  const moods={panic:'Panic',anxiety:'Anxiety',anger:'Anger',stress:'Anxiety',sadness:'Sadness'};
+  const reported=detectMood(draft);
+  renderSupport(moods[reported]);
+  if(lang!=='en'||reported)return;
+  try{
+    const response=await fetch('/api/emotion',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(20000)]),body:JSON.stringify({text:draft,language:'en',localOnly:true})});
+    if(!response.ok)return;
+    const {emotion}=await response.json();
+    if(Object.hasOwn(suggestions,emotion))renderSupport(emotion);
+  }catch{}
+}
+
 function clearReminder(){clearTimeout(reminderTimer);reminderAt=0;renderReminder();}
 function renderReminder(){
   const el=$('#follow-up'),button=$('#remind'),zh=lang==='zh';
@@ -291,7 +411,15 @@ $('#install').onclick=async()=>{
   await prompt.prompt();
 };
 window.addEventListener('appinstalled',()=>{installPrompt=null;$('#install').hidden=true;});
-window.addEventListener('hashchange',()=>{render();$('#main').focus({preventScroll:true});window.scrollTo(0,0);});
+function showRoute(){
+  if(route()==='guide')window.__closeCaptainChat?.();
+  render();
+  if($('#result[data-handoff]'))return;
+  $('#main').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showRoute);
+window.addEventListener('sr-guide-handoff',showRoute);
 window.addEventListener('online',status);window.addEventListener('offline',status);
 render();
 // Persistent floating Captain Cat popup (mental health, general English chat, and travel/food search) on every page.
@@ -307,15 +435,16 @@ render();
       <img src="./assets/captain-cat.webp" alt="" width="28" height="28"><span>Ask Captain Cat</span>
     </button>`;
   const popup=$('#chat-popup'),fab=$('#chat-fab'),closeBtn=$('#chat-popup-close'),body=$('#chat-popup-body');
-  let mounted=false,atlasCache=null,officialCache=null;
+  let mounted=false;
   const ensureMounted=()=>{
     if(mounted)return;
     mounted=true;
-    const getAtlas=()=>(atlasCache ||= fetch('./assets/attractions.json').then(r=>r.json()).catch(()=>({places:[]})));
-    const getOfficial=()=>(officialCache ||= fetch('./assets/attractions-official.json').then(r=>r.json()).catch(()=>({rows:[]})));
-    let picks=[];
-    getAtlas().then(a=>{picks=a.places||[];});
-    mountChat(body,'en',()=>({rows:getOfficial(),picks,from:{lat:25.033,lon:121.565},cityName:'Taipei',located:false,day:null}));
+    mountChat(body,'en',async()=>{
+      const atlas=await loadAtlas();
+      const city=atlas.cities.find(item=>item.id===readCity())||atlas.cities[0];
+      return {rows:loadOfficial().catch(()=>({rows:[]})),picks:atlas.places,from:city,cityName:city.name[0],located:false,day:null,
+        forecast:(request,options)=>weatherFor(atlas,city,request,options)};
+    });
   };
   const setOpen=(open,initialAsk)=>{
     if(open)ensureMounted();
@@ -331,6 +460,7 @@ render();
     }
   };
   window.__openCaptainChat=(initialAsk)=>setOpen(true,initialAsk);
+  window.__closeCaptainChat=()=>setOpen(false);
   fab.onclick=()=>setOpen(popup.hidden);
   closeBtn.onclick=()=>setOpen(false);
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.hidden)setOpen(false);});
@@ -338,8 +468,8 @@ render();
 if('serviceWorker' in navigator) {
   const priorController=navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(priorController&&route()==='home'){
-      try{if(sessionStorage.getItem('sr-refreshed-v42'))return;sessionStorage.setItem('sr-refreshed-v42','1');}catch{}
+    if(priorController){
+      try{if(sessionStorage.getItem('sr-refreshed-v46'))return;sessionStorage.setItem('sr-refreshed-v46','1');}catch{}
       location.reload();
     }
   });

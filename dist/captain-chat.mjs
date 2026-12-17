@@ -43,23 +43,23 @@ export const TOPICS = {
 // Kinds of food: words people type, official CuisineClasses codes, and words in restaurant names.
 // The codes have no published labels in the data; each was read from the restaurants that carry it, so names are used too.
 export const FOOD = {
-  vegetarian: { say: ['vegetarian', 'vegan', 'an chay', 'do chay', 'mon chay', 'quan chay', 'ăn chay', 'đồ chay', 'món chay', 'quán chay', '素食', '蔬食'], codes: [201], names: ['素食', '蔬食', '素'] },
-  seafood: { say: ['seafood', 'fish', 'hai san', 'hải sản', '海鮮'], codes: [107], names: ['海鮮', '活魚', '活蝦', '漁'] },
+  vegetarian: { say: ['vegetarian', 'vegan', 'vegeterian', 'vegatarian', 'veggie', 'an chay', 'do chay', 'mon chay', 'quan chay', 'ăn chay', 'đồ chay', 'món chay', 'quán chay', '素食', '蔬食'], codes: [201], names: ['素食', '蔬食', '素'] },
+  seafood: { say: ['seafood', 'seefood', 'sea food', 'fish', 'hai san', 'hải sản', '海鮮'], codes: [107], names: ['海鮮', '活魚', '活蝦', '漁'] },
   hotpot: { say: ['hot pot', 'hotpot', 'lẩu', '火鍋', '鍋物'], codes: [106], names: ['火鍋', '鍋物', '麻辣鍋'] },
-  beefnoodle: { say: ['beef noodle', 'beef noodles', 'mi bo', 'mì bò', '牛肉麵'], codes: [113], names: ['牛肉麵'] },
-  noodles: { say: ['noodle', 'noodles', 'ăn mì', 'tô mì', 'bún', '麵'], codes: [113], names: ['麵'] },
-  dumplings: { say: ['dumpling', 'dumplings', 'xiaolongbao', 'xiao long bao', 'soup dumplings', 'há cảo', 'sủi cảo', 'bánh bao', '小籠包', '餃子', '湯包'], codes: [], names: ['餃', '湯包', '小籠'] },
-  cafe: { say: ['coffee', 'cafe', 'café', 'ca phe', 'cà phê', '咖啡'], codes: [103], names: ['咖啡', 'café', 'cafe', 'coffee'] },
-  dessert: { say: ['dessert', 'desserts', 'sweet', 'sweets', 'shaved ice', 'bubble tea', 'tráng miệng', 'chè', 'đồ ngọt', 'trà sữa', '甜點', '豆花', '剉冰', '珍奶'], codes: [101], names: ['豆花', '冰', '甜', '芋圓'] },
+  beefnoodle: { say: ['beef noodle', 'beef noodles', 'beef noodel', 'beef noodels', 'mi bo', 'mì bò', '牛肉麵'], codes: [113], names: ['牛肉麵'] },
+  noodles: { say: ['noodle', 'noodles', 'noodel', 'noodels', 'ăn mì', 'tô mì', 'bún', '麵'], codes: [113], names: ['麵'] },
+  dumplings: { say: ['dumpling', 'dumplings', 'dumplin', 'dumplins', 'xiaolongbao', 'xiao long bao', 'soup dumplings', 'há cảo', 'sủi cảo', 'bánh bao', '小籠包', '餃子', '湯包'], codes: [], names: ['餃', '湯包', '小籠'] },
+  cafe: { say: ['coffee', 'coffe', 'coffeeshop', 'cafe', 'café', 'ca phe', 'cà phê', '咖啡'], codes: [103], names: ['咖啡', 'café', 'cafe', 'coffee'] },
+  dessert: { say: ['dessert', 'desserts', 'deserts', 'sweet', 'sweets', 'shaved ice', 'bubble tea', 'tráng miệng', 'chè', 'đồ ngọt', 'trà sữa', '甜點', '豆花', '剉冰', '珍奶'], codes: [101], names: ['豆花', '冰', '甜', '芋圓'] },
   snacks: { say: ['street food', 'snack', 'snacks', 'an vat', 'ăn vặt', '小吃'], codes: [100], names: ['小吃', '肉圓', '滷肉飯', '蚵仔'] },
-  japanese: { say: ['japanese', 'sushi', 'ramen', 'món nhật', 'đồ nhật', '日式', '日本料理', '壽司', '拉麵'], codes: [4], names: ['日式', '壽司', '拉麵', '丼'] },
-  korean: { say: ['korean', 'hàn quốc', 'món hàn', '韓式', '韓國'], codes: [5], names: ['韓'] },
+  japanese: { say: ['japanese', 'japenese', 'japnese', 'japanes', 'japanse', 'japanses', 'sushi', 'ramen', 'izakaya', 'udon', 'sashimi', 'tempura', 'món nhật', 'đồ nhật', '日式', '日本料理', '壽司', '拉麵'], codes: [4], names: ['日式', '壽司', '拉麵', '丼'] },
+  korean: { say: ['korean', 'korena', 'koren', 'hàn quốc', 'món hàn', '韓式', '韓國'], codes: [5], names: ['韓'] },
   bbq: { say: ['bbq', 'barbecue', 'grill', 'nướng', '燒烤', '燒肉'], codes: [105], names: ['燒烤', '燒肉', '炭烤'] },
   breakfast: { say: ['breakfast', 'brunch', 'an sang', 'ăn sáng', '早餐', '早午餐', 'soy milk'], codes: [], names: ['早餐', '早午餐', '豆漿'] },
   hakka: { say: ['hakka', 'khách gia', '客家'], codes: [], names: ['客家'] },
-  taiwanese: { say: ['taiwanese food', 'taiwanese', 'món đài loan', 'đồ ăn đài loan', '台菜', '臺菜'], codes: [], names: ['台菜', '臺菜', '古早味'] },
-  chinese: { say: ['chinese food', 'cantonese', 'sichuan', 'dim sum', 'món hoa', 'món quảng đông', 'tứ xuyên', '粵菜', '川菜', '港式', '中菜'], codes: [], names: ['粵菜', '川菜', '港式', '飲茶'] },
-  southeast: { say: ['southeast asian', 'indonesian', 'indonesia', 'thai', 'thailand', 'vietnamese', 'malaysian', 'singaporean', 'burmese', 'filipino',
+  taiwanese: { say: ['taiwanese food', 'taiwanese', 'taiwanes', 'taiwanse', 'món đài loan', 'đồ ăn đài loan', '台菜', '臺菜'], codes: [], names: ['台菜', '臺菜', '古早味'] },
+  chinese: { say: ['chinese food', 'chines', 'chinse', 'cantonese', 'sichuan', 'dim sum', 'món hoa', 'món quảng đông', 'tứ xuyên', '粵菜', '川菜', '港式', '中菜'], codes: [], names: ['粵菜', '川菜', '港式', '飲茶'] },
+  southeast: { say: ['southeast asian', 'indonesian', 'indonesia', 'indonesion', 'thai', 'thailand', 'vietnamese', 'vietnames', 'vietnamse', 'malaysian', 'singaporean', 'burmese', 'filipino',
     'đông nam á', 'món thái', 'đồ thái', 'món việt', 'món indonesia', 'đồ indonesia', 'món malaysia', '東南亞', '泰式', '泰國菜', '越南', '印尼', '南洋', '馬來'],
     codes: [], names: ['泰式', '泰國', '泰味', '雲泰', '打拋', '越南', '南洋', '印尼', '馬來', '星馬', '緬甸'] },
   international: { say: ['western', 'french', 'italian', 'european', 'fine dining', 'steak', 'beefsteak', 'pasta', 'pizza', 'món âu', 'món tây', 'món pháp', 'món ý', 'bít tết', 'bò bít tết', '西餐', '法式', '義式', '牛排'], codes: [98, 108], names: ['義式', '法式', '西餐', '牛排'] }
@@ -132,16 +132,20 @@ export function guideInput(message) {
   return english.length ? `${message} (${english.join(', ')})` : message;
 }
 // Hands a dangerous message over to the "I need help" page, which reads it and shows the safety steps.
+let pendingHandoff;
 export function handOff(kind, message) {
-  try { sessionStorage.setItem('sr-handoff', JSON.stringify({ kind, text: String(message).slice(0, 500), input: guideInput(message).slice(0, 2000), at: Date.now() })); } catch {}
+  pendingHandoff = { kind, text: String(message).slice(0, 500), input: guideInput(message).slice(0, 2000), at: Date.now() };
+  try { sessionStorage.setItem('sr-handoff', JSON.stringify(pendingHandoff)); } catch {}
 }
 export function takeHandoff(now = Date.now()) {
+  let data = pendingHandoff;
+  pendingHandoff = null;
   try {
     const raw = sessionStorage.getItem('sr-handoff');
     sessionStorage.removeItem('sr-handoff');
-    const data = raw && JSON.parse(raw);
-    return data && ['personal', 'danger'].includes(data.kind) && now - data.at < 60000 ? data : null;
-  } catch { return null; }
+    data ||= raw && JSON.parse(raw);
+  } catch {}
+  return data && ['personal', 'danger'].includes(data.kind) && now - data.at < 60000 ? data : null;
 }
 
 // "I feel good" assumes the person is fine. Anything that says otherwise goes to "I need help".
@@ -162,14 +166,19 @@ export const distress = (text, hasRequest) => DISTRESS.some(w => says(text, w)) 
 const MOOD_PATTERNS = [
   ['crisis', /\b(suicid\w*|kill myself|want to die|wanna die|end my life|end it all|hurt myself|self[- ]?harm|cut myself|no reason to live)\b/],
   ['panic', /\b(panic(king|ked)?|panic attack|heart racing|freaking out|can'?t calm down|hyperventilat\w*|losing control)\b/],
-  ['anxiety', /\b(anxious|anxiety|worried|worrying|nervous|on edge|restless|overthink(ing)?|dread(ing)?|uneasy)\b/],
+  ['anxiety', /\b(feel scared|i(?:'m| am) scared|anxious|anxiety|worried|worrying|nervous|on edge|restless|overthink(ing)?|dread(ing)?|uneasy)\b/],
   ['anger', /\b(angry|anger|mad|furious|frustrat(ed|ing)|irritat(ed|ing)|rage|pissed( off)?|annoyed|resentful)\b/],
   ['stress', /\b(stress(ed|ful)?|overwhelm(ed|ing)?|burn(ed|t)? out|burnout|too much pressure|can'?t cope|exhausted|drained)\b/],
-  ['sadness', /\b(sad|depress(ed|ing|ion)?|feeling down|feel down|hopeless|lonely|alone|empty|crying|cry|heartbroken|miserable|unhappy|grief|grieving)\b/]
+  ['sadness', /\b(sad|depress(ed|ing|ion)?|worthless|feeling down|feel down|hopeless|lonely|alone|empty|crying|cry|heartbroken|miserable|unhappy|grief|grieving)\b/]
 ];
 export function detectMood(text) {
   const s = String(text || '').toLowerCase();
   for (const [mood, re] of MOOD_PATTERNS) if (re.test(s)) return mood;
+  const folded = fold(s);
+  if (/想自殺|不想活|傷害自己|tu tu|muon chet|tu lam hai/.test(folded)) return 'crisis';
+  if (/恐慌|驚恐|hoang loan|hoang so/.test(folded)) return 'panic';
+  if (/焦慮|緊張|lo lang|bat an/.test(folded)) return 'anxiety';
+  if (/難過|傷心|buon ba|co don/.test(folded)) return 'sadness';
   return null;
 }
 
@@ -215,37 +224,86 @@ function says(text, word) {
   return new RegExp('(^|[^a-z])' + word.replace(/ /g, '\\s+') + '($|[^a-z])').test(fold(text));
 }
 
+function isNegated(text, word) {
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (/[^\x00-\x7f]/.test(word)) {
+    if (new RegExp('(?:不要吃|不想吃|不能吃|不要|不吃|別吃|別|除了|避開)\\s*' + escRe(word)).test(text)) return true;
+    const fWord = fold(word);
+    if (!/^[a-z ]+$/.test(fWord)) {
+      return new RegExp('(?:^|[,.;!?]\\s*|\\s)(?:khong|tranh|dung|ngoai tru|bo)\\s+(?:an\\s+|mon\\s+|do\\s+)?(?:[a-z]+\\s+(?:or|and|va|hay)\\s+)?' + escRe(fWord).replace(/ /g, '\\s+') + '($|[^a-z])').test(fold(text));
+    }
+    return false;
+  }
+  const wPat = escRe(word).replace(/ /g, '\\s+');
+  return new RegExp('(?:^|[,.;!?]\\s*|\\s)(?:not|no|without|except|excluding|exclude|avoid|skip|non[- ]?|don\'?t\\s+(?:want|like|eat)|do\\s+not\\s+(?:want|like|eat)|rather\\s+not|anything\\s+but|khong|tranh|dung|ngoai tru|bo)\\s+(?:any\\s+|eating\\s+|eat\\s+|the\\s+|an\\s+|mon\\s+|do\\s+)?(?:[a-z]+\\s+(?:or|and|va|hay)\\s+)?' + wPat + '($|[^a-z])').test(fold(text));
+}
+
+const TRANSIT_RE = /\b(how\s+(?:to|do\s+i|can\s+i)\s+(?:travel|get|go|reach)|how long (?:does|will) it take to (?:get|go|travel)|directions?\s+(?:to|from)|route\s+(?:to|from)|which\s+(?:mrt|bus|train|line)|take\s+(?:the\s+)?(?:mrt|bus|train))\b|\bfrom\s+.{2,60}\s+to\s+.{2,60}|怎麼去|如何前往|搭什麼車|捷運怎麼搭|đi như thế nào|chỉ đường/i;
+function parseTransit(message) {
+  const raw = String(message || '').trim().slice(0, 500);
+  if (!TRANSIT_RE.test(raw)) return null;
+  let origin = '', destination = '';
+  const fromTo = raw.match(/\bfrom\s+([^?.!,;]+?)\s+to\s+([^?.!,;]+)/i);
+  if (fromTo) {
+    origin = fromTo[1].trim();
+    destination = fromTo[2].trim();
+  } else {
+    const toMatch = raw.match(/(?:travel|get|go|reach|directions?|route|mrt|bus|train|line|walk|drive)\s+(?:to|for)\s+([^?.!,;]+?)(?:\s+from\s+([^?.!,;]+))?(?:[?.!,;]|$)/i);
+    if (toMatch) {
+      destination = toMatch[1].trim();
+      if (toMatch[2]) origin = toMatch[2].trim();
+    }
+    if (!origin) {
+      const fromAfter = raw.match(/(?:^|[?.!,;\s])from\s+([^?.!,;]+?)(?:[?.!,;]|$)/i);
+      if (fromAfter) origin = fromAfter[1].trim();
+    }
+  }
+  if (!destination) destination = raw.match(/(?:怎麼去|如何前往|chỉ đường đến|đến)\s*([^?？!！,，]+)/i)?.[1].trim() || '';
+  const modeSuffix = /\s+by (?:mrt|metro|train|bus|car|bike|bicycle|public transit|public transport)\s*$/i;
+  return { origin: origin.replace(modeSuffix, ''), destination: destination.replace(modeSuffix, '') };
+}
+
 // Reads a message into topics, a place, and preferences. Pure and testable.
 export function understand(message) {
   const text = String(message || '').normalize('NFC').toLowerCase().slice(0, 500);
   const topics = Object.keys(TOPICS).filter(id => TOPICS[id].say.some(word => says(text, word)));
-  const foodKinds = Object.keys(FOOD).filter(id => FOOD[id].say.some(word => says(text, word)));
+  const excludedFoodKinds = Object.keys(FOOD).filter(id => FOOD[id].say.some(word => isNegated(text, word)));
+  const foodKinds = Object.keys(FOOD).filter(id => !excludedFoodKinds.includes(id) && FOOD[id].say.some(word => says(text, word)));
   if (foodKinds.includes('beefnoodle')) foodKinds.splice(foodKinds.indexOf('noodles'), foodKinds.includes('noodles') ? 1 : 0);
   // A kind of food Captain Cat has no list for ("Mexican food", "món Ấn Độ"): say so instead of quietly ignoring it.
-  const NOT_A_CUISINE = /^(good|local|street|fast|sea|the|some|nice|cheap|any|healthy|best|famous|delicious|tasty|great|hot|spicy|real|traditional|authentic|night|more|other|your|my|for|eat|ăn|ngon|gì|nào|rẻ|nhẹ|đường phố|địa phương|đặc sản)$/;
+  const NOT_A_CUISINE = /^(good|local|street|fast|sea|star|starred|michelin|the|some|nice|cheap|any|healthy|best|famous|delicious|tasty|great|hot|spicy|real|traditional|authentic|night|more|other|your|my|for|eat|not|no|without|except|avoid|ăn|ngon|gì|nào|rẻ|nhẹ|đường phố|địa phương|đặc sản)$/;
   let unknownFood = null;
-  if (!foodKinds.length) {
+  if (!foodKinds.length && !excludedFoodKinds.length) {
     const m = text.match(/\b([a-z]+)\s+(?:food|cuisine|dishes|restaurants?)\b/) || text.match(/(?:món|đồ ăn|quán)\s+([a-zà-ỹ]+(?:\s+độ)?)/);
     if (m && !NOT_A_CUISINE.test(m[1])) unknownFood = m[1];
   }
-  if ((foodKinds.length || unknownFood) && !topics.includes('food')) topics.push('food');
+  if ((foodKinds.length || unknownFood || excludedFoodKinds.length) && !topics.includes('food')) topics.push('food');
   const michelin = /michelin|bib gourmand|米其林|必比登/.test(text);
   const starred = /\bstars?\b|starred|fine dining|sang trọng|cao cấp|sao michelin|nhà hàng sao|星級|摘星|一星|二星|三星/.test(text);
   // "sea" inside "sea waves" is still a beach; but "山" alone inside a place name like 陽明山 should not add hiking twice.
   let place = null, center = null;
   for (const [city, words, point] of PLACES) if (words.some(w => says(text, w))) { place = city; center = point || null; break; }
-  const danger = EXTRA_DANGER.some(w => says(text, w)) || distress(text, topics.length > 0) || (() => {
-    const r = classify(text, 'en');
-    return r.hazards.length > 0 || r.needs.includes('rescue') || r.needs.includes('immediate_safety');
-  })();
+  const safety = classify(guideInput(text), 'en');
+  const danger = EXTRA_DANGER.some(w => says(text, w)) || distress(text, topics.length > 0)
+    || safety.hazards.length > 0 || safety.needs.includes('rescue') || safety.needs.includes('immediate_safety');
   const personal = personalSafety(message);
   const mood = personal ? null : detectMood(text);
+  const foldedText = fold(text);
+  const hasIndoorWord = /\b(indoor|indoors|inside|place|places|spot|spots|activity|activities)\b|trong nha|室內/.test(foldedText);
+  const hasOtherTopic = topics.some(t => t !== 'indoor');
+  const weather = !personal && !danger && !hasIndoorWord && !hasOtherTopic && !PLAN_WORDS.test(text) &&
+    /\b(weather|forecast|temperature|temp|humidity|rain|raining|rainy|umbrella|sunny|cloudy|windy)\b|thoi tiet|nhiet do|du bao|troi mua|天氣|氣溫|溫度|預報|下雨|會下雨/.test(foldedText);
+  const weatherDay = /\b(day after tomorrow)\b|ngay kia|後天/.test(foldedText) ? 2
+    : /\btomorrow\b|ngay mai|明天/.test(foldedText) ? 1 : 0;
+  const transit = !personal && !danger && !weather ? parseTransit(message) : null;
+  if (weather || transit) { topics.splice(0, topics.length); if (transit) foodKinds.splice(0, foodKinds.length); }
+  const outsideList = /\b(outside\s+(the\s+)?list|beyond\s+(the\s+)?list|off\s+(the\s+)?list|not\s+(in|on)\s+(the\s+)?list|other\s+than\s+(the\s+)?list|more\s+options|other\s+places|other\s+restaurants|anything\s+else)\b|ngoai\s+danh\s+sach|清單外|清單以外|名單外|名單以外|其他推薦/.test(foldedText);
   // Activities in the order they were asked for; food counts once, wherever its first food word is.
   const at = id => Math.min(...(id === 'food' ? [TOPICS.food.say, ...foodKinds.map(k => FOOD[k].say)] : [TOPICS[id].say]).map(w => firstAt(text, w)).filter(x => x >= 0));
   const order = topics.filter(id => id !== 'indoor').sort((a, b) => at(a) - at(b));
   const times = timesFor(text, order, at);
-  const plan = !personal && (order.length > 1 || PLAN_WORDS.test(text)) && order.length > 0;
-  return { plan, times: personal ? {} : times, unknownFood: personal ? null : unknownFood, order: personal ? [] : order, topics: personal ? [] : topics, foodKinds: personal ? [] : foodKinds, michelin: (michelin || starred) && !personal, starred: starred && !personal, place, center, danger: danger && !personal && mood !== 'crisis', personal, mood, near: /\b(near|nearby|close|closest)\b|gần|gan day|附近|最近/.test(text), free: /\bfree\b|miễn phí|mien phi|免費/.test(text) };
+  const plan = !personal && !transit && (order.length > 1 || PLAN_WORDS.test(text)) && order.length > 0;
+  return { plan, times: personal ? {} : times, unknownFood: personal || transit ? null : unknownFood, order: personal ? [] : order, topics: personal ? [] : topics, foodKinds: personal ? [] : foodKinds, excludedFoodKinds: personal || transit ? [] : excludedFoodKinds, weather, weatherDay, transit, outsideList: !personal && outsideList, michelin: (michelin || starred) && !personal, starred: starred && !personal, place, center, danger: danger && !personal && (safety.urgency === 'immediate' || !mood), personal, mood, near: /\b(near|nearby|close|closest)\b|gần|gan day|附近|最近/.test(text), free: /\bfree\b|miễn phí|mien phi|免費/.test(text) };
 }
 
 // The kind of place a Chinese name describes, in the reader's language ("🏖️ Beach"), or a plain "📍 Attraction".
@@ -327,6 +385,9 @@ export function foodKindOf(row) {
 // Places to eat: Captain Cat's MICHELIN picks first (Taipei and New Taipei only), then official restaurants by distance.
 export function recommendFood({ restaurants = [], michelin = [], request, from, limit = 5 }) {
   const kinds = request.foodKinds || [];
+  const excluded = request.excludedFoodKinds || [];
+  // Directory categories do not establish whether a menu meets an ingredient exclusion.
+  if (request.unknownFood || excluded.includes('seafood')) return [];
   let start = request.center || from;
   if (request.place && !request.center) {  // distances from the middle of the named city, not from where the user is
     const inCity = restaurants.filter(r => toZh(r[2]).includes(request.place));
@@ -338,6 +399,7 @@ export function recommendFood({ restaurants = [], michelin = [], request, from, 
     : Object.keys(MICHELIN_CITIES).filter(c => distanceKm(start.lat, start.lon, MICHELIN_CITIES[c].lat, MICHELIN_CITIES[c].lon) < 30);
   // Everyday meals: Bib Gourmand (good value). Stars only when asked for, best first.
   const stars = michelin.filter(m => cities.includes(m.city) && (!kinds.length || kinds.some(k => m.food.includes(k))) &&
+      (!excluded.length || !excluded.some(k => m.food.includes(k))) &&
       (request.starred ? m.award !== 'bib' : m.award === 'bib'))
     .sort((a, b) => AWARD_RANK[b.award] - AWARD_RANK[a.award]);
   const chosen = stars.slice(0, request.michelin ? limit : 3).map(pick => ({ kind: 'michelin', pick }));
@@ -346,6 +408,7 @@ export function recommendFood({ restaurants = [], michelin = [], request, from, 
   for (const row of restaurants) {
     if (request.place && !toZh(row[2]).includes(request.place)) continue;
     if (/公司|商行|工廠|工作室|農會|食品|加工|批發|超市|mart/i.test(row[1])) continue;  // businesses and shops, not places to eat
+    if (excluded.length && foodMatch(excluded, row)) continue;
     if (kinds.length ? !foodMatch(kinds, row) : row[6].length && row[6].every(c => c === 115 || c === 116)) continue;  // 115/116: local products and gift shops
     const km = distanceKm(start.lat, start.lon, row[4], row[5]);
     if (!request.place && km > 30) continue;
@@ -495,8 +558,8 @@ for (const [lang, show, place] of [['en', 'Chinese name, to show locals or taxi 
 // Four brains: offline keywords, Ollama on this computer, Google Gemini, Groq.
 Object.assign(COPY.en, { basic: 'Offline · keywords', ollama: 'AI · Ollama (on this computer)', gemini: 'AI · Google Gemini', groq: 'AI · Groq',
   aiNote: 'Ollama runs on this computer: your message stays here. Places always come from the official lists; the AI only reads your request and writes the answer.',
-  geminiNote: 'Gemini sends your message, the places found and the weather to Google (and Mem0 if enabled; no location is sent). On the free tier Google may use this to improve its products. Places always come from the official lists.',
-  groqNote: 'Groq sends your message, the places found and the weather to Groq (and Mem0 if enabled; no location is sent). Places always come from the official lists.' });
+  geminiNote: 'Gemini sends your message, the places found and the weather to Google (and Mem0 if enabled; no location is sent). On the free tier Google may use this to improve its products. Recommendations use the app’s lists first. Groq may search online for additional options or directions.',
+  groqNote: 'Groq sends your message, the places found and the weather to Groq (and Mem0 if enabled; no location is sent). Recommendations use the app’s lists first. Groq may search online for additional options or directions.' });
 Object.assign(COPY.vi, { basic: 'Ngoại tuyến · từ khóa', ollama: 'AI · Ollama (trên máy này)', gemini: 'AI · Google Gemini', groq: 'AI · Groq',
   aiNote: 'Ollama chạy trên máy này: tin nhắn không gửi đi đâu. Địa điểm luôn lấy từ danh sách chính thức; AI chỉ đọc yêu cầu và viết câu trả lời.',
   geminiNote: 'Gemini gửi tin nhắn, các địa điểm tìm được và thời tiết tới Google (và Mem0 nếu bật; không gửi vị trí). Với gói miễn phí, Google có thể dùng dữ liệu này để cải thiện sản phẩm. Địa điểm luôn lấy từ danh sách chính thức.',
@@ -529,8 +592,8 @@ Object.assign(COPY.vi, { switching: 'Đang chuyển sang chế độ “Tôi c�
 Object.assign(COPY.en, {
   unknown: 'I’m here with you 🐾 You can tell me how you’re feeling (anxious, stressed, panicking, angry, sad), ask a general question, or ask for a calm place nearby.',
   mentalHealth: {
-    panic: { lead: 'You are safe right now. Panic feels intense, and it will pass.',
-      steps: ['Breathe in slowly for 4 seconds, hold for 4, and breathe out for 6.', 'Look around and name 3 things you can see, 2 things you can touch, and 1 sound you hear.', 'Drop your shoulders, unclench your jaw, and take one slow sip of water if you have some.'] },
+    panic: { lead: 'That sounds intense. Let’s take one step at a time.',
+      steps: ['If it feels comfortable, sit somewhere steady and let your breathing slow gently.', 'Look around and name 3 things you can see, 2 things you can touch, and 1 sound you hear.', 'Drop your shoulders, unclench your jaw, and take one slow sip of water if you have some.'] },
     anxiety: { lead: 'It’s okay to feel anxious. Let’s slow things down one small step at a time.',
       steps: ['Take three slow, steady breaths—longer on the exhale than the inhale.', 'Separate what needs action right now from what can wait until later today.', 'Pick one tiny, doable thing for the next 10 minutes (water, fresh air, or a quiet seat).'] },
     anger: { lead: 'Feeling angry or frustrated is valid. Give yourself a moment before reacting.',
@@ -539,8 +602,8 @@ Object.assign(COPY.en, {
       steps: ['Pause for 60 seconds and take five slow breaths.', 'Write down the top one or two things that actually matter today and let the rest wait.', 'Drink some water, stretch your neck and shoulders, and give yourself permission to rest.'] },
     sadness: { lead: 'I’m really sorry you’re feeling down. You don’t have to force yourself to be cheerful.',
       steps: ['Be gentle with yourself today—low energy is okay.', 'If you can, get a little daylight, a warm drink, or sit somewhere peaceful.', 'Consider sending a short message to someone you trust, even just to say hi.'] },
-    crisis: { lead: 'You matter, and you don’t have to go through this alone. Please reach out to someone who can support you right now:',
-      steps: ['Taiwan 24h Peace of Mind Hotline (Ministry of Health): call 1925.', 'Taiwan Lifeline (24h): call 1995 · Teacher Chang Hotline: 1980.', 'If you are in immediate physical danger, call 119 (ambulance) or 110 (police), or go to the nearest hospital or 24-hour convenience store.'] }
+    crisis: { lead: 'I’m glad you told me. This sounds painful, and you deserve support right now.',
+      steps: ['If you have already hurt yourself or might act soon, call 119 in Taiwan now.', 'If you can, get near someone you trust and move away from anything you might use to hurt yourself.', 'You can also call Taiwan’s 24-hour support line at 1925. Are you in immediate danger right now?'] }
   },
   calmHint: 'If a gentle change of scenery helps, or if you need urgent support:',
   unsafeHint: 'If you feel unsafe or something happened:', call110: 'Call police 110', tellSomeone: 'Message someone',
@@ -578,8 +641,8 @@ export function tipsFor(request, day, lang = 'en', month = new Date().getMonth()
 }
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const directions = (lat, lon) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=transit`;
-const directionsTo = text => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(text)}&travelmode=transit`;
+const directions = (lat, lon) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=${mode}`;
+const directionsTo = (text, origin = '', mode = 'transit') => `https://www.google.com/maps/dir/?api=1${origin ? `&origin=${encodeURIComponent(origin)}` : ''}&destination=${encodeURIComponent(text)}&travelmode=transit`;
 let restaurantData, michelinData;
 const loadJson = url => fetch(url).then(r => { if (!r.ok) throw Error(url); return r.json(); });
 export const loadRestaurants = () => (restaurantData ||= loadJson('./assets/restaurants-official.json').catch(e => { restaurantData = null; throw e; }));
@@ -588,7 +651,7 @@ export const loadMichelin = () => (michelinData ||= loadJson('./assets/michelin-
 // The chat card. getContext() returns { rows: Promise, picks, from:{lat,lon}, cityName, located, day }.
 export function mountChat(host, lang, getContext) {
   const t = chatText(lang), abort = new AbortController();
-  let brain = 'groq', userId = 'safeready-guest';
+  let brain = 'groq', userId = 'safeready-guest', lastRequest = null, lastTransit = null, awaitingCrisisCheck = false;
   try {
     brain = localStorage.getItem('sr-chat-brain') || 'groq';
     userId = localStorage.getItem('sr-mem0-uid') || '';
@@ -626,21 +689,78 @@ export function mountChat(host, lang, getContext) {
 
   const suggestions = () => `<div class="chat-examples">${['😮‍💨 I feel anxious', '💓 Having a panic attack', '😤 Feeling stressed', '🌧️ I feel sad', '🌿 ' + t.what.nature].map(label => `<button type="button" class="chip" data-ask="${esc(label)}">${esc(label)}</button>`).join('')}</div>
     <p class="hint">${esc(t.unsafeHint)} <a href="#guide">${esc(t.helpBtn)}</a></p>`;
+  const weatherLabel = (code, l) => {
+    const k = code === 0 ? 0 : code <= 3 ? 1 : code <= 48 ? 2 : code <= 67 ? 3 : code <= 77 ? 4 : code <= 82 ? 5 : code <= 86 ? 6 : code <= 99 ? 7 : 8;
+    return ({ en: ['Clear', 'Cloudy', 'Fog', 'Rain', 'Snow', 'Showers', 'Snow showers', 'Thunderstorm', 'Conditions'],
+      zh: ['晴朗', '多雲', '霧', '降雨', '降雪', '陣雨', '陣雪', '雷雨', '天氣'],
+      vi: ['Trời quang', 'Nhiều mây', 'Sương mù', 'Mưa', 'Tuyết', 'Mưa rào', 'Tuyết rào', 'Dông', 'Thời tiết'] })[l]?.[k] || 'Conditions';
+  };
+  const language = lang === 'zh' ? '繁體中文' : lang === 'vi' ? 'Tiếng Việt' : 'English';
+  const formatReply = value => esc(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n+/g, '<br>');
+  const sourceLinks = sources => (sources || []).filter(source => /^https:\/\//i.test(source.url)).map(source =>
+    `<li><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title || source.url)} ↗</a></li>`).join('');
+  async function answerWeather(request, ctx, pending) {
+    const cwa = '<a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener noreferrer">CWA ↗</a>';
+    try {
+      const forecast = await ctx.forecast?.(request, { signal: abort.signal });
+      const d = forecast?.day;
+      if (!d || ![d.min, d.max, d.code].every(Number.isFinite)) throw Error('forecast unavailable');
+      const place = forecast.label[lang === 'zh' ? 1 : lang === 'vi' ? 2 : 0] || areaName(request.place, lang);
+      const range = `${Math.round(d.min)}–${Math.round(d.max)} °C`;
+      const rain = Number.isFinite(d.rain) ? `${d.rain}%` : '—';
+      const current = request.weatherDay === 0 && Number.isFinite(forecast.current?.temp) ? Math.round(forecast.current.temp) + ' °C' : '';
+      const cond = weatherLabel(d.code, lang);
+      const msg = lang === 'zh' ? `${place} ${d.date}：${cond}，${range}，降雨機率 ${rain}。${current ? '目前 ' + current + '。' : ''}`
+        : lang === 'vi' ? `${place}, ${d.date}: ${cond}, ${range}, khả năng mưa ${rain}.${current ? ' Hiện tại ' + current + '.' : ''}`
+        : `${place}, ${d.date}: ${cond}, ${range}, ${rain} chance of rain.${current ? ' Currently ' + current + '.' : ''}`;
+      pending.innerHTML = `<p>${esc(msg)}</p><p class="hint">Open-Meteo · ${cwa}</p>`;
+    } catch {
+      if (abort.signal.aborted) return;
+      const fail = lang === 'zh' ? '目前無法取得天氣預報，請查看中央氣象署。'
+        : lang === 'vi' ? 'Hiện chưa tải được dự báo. Bạn có thể xem dự báo chính thức từ CWA.'
+        : 'I couldn’t load that forecast. You can check Taiwan’s official forecasts and warnings below.';
+      pending.innerHTML = `<p>${esc(fail)}</p><p class="hint">${cwa}</p>`;
+    }
+  }
+  async function answerTransit(request, pending, message) {
+    const { origin, destination } = request.transit;
+    if (!destination) {
+      pending.textContent = lang === 'zh' ? '你要前往哪裡？也可以告訴我出發地。' : lang === 'vi' ? 'Bạn muốn đi đâu? Bạn cũng có thể cho biết điểm xuất phát.' : 'Where would you like to go? Include your starting point if you know it.';
+      return;
+    }
+    const mode = /\b(walk|walking|on foot)\b/i.test(message) ? 'walking' : /\b(drive|driving|by car)\b/i.test(message) ? 'driving' : 'transit';
+    const mapsUrl = directionsTo(`${destination}, Taiwan`, origin ? `${origin}, Taiwan` : '', mode);
+    const mapsLink = `<p><a class="btn" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></p>`;
+    const startingPoint = lang === 'zh' ? '告訴我你的出發地，我可以幫你查路線。' : lang === 'vi' ? 'Hãy cho mình biết điểm xuất phát để tìm tuyến đường.' : 'Where are you starting from?';
+    if (!origin) {
+      const taipei101 = /^taipei 101(?: observatory)?$|^臺北101$|^台北101$/i.test(destination);
+      const arrival = lang === 'zh' ? '搭捷運淡水信義線（紅線）到台北101／世貿站，從 4 號出口出站。'
+        : lang === 'vi' ? 'Đi MRT tuyến đỏ đến ga Taipei 101/World Trade Center, lối ra số 4.'
+        : 'Take the MRT Red Line to Taipei 101/World Trade Center and use Exit 4.';
+      pending.innerHTML = `${taipei101 && mode === 'transit' ? `<p>${esc(arrival)} <a href="https://www.taipei-101.com.tw/en/access" target="_blank" rel="noopener noreferrer">Taipei 101 ↗</a></p>` : ''}<p>${esc(startingPoint)}</p>${mapsLink}`;
+      lastTransit = { destination, message };
+      return;
+    }
+    pending.innerHTML = mapsLink;
+    if (brain !== 'groq') return;
+    try {
+      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
+        body: JSON.stringify({ mode: 'route', provider: brain, language, text: message, origin, destination }) });
+      if (!response.ok) return;
+      const data = await response.json();
+      const links = sourceLinks(data.sources);
+      if (data.text && links) pending.innerHTML = `<p>${formatReply(data.text)}</p><ul>${links}</ul>${mapsLink}`;
+    } catch {}
+  }
   async function answerFood(request, ctx, pending, message) {
     let restaurants, michelin;
     try { [restaurants, michelin] = await Promise.all([loadRestaurants(), loadMichelin()]); } catch { pending.innerHTML = `<p>${esc(t.none)}</p>`; return; }
-    let results = recommendFood({ restaurants: restaurants.rows, michelin: michelin.picks, request, from: ctx.from });
-    let kind = request.foodKinds[0];
-    const honest = [];
-    if (!results.length && kind && !request.michelin) {  // nothing of that kind: say so, then show places to eat anyway
-      honest.push(t.foodFallback(t.foodKind[kind]));
-      results = recommendFood({ restaurants: restaurants.rows, michelin: michelin.picks, request: { ...request, foodKinds: [] }, from: ctx.from });
-      kind = null;
-    }
-    if (request.unknownFood) honest.push(t.unknownFood(request.unknownFood));
+    const results = recommendFood({ restaurants: restaurants.rows, michelin: michelin.picks, request, from: ctx.from });
+    const kind = request.foodKinds[0];
+    const wantOutside = brain === 'groq' && (request.outsideList || !results.length);
     const where = request.place ? t.inPlace(areaName(request.place, lang)) : ctx.located ? t.near : t.around(ctx.cityName);
-    if (!results.length) { pending.innerHTML = `<p>${esc(request.michelin ? t.noMichelinHere : t.foodNone)}</p>${request.michelin ? '' : suggestions()}`; return; }
-    const cards = `<ul class="chat-results">${results.map(r => {
+    if (!results.length && !wantOutside) { pending.innerHTML = `<p>${esc(request.michelin ? t.noMichelinHere : t.foodNone)}</p>`; return; }
+    const cards = results.length ? `<ul class="chat-results">${results.map(r => {
       if (r.kind === 'michelin') {
         const city = areaName(r.pick.city, 'en');
         return `<li><strong lang="en">${esc(r.pick.name)}</strong><small class="michelin">${esc(t.award[r.pick.award])} · ${esc(areaName(r.pick.city, lang))} · ${esc(t.foodKind[r.pick.food[0]])}</small>
@@ -651,23 +771,25 @@ export function mountChat(host, lang, getContext) {
       const label = `${k ? '🍽️ ' + t.foodKind[k] + ' · ' : ''}${lang === 'zh' ? city + town : areaName(city, lang)} · ${t.distance(r.km)}`;
       return `<li><strong lang="${lang === 'zh' || !romanized ? 'zh-Hant' : lang}">${esc(title)}</strong>${lang !== 'zh' ? `<small class="zh-name" lang="zh-Hant" title="${esc(t.showLocals)}">${esc(zh)}</small>` : ''}
         <small>${esc(label)}</small><a href="${directions(lat, lon)}" target="_blank" rel="noopener noreferrer">${esc(t.maps)} ↗</a></li>`;
-    }).join('')}</ul>`;
+    }).join('')}</ul>` : '';
     const hasStars = results.some(r => r.kind === 'michelin');
     const notes = [hasStars ? t.michelinNote(michelin.checked) : '', results.some(r => r.kind === 'restaurant') ? t.restaurantNote : ''].filter(Boolean);
-    const basic = `${honest.map(x => `<p class="hint">${esc(x)}</p>`).join('')}<p>${esc(t.foodFound(kind ? t.foodKind[kind] : '', where))}</p>${cards}<ul class="chat-tips">${notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    const basic = `<p>${esc(t.foodFound(kind ? t.foodKind[kind] : '', where))}</p>${cards}<ul class="chat-tips">${notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <div class="chat-examples"><button type="button" class="chip" data-ask="${esc(TOPICS.nightmarket.icon + ' ' + t.what.nightmarket)}">${TOPICS.nightmarket.icon} ${esc(t.what.nightmarket)}</button></div>`;
     if (brain === 'basic') { pending.innerHTML = basic; return; }
     try {
       const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
-        body: JSON.stringify({ mode: 'concierge', provider: brain, userId, language: lang === 'zh' ? '繁體中文' : lang === 'vi' ? 'Tiếng Việt' : 'English', text: message,
+        body: JSON.stringify({ mode: 'concierge', allowOutside: wantOutside, area: request.place ? areaName(request.place, 'en') : ctx.cityName, provider: brain, userId, language: lang === 'zh' ? '繁體中文' : lang === 'vi' ? 'Tiếng Việt' : 'English', text: message,
           places: results.map(r => r.kind === 'michelin' ? { name: r.pick.name, type: chatText('en').award[r.pick.award] + ', ' + r.pick.cuisine, area: areaName(r.pick.city, 'en') }
             : { name: (r.row[9] ? r.row[9] + ' (' + r.row[1] + ')' : r.row[1]), type: 'restaurant' + (foodKindOf(r.row) ? ', ' + chatText('en').foodKind[foodKindOf(r.row)] : ''), area: r.row[2] + r.row[3], km: Math.round(r.km) }),
-          tips: [...honest, ...notes].slice(0, 6) }) });
+          tips: notes }) });
       if (!response.ok) throw Error();
       const data = await response.json();
-      pending.innerHTML = `<p>${esc(data.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n+/g, '<br>')}</p>${cards}<small class="hint">AI · ${esc(data.provider)}</small>`;
+      pending.innerHTML = `${wantOutside ? cards : ''}<p>${formatReply(data.text)}</p>${wantOutside ? `<ul>${sourceLinks(data.sources)}</ul>` : cards}<small class="hint">AI · ${esc(data.provider)}</small>`;
     } catch {
-      if (!abort.signal.aborted) pending.innerHTML = `<p class="hint">${esc(t.aiFail)}</p>${basic}`;
+      if (abort.signal.aborted) return;
+      if (!results.length) { pending.innerHTML = `<p class="hint">${esc(t.aiFail)}</p><p>${esc(request.michelin ? t.noMichelinHere : t.foodNone)}</p>${request.michelin ? '' : suggestions()}`; return; }
+      pending.innerHTML = `<p class="hint">${esc(t.aiFail)}</p>${basic}`;
     }
   }
   // One stop of a plan, ready to show here and in "Your day plan".
@@ -675,12 +797,12 @@ export function mountChat(host, lang, getContext) {
     if (r.kind === 'michelin') return { slot, icon: '🍽️', title: r.pick.name, label: `${t.award[r.pick.award]} · ${areaName(r.pick.city, lang)} · ${t.foodKind[r.pick.food[0]]}`,
       maps: directionsTo(r.pick.name + ', ' + areaName(r.pick.city, 'en') + ', Taiwan'), more: r.pick.url };
     if (r.kind === 'restaurant') {
-      const [, zh, city, town, lat, lon, , , , romanized] = r.row, k = foodKindOf(r.row);
+      const [, zh, city, town, lat, lon, , , , romanized, photo] = r.row, k = foodKindOf(r.row);
       return { slot, icon: '🍽️', title: lang === 'zh' ? zh : romanized || zh, zh: lang === 'zh' ? '' : zh,
-        label: `${k ? t.foodKind[k] + ' · ' : ''}${lang === 'zh' ? city + town : areaName(city, lang)}`, maps: directions(lat, lon) };
+        label: `${k ? t.foodKind[k] + ' · ' : ''}${lang === 'zh' ? city + town : areaName(city, lang)}`, photo, maps: directions(lat, lon) };
     }
     const n = displayName(r, topic, lang), [lat, lon] = r.kind === 'pick' ? [r.pick.lat, r.pick.lon] : [r.row[4], r.row[5]];
-    return { slot, icon: TOPICS[topic].icon, title: n.title, zh: n.zh || '', label: n.area || t.one[topic], maps: directions(lat, lon) };
+    return { slot, icon: TOPICS[topic].icon, title: n.title, zh: n.zh || '', label: n.area || t.one[topic], photo: r.kind === 'pick' ? r.pick.photo : null, maps: directions(lat, lon) };
   }
   async function answerPlan(request, ctx, pending, message) {
     let rows, restaurants = { rows: [] }, michelin = { picks: [] };
@@ -705,14 +827,15 @@ export function mountChat(host, lang, getContext) {
     const after = `${tips.length ? `<ul class="chat-tips">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${warning ? `<div class="chat-examples"><button type="button" class="chip" data-ask="${esc(TOPICS.indoor.icon + ' ' + t.what.indoor)}">${TOPICS.indoor.icon} ${esc(t.what.indoor)}</button></div>` : ''}
       ${ctx.showPlan ? `<p><button type="button" class="btn see-plan">${esc(t.planSee)}</button></p>` : ''}`;
-    const show = lead => {
+    const show = (lead, publish = false) => {
       pending.innerHTML = `${lead}${extras}${stops.length < Math.min(request.order.length, 3) ? `<p class="hint">${esc(t.planPart)}</p>` : ''}${list}${after}`;
       if (ctx.showPlan) {
-        ctx.showPlan(stops, message, [warning, ...notes].filter(Boolean));
+        if (publish) ctx.showPlan(stops, message, [warning, ...notes].filter(Boolean));
         pending.querySelector('.see-plan').onclick = () => document.querySelector('.plan-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
-    if (brain === 'basic') { show(`<p>${esc(t.planMade)}</p>`); return; }
+    show(`<p>${esc(t.planMade)}</p>`, true);
+    if (brain === 'basic') return;
     // AI mode: the model writes the plan in words; the stops, times and links stay exactly as found.
     try {
       const en = chatText('en'), day = ctx.day;
@@ -731,44 +854,81 @@ export function mountChat(host, lang, getContext) {
     }
   }
   async function answerMood(mood, message, pending) {
-    const mh = t.mentalHealth?.[mood] || t.mentalHealth.anxiety;
-    const calmChips = `<p class="hint">${esc(t.calmHint || t.unsafeHint)}</p><div class="chat-examples">${['nature', 'indoor', 'art'].map(id => `<button type="button" class="chip" data-ask="${esc(TOPICS[id].icon + ' ' + t.what[id])}">${TOPICS[id].icon} ${esc(t.what[id])}</button>`).join('')}</div>
-      <p class="inline">${mood === 'crisis' ? '<a class="btn help-btn" href="tel:1925">📞 Call 1925</a><a class="btn" href="tel:119">📞 Call 119</a>' : ''}<a class="btn" href="#guide">${esc(t.helpBtn)}</a></p>`;
-    const offline = `<p><strong>${esc(mh.lead)}</strong></p><ul class="chat-tips">${mh.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>${calmChips}`;
-    if (brain === 'basic') { pending.innerHTML = offline; return; }
+    const mh = t.mentalHealth?.[mood] || COPY.en.mentalHealth[mood];
+    let contact;
+    if (mood === 'panic') {
+      try { contact = localStorage.getItem('sr-urgent-contact')?.replace(/[\s()-]/g, ''); } catch {}
+    }
+    const trusted = contact && /^\+?\d{7,15}$/.test(contact)
+      ? `<a class="btn" href="tel:${contact}">Call trusted contact</a>` : '';
+    const actions = mood === 'crisis'
+      ? '<p class="inline"><a class="btn help-btn" href="tel:119">Call 119</a><a class="btn" href="tel:1925">Call 1925</a></p>'
+      : `<p class="inline">${trusted}<a class="btn" href="#connect">${esc(t.tellSomeone)}</a><a class="btn" href="#guide">${esc(t.helpBtn)}</a></p>`;
+    pending.innerHTML = `<p><strong>${esc(mh.lead)}</strong></p><ul class="chat-tips">${mh.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>${actions}`;
+    if (mood === 'crisis') awaitingCrisisCheck = true;
+    if (brain === 'basic' || mood === 'crisis') return;
     try {
       const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
-        body: JSON.stringify({ mode: 'mental_health', provider: brain, userId, mood, language: 'English', text: message }) });
-      if (!response.ok) throw Error();
+        body: JSON.stringify({ mode: 'mental_health', provider: brain, mood, language, text: message }) });
+      if (!response.ok) return;
       const data = await response.json();
-      pending.innerHTML = `<p>${esc(data.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n+/g, '<br>')}</p><small class="hint">AI · ${esc(data.provider)}</small>${calmChips}`;
-    } catch {
-      if (!abort.signal.aborted) pending.innerHTML = offline;
-    }
+      if (data.text) pending.innerHTML = `<p>${formatReply(data.text)}</p><small class="hint">AI · ${esc(data.provider)}</small>${actions}`;
+    } catch {}
   }
   async function answer(message) {
     add('me', `<p>${esc(message)}</p>`);
-    const request = understand(message), ctx = getContext();
+    const request = understand(message);
+    const crisisFollowup = awaitingCrisisCheck && /^(?:yes|yeah|i am|no|nope|not sure)[.!]?$/i.test(message.trim());
+    awaitingCrisisCheck = false;
+    if (crisisFollowup) {
+      if (/^(?:no|nope)\b/i.test(message.trim()) && !/^not sure/i.test(message.trim())) {
+        add('bot', '<p>Thank you for telling me. Would you be able to call someone you trust and ask them to stay with you or check in? You can also call Taiwan’s 24-hour support line at <a href="tel:1925">1925</a>.</p>');
+      } else {
+        add('bot urgent', '<p>Call <a href="tel:119">119</a> now if you’re in Taiwan. If you can, ask someone nearby to call or stay with you while help is on the way.</p>');
+      }
+      return;
+    }
+    const followOrigin = lastTransit && message.match(/^from\s+(.+?)[?.!]*$/i);
+    if (followOrigin && !request.danger && !request.personal && !request.mood) {
+      request.transit = { origin: followOrigin[1], destination: lastTransit.destination };
+      message = `${lastTransit.message} From ${followOrigin[1]}`.slice(0, 500);
+    }
+    lastTransit = null;
     // Danger: say so, keep the call buttons here, and switch to the "I need help" page with the message already read.
     const switchToHelp = (kind, lead) => {
       handOff(kind, message);
       const card = add('bot urgent', `<p><strong>${esc(lead)}</strong></p><p class="switching">🆘 ${esc(t.switching)}</p>
-        <p class="inline"><a class="btn help-btn" href="tel:${kind === 'personal' ? 110 : 119}">📞 ${esc(kind === 'personal' ? t.call110 : t.call)}</a><a class="btn" href="#guide">${esc(t.helpBtn)} →</a><button type="button" class="btn stay">${esc(t.stay)}</button></p>`);
-      const timer = setTimeout(() => { if (host.isConnected) location.hash = '#guide'; }, 1500);
-      card.querySelector('.stay').onclick = () => { clearTimeout(timer); try { sessionStorage.removeItem('sr-handoff'); } catch {} card.querySelector('.switching').textContent = t.stayed; card.querySelector('.stay').remove(); };
-      abort.signal.addEventListener('abort', () => clearTimeout(timer));
+        <p class="inline"><a class="btn help-btn" href="tel:${kind === 'personal' ? 110 : 119}">📞 ${esc(kind === 'personal' ? t.call110 : t.call)}</a><a class="btn" href="#guide">${esc(t.helpBtn)} →</a></p>`);
+      if (location.hash === '#guide') window.dispatchEvent(new Event('sr-guide-handoff'));
+      else location.hash = '#guide';
     };
     const personalCard = () => switchToHelp('personal', t.personal);
     const dangerCard = () => switchToHelp('danger', t.danger);
     if (request.personal) { personalCard(); return; }
     if (request.danger) { dangerCard(); return; }
     const pending = add('bot', `<div class="chat-thinking" aria-label="${esc(t.thinking)}"><span></span><span></span><span></span></div>`);
+    if (request.transit) return answerTransit(request, pending, message);
+    if (request.mood && !request.weather && (request.mood === 'crisis' || !request.topics.length)) return answerMood(request.mood, message, pending);
+    if (request.weather) {
+      let context;
+      try { context = await getContext(); } catch {}
+      return answerWeather(request, context || {}, pending);
+    }
+    if (request.outsideList && !request.topics.length && lastRequest) {
+      Object.assign(request, {
+        topics: [...lastRequest.topics], foodKinds: [...lastRequest.foodKinds], excludedFoodKinds: [...lastRequest.excludedFoodKinds],
+        place: request.place || lastRequest.place, center: request.center || lastRequest.center,
+        michelin: request.michelin || lastRequest.michelin, starred: request.starred || lastRequest.starred,
+        unknownFood: request.unknownFood || lastRequest.unknownFood
+      });
+      message = lastRequest.message;
+    }
     if (request.mood && !request.topics.length) return answerMood(request.mood, message, pending);
     if (!request.topics.length && brain !== 'basic') {
       // The rules did not understand: ask the AI to read the message (safety, mental health, general reply, or activity).
       try {
         const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
-          body: JSON.stringify({ mode: 'understand', provider: brain, userId, language: 'English', text: message }) });
+          body: JSON.stringify({ mode: 'understand', provider: brain, userId, language, text: message }) });
         if (!response.ok) throw Error();
         const ai = (await response.json()).understanding;
         if (ai.safety === 'personal') { pending.remove(); personalCard(); return; }
@@ -776,13 +936,25 @@ export function mountChat(host, lang, getContext) {
         if (ai.mood && ai.mood !== 'none' && !ai.topics.length) return answerMood(ai.mood, message, pending);
         request.topics = ai.topics;
         if (ai.place && !request.place) { const known = PLACES.find(([zh]) => zh === ai.place); request.place = ai.place; request.center = known?.[2] || null; }
-        if (!request.topics.length) { pending.innerHTML = `<p>${esc(ai.reply || t.unknown).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n+/g, '<br>')}</p>${suggestions()}`; return; }
+        if (!request.topics.length) {
+          let replyText = ai.reply;
+          if (!replyText) {
+            const genRes = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
+              body: JSON.stringify({ mode: 'general', provider: brain, userId, language: lang === 'zh' ? '繁體中文' : lang === 'vi' ? 'Tiếng Việt' : 'English', text: message }) });
+            if (genRes.ok) replyText = (await genRes.json()).text;
+          }
+          pending.innerHTML = `<p>${esc(replyText || t.unknown).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n+/g, '<br>')}</p>${suggestions()}`;
+          return;
+        }
       } catch {
         if (abort.signal.aborted) return;
         pending.innerHTML = `<p class="hint">${esc(t.aiFail)}</p><p>${esc(t.unknown)}</p>${suggestions()}`; return;
       }
     }
     if (!request.topics.length) { pending.innerHTML = `<p>${esc(t.unknown)}</p>${suggestions()}`; return; }
+    lastRequest = { ...request, message };
+    let ctx;
+    try { ctx = await getContext(); } catch { pending.textContent = t.none; return; }
     if (request.plan) return answerPlan(request, ctx, pending, message);
     if (request.topics.includes('food') && !request.topics.includes('nightmarket')) return answerFood(request, ctx, pending, message);
     let rows;
@@ -791,28 +963,31 @@ export function mountChat(host, lang, getContext) {
     const main = request.topics.find(x => x !== 'indoor') || 'indoor';
     const where = request.place ? t.inPlace(areaName(request.place, lang)) : ctx.located ? t.near : t.around(ctx.cityName);
     const tips = tipsFor(request, ctx.day, lang);
-    if (!results.length) { pending.innerHTML = `<p>${esc(t.none)}</p>`; return; }
-    const cards = `<ul class="chat-results">${results.map(r => {
+    const wantOutside = brain === 'groq' && (request.outsideList || !results.length);
+    if (!results.length && !wantOutside) { pending.innerHTML = `<p>${esc(t.none)}</p>`; return; }
+    const cards = results.length ? `<ul class="chat-results">${results.map(r => {
       const n = displayName(r, main, lang);
       const [lat, lon] = r.kind === 'pick' ? [r.pick.lat, r.pick.lon] : [r.row[4], r.row[5]];
       return `<li><strong lang="${n.translated ? lang : 'zh-Hant'}">${esc(n.title)}</strong>
         ${n.zh ? `<small class="zh-name" lang="zh-Hant" title="${esc(t.showLocals)}">${esc(n.zh)}</small>` : ''}
         <small>${n.area ? esc(n.area) + ' · ' : ''}${esc(t.distance(r.km))}</small>
         <a href="${directions(lat, lon)}" target="_blank" rel="noopener noreferrer">${esc(t.maps)} ↗</a></li>`;
-    }).join('')}</ul>`;
+    }).join('')}</ul>` : '';
     const basic = `<p>${esc(t.found(TOPICS[main].icon, t.what[main], where))}</p>${cards}${tips.length ? `<ul class="chat-tips">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
     if (brain === 'basic') { pending.innerHTML = basic; return; }
     try {
       const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
-        body: JSON.stringify({ mode: 'concierge', provider: brain, userId, language: lang === 'zh' ? '繁體中文' : lang === 'vi' ? 'Tiếng Việt' : 'English', text: message,
+        body: JSON.stringify({ mode: 'concierge', allowOutside: wantOutside, area: request.place ? areaName(request.place, 'en') : ctx.cityName, provider: brain, userId, language: lang === 'zh' ? '繁體中文' : lang === 'vi' ? 'Tiếng Việt' : 'English', text: message,
           places: results.map(r => ({ name: r.kind === 'pick' ? r.pick.name[0] + ' (' + r.pick.name[1] + ')' : r.row[10] || r.row[11] ? (r.row[10] || r.row[11]) + ' (' + r.name + ')' : r.name,
             type: chatText('en').one[r.topic || main], area: r.kind === 'pick' ? '' : r.row[2] + r.row[3], km: Math.round(r.km) })),
           tips }) });
       if (!response.ok) throw Error();
       const data = await response.json();
-      pending.innerHTML = `<p>${esc(data.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n+/g, '<br>')}</p>${cards}<small class="hint">AI · ${esc(data.provider)}</small>`;
+      pending.innerHTML = `${wantOutside ? cards : ''}<p>${formatReply(data.text)}</p>${wantOutside ? `<ul>${sourceLinks(data.sources)}</ul>` : cards}<small class="hint">AI · ${esc(data.provider)}</small>`;
     } catch {
-      if (!abort.signal.aborted) pending.innerHTML = `<p class="hint">${esc(t.aiFail)}</p>${basic}`;
+      if (abort.signal.aborted) return;
+      if (!results.length) { pending.innerHTML = `<p class="hint">${esc(t.aiFail)}</p><p>${esc(t.none)}</p>`; return; }
+      pending.innerHTML = `<p class="hint">${esc(t.aiFail)}</p>${basic}`;
     }
   }
   host.addEventListener('click', e => {

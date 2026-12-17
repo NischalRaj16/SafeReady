@@ -586,3 +586,28 @@ progress{width:100%;height:12px;accent-color:var(--primary-solid)}
 [data-theme="dark"] .chat-examples .chip{background:#202f34;border-color:#324850;color:#d6ebe6}
 [data-theme="dark"] .chat-form{background:#121a1d;border-color:#2e4148}
 [data-theme="dark"] .chat-form:focus-within{background:#162024;border-color:#4fa3a8}
+
+/* Day-plan stop thumbnails & calm accessible Panic Auto-Call card */
+.timeline{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.timeline .plan-stop{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;align-items:start;padding:10px;border:1px solid var(--line,#dce4e0);border-radius:12px;background:var(--panel,#fff)}
+.timeline .plan-stop .photo{width:108px;aspect-ratio:4/3;border-radius:9px;background:var(--panel-soft,#e9efe9);display:grid;place-items:center;font-size:2rem;overflow:hidden}
+.timeline .plan-stop .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.timeline .plan-stop-body{display:grid;gap:3px;min-width:0}
+.timeline .plan-stop-body .slot{font-size:.76rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.04em}
+.timeline .plan-stop-body p{font-size:.88rem;color:var(--secondary);margin:2px 0 0}
+.timeline .plan-stop-body a{font-size:.84rem;font-weight:600;justify-self:start}
+@media (max-width:480px){
+  .timeline .plan-stop{grid-template-columns:84px minmax(0,1fr);gap:10px}
+  .timeline .plan-stop .photo{width:84px;font-size:1.6rem}
+}
+
+#guide .panic-autocall,.panic-autocall{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:12px;background:var(--panel);color:var(--ink);display:grid;gap:10px;box-shadow:var(--shadow-sm)}
+.panic-autocall strong,.panic-autocall h4{margin:0;font-size:1rem;color:var(--ink)}
+.panic-autocall p{margin:0;font-size:.92rem;line-height:1.48;color:var(--secondary)}
+.panic-autocall label{display:grid;gap:6px;font-size:.88rem;font-weight:600;color:var(--ink)}
+.panic-autocall input{width:100%;max-width:240px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-size:.96rem}
+.panic-autocall-actions,.panic-autocall .inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.panic-autocall .btn,.panic-autocall button,.panic-autocall a.btn{min-height:44px;padding:8px 14px;border-radius:9px;font-weight:650}
+.panic-autocall .panic-call-now,.panic-autocall a.btn-primary{background:var(--emergency);border-color:var(--emergency);color:var(--on-emergency)}
+.panic-autocall .panic-call-now:hover,.panic-autocall a.btn-primary:hover{filter:brightness(.92)}
+.panic-autocall .panic-cancel{background:var(--panel-soft);border-color:var(--line);color:var(--ink)}
