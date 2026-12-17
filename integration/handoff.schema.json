@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafeReady Taiwan local assistance handoff v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "region", "language", "assessment", "rag", "interaction"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "region": { "const": "TW" },
+    "language": { "enum": ["en", "zh"] },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "hazards", "needs", "urgency", "safetySteps", "guidanceSources", "clarification"],
+      "properties": {
+        "origin": { "const": "local_rules" },
+        "hazards": {
+          "type": "array", "uniqueItems": true,
+          "items": { "enum": ["earthquake","tsunami","fire","flood","landslide","typhoon","medical","trapped","lost_hiker"] }
+        },
+        "needs": {
+          "type": "array", "uniqueItems": true,
+          "items": { "enum": ["immediate_safety","official_updates","emotional_support","family_contact","rescue","orientation","clarification"] }
+        },
+        "urgency": { "enum": ["immediate", "caution", "information"] },
+        "safetySteps": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "guidanceSources": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false, "required": ["title", "url"],
+            "properties": { "title": { "type": "string" }, "url": { "$ref": "#/$defs/url" } }
+          }
+        },
+        "clarification": { "type": ["string", "null"] }
+      }
+    },
+    "rag": {
+      "type": "object", "additionalProperties": false, "required": ["evidence"],
+      "properties": { "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } } }
+    },
+    "interaction": {
+      "type": "object", "additionalProperties": false,
+      "required": ["supportText", "safetyFirst", "groundingRequiresUserSafetyConfirmation", "familyDraftRequested", "delivery"],
+      "properties": {
+        "supportText": { "type": "string" },
+        "safetyFirst": { "type": "boolean" },
+        "groundingRequiresUserSafetyConfirmation": { "const": true },
+        "familyDraftRequested": { "type": "boolean" },
+        "delivery": { "const": "review_only" }
+      }
+    }
+  },
+  "$defs": {
+    "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "time": { "type": ["string","null"], "format": "date-time" },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id","issuer","headline","url","area","issuedAt","fetchedAt","expiresAt","state"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "issuer": { "type": "string", "minLength": 1 },
+        "headline": { "type": "string", "minLength": 1 },
+        "url": { "$ref": "#/$defs/url" },
+        "area": { "type": ["string","null"] },
+        "issuedAt": { "$ref": "#/$defs/time" },
+        "fetchedAt": { "$ref": "#/$defs/time" },
+        "expiresAt": { "$ref": "#/$defs/time" },
+        "state": { "enum": ["live","cached","expired","demo","unavailable","unknown"] }
+      }
+    }
+  }
+}

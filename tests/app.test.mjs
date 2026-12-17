@@ -1,0 +1,57 @@
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { once } from 'node:events';
+import http from 'node:http';
+import vm from 'node:vm';
+import { server } from '../server.mjs';
+import { distanceKm,searchShelters } from '../dist/shelters.mjs';
+
+let base;
+before(async()=>{
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  base='http://127.0.0.1:'+server.address().port+'/';
+});
+after(()=>new Promise(resolve=>server.close(resolve)));
+
+test('all offline assets are served with a body and browser-compatible module types',async()=>{
+  const events={};let resources=[];
+  const cache={addAll:async requests=>{resources=requests.map(r=>r.url);}};
+  const worker=new vm.Script(await readFile(new URL('../dist/sw.js',import.meta.url),'utf8'));
+  worker.runInNewContext({URL,Request:class{constructor(url){this.url=new URL(url,base).href;}},
+    self:{registration:{scope:base},addEventListener:(k,v)=>events[k]=v,skipWaiting:async()=>{}},
+    caches:{open:async()=>cache}});
+  let install;events.install({waitUntil:p=>{install=p;}});await install;
+  assert.ok(resources.includes(base+'assets/shelters.json'));
+  assert.ok(!resources.some(p=>p.includes('/api/')));
+  for(const url of resources){
+    const res=await fetch(url);assert.equal(res.status,200,url);
+    if(url.endsWith('.mjs'))assert.match(res.headers.get('content-type'),/javascript/);
+    assert.ok((await res.arrayBuffer()).byteLength>0);
+  }
+  events.fetch({request:new Request(base+'api/updates'),respondWith:()=>assert.fail('live API entered shell cache')});
+  events.fetch({request:new Request(base+'api/account/status'),respondWith:()=>assert.fail('account API entered shell cache')});
+});
+test('the HTTP entry point serves the app and keeps integration source outside the public directory',async()=>{
+  const home=await fetch(base);assert.match(await home.text(),/app\.mjs/);
+  assert.equal((await fetch(base+'integration/handoff.mjs')).status,404);
+  assert.equal((await fetch(base,{method:'POST'})).status,405);
+  assert.equal(await (await fetch(base,{method:'HEAD'})).text(),'');
+});
+test('rejects untrusted Host headers to reduce DNS rebinding exposure',async()=>{
+  const status=await new Promise((resolve,reject)=>{
+    http.get(base,{headers:{Host:'attacker.example'}},res=>{res.resume();resolve(res.statusCode);}).on('error',reject);
+  });
+  assert.equal(status,403);
+});
+test('shelter directory filters city aliases, traditional names and sorts by straight-line distance',async()=>{
+  const rows=JSON.parse(await readFile(new URL('../dist/assets/shelters.json',import.meta.url)));
+  assert.ok(rows.length>4000);
+  assert.ok(rows.every(r=>r.length===5&&typeof r[0]==='string'&&Number.isFinite(r[3])&&Number.isFinite(r[4])));
+  const found=searchShelters(rows,'Taipei',{latitude:25.04,longitude:121.53});
+  assert.ok(found.length>10 && found[0].km<10);
+  assert.ok(found.every((item,i)=>!i||item.km>=found[i-1].km));
+  assert.equal(found.length,searchShelters(rows,'台北').length);
+  assert.equal(distanceKm(25,121,25,121),0);
+  assert.equal(searchShelters(rows,'nonsense').length,0);
+});

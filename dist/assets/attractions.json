@@ -1,0 +1,2221 @@
+{
+ "edition": "Captain Cat picks checked against Taiwan Tourism Administration open data, updated 2026-12-10. Check opening hours before visiting.",
+ "cities": [
+  {
+   "id": "taipei",
+   "name": [
+    "Taipei",
+    "臺北市",
+    "Đài Bắc"
+   ],
+   "lat": 25.0375,
+   "lon": 121.5637
+  },
+  {
+   "id": "newtaipei",
+   "name": [
+    "New Taipei",
+    "新北市",
+    "Tân Bắc"
+   ],
+   "lat": 25.012,
+   "lon": 121.465
+  },
+  {
+   "id": "taoyuan",
+   "name": [
+    "Taoyuan",
+    "桃園市",
+    "Đào Viên"
+   ],
+   "lat": 24.9936,
+   "lon": 121.301
+  },
+  {
+   "id": "hsinchu",
+   "name": [
+    "Hsinchu",
+    "新竹",
+    "Tân Trúc"
+   ],
+   "lat": 24.8039,
+   "lon": 120.9647
+  },
+  {
+   "id": "taichung",
+   "name": [
+    "Taichung",
+    "臺中市",
+    "Đài Trung"
+   ],
+   "lat": 24.1477,
+   "lon": 120.6736
+  },
+  {
+   "id": "tainan",
+   "name": [
+    "Tainan",
+    "臺南市",
+    "Đài Nam"
+   ],
+   "lat": 22.9999,
+   "lon": 120.227
+  },
+  {
+   "id": "kaohsiung",
+   "name": [
+    "Kaohsiung",
+    "高雄市",
+    "Cao Hùng"
+   ],
+   "lat": 22.6273,
+   "lon": 120.3014
+  },
+  {
+   "id": "yilan",
+   "name": [
+    "Yilan",
+    "宜蘭縣",
+    "Nghi Lan"
+   ],
+   "lat": 24.757,
+   "lon": 121.753
+  },
+  {
+   "id": "hualien",
+   "name": [
+    "Hualien",
+    "花蓮縣",
+    "Hoa Liên"
+   ],
+   "lat": 23.9871,
+   "lon": 121.6015
+  }
+ ],
+ "places": [
+  {
+   "city": "taipei",
+   "name": [
+    "Taipei 101 Observatory",
+    "台北101觀景台"
+   ],
+   "kind": "indoor",
+   "time": "any",
+   "hours": 2,
+   "lat": 25.03361,
+   "lon": 121.56476,
+   "about": [
+    "City views from one of Taiwan's tallest towers.",
+    "從臺灣最高建築之一俯瞰城市。",
+    "Ngắm toàn cảnh thành phố từ tòa tháp biểu tượng."
+   ],
+   "official": "Attraction_379000000A_000217",
+   "verified": {
+    "name": "台北101",
+    "status": 1,
+    "hours": "",
+    "address": "臺北市信義區",
+    "url": null,
+    "free": null
+   },
+   "guide": 2020,
+   "photo": "https://www.travel.taipei/content/images/attractions/573623/640x480_attractions-image-lyeij6n1v02fakfltov6oq.jpg"
+  },
+  {
+   "city": "taipei",
+   "name": [
+    "National Palace Museum",
+    "國立故宮博物院"
+   ],
+   "kind": "indoor",
+   "time": "day",
+   "hours": 3,
+   "lat": 25.10236,
+   "lon": 121.54849,
+   "about": [
+    "Imperial Chinese art and artefacts.",
+    "典藏中華文物與藝術珍品。",
+    "Bảo tàng cổ vật và nghệ thuật Trung Hoa."
+   ],
+   "official": "Attraction_379000000A_000019",
+   "verified": {
+    "name": "國立故宮博物院",
+    "status": 1,
+    "hours": "",
+    "address": "臺北市士林區",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.travel.taipei/content/images/attractions/221739/640x480_attractions-image-hrvtkvaowueb7-w8--qy9g.jpg"
+  },
+  {
+   "city": "taipei",
+   "name": [
+    "Chiang Kai-shek Memorial Hall",
+    "中正紀念堂"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 1.5,
+   "lat": 25.03619,
+   "lon": 121.51868,
+   "about": [
+    "Wide plaza, gardens and the changing of the guard.",
+    "廣場、庭園與衛兵交接儀式。",
+    "Quảng trường rộng, vườn và lễ đổi gác."
+   ],
+   "official": "Attraction_379000000A_000023",
+   "verified": {
+    "name": "國立中正紀念堂",
+    "status": 1,
+    "hours": "",
+    "address": "臺北市中正區",
+    "url": null,
+    "free": null
+   },
+   "guide": 2020,
+   "photo": "https://www.travel.taipei/content/images/attractions/222954/640x480_attractions-image-4elbwaltikof6wotvlmexq.jpg"
+  },
+  {
+   "city": "taipei",
+   "name": [
+    "Elephant Mountain Trail",
+    "象山步道"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 1.5,
+   "lat": 25.02738,
+   "lon": 121.57095,
+   "about": [
+    "Short, steep stair hike with skyline views.",
+    "短而陡的階梯步道，可眺望信義天際線。",
+    "Đường bậc thang ngắn, dốc, ngắm toàn cảnh 101."
+   ],
+   "official": "Attraction_379000000A_000185",
+   "verified": {
+    "name": "南港山系_象山親山步道",
+    "status": 1,
+    "hours": "",
+    "address": "臺北市信義區",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.travel.taipei/content/images/attractions/222134/640x480_attractions-image-fykjglwu_0i2eutg6gprga.jpg"
+  },
+  {
+   "city": "taipei",
+   "name": [
+    "Huashan 1914 Creative Park",
+    "華山1914文化創意產業園區"
+   ],
+   "kind": "indoor",
+   "time": "any",
+   "hours": 2,
+   "lat": 25.04413,
+   "lon": 121.5294,
+   "about": [
+    "Former winery turned into galleries and shops.",
+    "舊酒廠改建的展覽與文創園區。",
+    "Nhà máy rượu cũ thành khu triển lãm, cửa hàng."
+   ],
+   "official": "Attraction_379000000A_001592",
+   "verified": {
+    "name": "華山1914文化創意產業園區",
+    "status": 1,
+    "hours": "",
+    "address": "臺北市中正區",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.travel.taipei/content/images/attractions/325922/640x480_attractions-image-vqdjc_wriu6btwz8zqegrq.jpg"
+  },
+  {
+   "city": "taipei",
+   "name": [
+    "Shilin Night Market",
+    "士林夜市"
+   ],
+   "kind": "mixed",
+   "time": "evening",
+   "hours": 2,
+   "lat": 25.08787,
+   "lon": 121.52408,
+   "about": [
+    "Taipei's best-known street-food market.",
+    "臺北最知名的夜市小吃。",
+    "Chợ đêm ăn vặt nổi tiếng nhất Đài Bắc."
+   ],
+   "official": "Attraction_379000000A_001536",
+   "verified": {
+    "name": "士林觀光夜市",
+    "status": 1,
+    "hours": "",
+    "address": "臺北市士林區",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.travel.taipei/content/images/attractions/221601/640x480_attractions-image-md3doqs0yk28-exmxhkuiw.jpg"
+  },
+  {
+   "city": "taipei",
+   "name": [
+    "Beitou Hot Spring Museum",
+    "北投溫泉博物館"
+   ],
+   "kind": "indoor",
+   "time": "day",
+   "hours": 1.5,
+   "lat": 25.13658,
+   "lon": 121.50715,
+   "about": [
+    "Historic bathhouse in the hot-spring valley.",
+    "溫泉谷中的古蹟浴場。",
+    "Nhà tắm cổ ở thung lũng suối nước nóng."
+   ],
+   "official": "Attraction_379000000A_000033",
+   "verified": {
+    "name": "北投溫泉博物館",
+    "status": 1,
+    "hours": "",
+    "address": "臺北市北投區",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.travel.taipei/content/images/attractions/222583/640x480_attractions-image-g90pawpr8em3hftgxqjfww.jpg"
+  },
+  {
+   "city": "newtaipei",
+   "name": [
+    "Jiufen Old Street",
+    "九份老街"
+   ],
+   "kind": "mixed",
+   "time": "any",
+   "hours": 3,
+   "lat": 25.10987,
+   "lon": 121.84518,
+   "about": [
+    "Hillside lanes, tea houses and sea views.",
+    "山城巷弄、茶樓與海景。",
+    "Phố núi, quán trà và cảnh biển."
+   ],
+   "official": "Attraction_382000000A_109990",
+   "verified": {
+    "name": "九份老街",
+    "status": 1,
+    "hours": "",
+    "address": "新北市瑞芳區基山街(九份老街)",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://newtaipei.travel/image/25404/640x480"
+  },
+  {
+   "city": "newtaipei",
+   "name": [
+    "Tamsui Old Street",
+    "淡水老街"
+   ],
+   "kind": "mixed",
+   "time": "evening",
+   "hours": 2.5,
+   "lat": 25.17103,
+   "lon": 121.43855,
+   "about": [
+    "Riverside snacks and sunset views.",
+    "河岸小吃與夕陽。",
+    "Ăn vặt ven sông và ngắm hoàng hôn."
+   ],
+   "official": "Attraction_382000000A_109658",
+   "verified": {
+    "name": "淡水老街",
+    "status": 1,
+    "hours": "",
+    "address": "新北市淡水區中正路、重建街、清水街一帶",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://newtaipei.travel/image/301/640x480"
+  },
+  {
+   "city": "newtaipei",
+   "name": [
+    "Shifen Old Street",
+    "十分老街"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 2,
+   "lat": 25.04269,
+   "lon": 121.77667,
+   "about": [
+    "Railway-side village known for sky lanterns.",
+    "鐵道旁的天燈小鎮。",
+    "Thị trấn bên đường ray, nổi tiếng thả đèn trời."
+   ],
+   "official": "Attraction_382000000A_110037",
+   "verified": {
+    "name": "十分老街",
+    "status": 1,
+    "hours": "",
+    "address": "新北市平溪區十分老街",
+    "url": null,
+    "free": null
+   },
+   "guide": 2020,
+   "photo": "https://newtaipei.travel/image/27276/640x480"
+  },
+  {
+   "city": "newtaipei",
+   "name": [
+    "Yehliu Geopark",
+    "野柳地質公園"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 2,
+   "lat": 25.20529,
+   "lon": 121.6899,
+   "about": [
+    "Coastal rock formations such as the Queen's Head.",
+    "女王頭等海岸奇岩。",
+    "Bãi đá kỳ thú ven biển như Đầu Nữ Hoàng."
+   ],
+   "official": "Attraction_A15011000H_000040",
+   "verified": {
+    "name": "野柳地質公園",
+    "status": 1,
+    "hours": "08:00-17:00(夏季開放時間：08:00-18:00)",
+    "address": "新北市萬里區野柳里港東路167-1號",
+    "url": "https://www.ylgeopark.org.tw/?language=TW",
+    "free": 0
+   },
+   "photo": "https://www.northguan-nsa.gov.tw/att/pic/11003130.png"
+  },
+  {
+   "city": "taoyuan",
+   "name": [
+    "Daxi Old Street",
+    "大溪老街"
+   ],
+   "kind": "mixed",
+   "time": "day",
+   "hours": 2,
+   "lat": 24.8847,
+   "lon": 121.28867,
+   "about": [
+    "Baroque-style shopfronts and dried tofu snacks.",
+    "巴洛克立面街屋與豆干小吃。",
+    "Phố cổ kiến trúc baroque, đặc sản đậu phụ khô."
+   ],
+   "official": "Attraction_376430000A_000414",
+   "verified": {
+    "name": "大溪老街",
+    "status": 1,
+    "hours": "",
+    "address": "桃園市大溪區和平路、中山路",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.tycg.gov.tw/image/89622/640x480"
+  },
+  {
+   "city": "taoyuan",
+   "name": [
+    "Shimen Reservoir",
+    "石門水庫"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 2,
+   "lat": 24.81323,
+   "lon": 121.24589,
+   "about": [
+    "Lakeside walks and scenic viewpoints.",
+    "湖畔步道與景觀台。",
+    "Đi dạo ven hồ và ngắm cảnh."
+   ],
+   "official": "Attraction_376430000A_000351",
+   "verified": {
+    "name": "石門水庫",
+    "status": 1,
+    "hours": "",
+    "address": "桃園市大溪區復興里環湖路一段68號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.tycg.gov.tw/image/34281/640x480"
+  },
+  {
+   "city": "taoyuan",
+   "name": [
+    "Xpark Aquarium",
+    "Xpark水族館"
+   ],
+   "kind": "indoor",
+   "time": "any",
+   "hours": 2,
+   "lat": 25.01723,
+   "lon": 121.21427,
+   "about": [
+    "Modern aquarium near Taoyuan HSR station.",
+    "高鐵桃園站旁的都會型水族館。",
+    "Thủy cung hiện đại gần ga tàu cao tốc."
+   ],
+   "official": "Attraction_376430000A_001576",
+   "verified": {
+    "name": "Xpark 八景島水族館",
+    "status": 1,
+    "hours": "",
+    "address": "桃園市中壢區春德路105號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.tycg.gov.tw/image/99413/640x480"
+  },
+  {
+   "city": "taoyuan",
+   "name": [
+    "Taoyuan Arts Center",
+    "桃園展演中心"
+   ],
+   "kind": "indoor",
+   "time": "evening",
+   "hours": 2,
+   "lat": 25.0157,
+   "lon": 121.3038,
+   "about": [
+    "Concerts and shows; check the programme.",
+    "音樂與表演活動，請查詢節目表。",
+    "Hòa nhạc và biểu diễn, xem lịch trước."
+   ],
+   "official": null,
+   "verified": null
+  },
+  {
+   "city": "hsinchu",
+   "name": [
+    "Hsinchu City God Temple",
+    "新竹都城隍廟"
+   ],
+   "kind": "mixed",
+   "time": "any",
+   "hours": 1.5,
+   "lat": 24.8045,
+   "lon": 120.96294,
+   "about": [
+    "Historic temple surrounded by rice-noodle stalls.",
+    "古廟與周邊米粉、貢丸小吃。",
+    "Ngôi đền cổ và quán bún gạo xung quanh."
+   ],
+   "official": "Attraction_376580000A_000030",
+   "verified": {
+    "name": "新竹都城隍廟",
+    "status": 1,
+    "hours": "全日開放",
+    "address": "新竹市北區新竹市北區中山路75號",
+    "url": "https://tourism.hccg.gov.tw/chtravel/app/travel/view?id=26&serno=89b26b65-4418-45c0-aefe-db5f6f7d84bb&module=travel",
+    "free": null
+   },
+   "photo": "https://hsinchuemap.tw/XmlImages/景點/019_新竹都城隍廟/01.jpg"
+  },
+  {
+   "city": "hsinchu",
+   "name": [
+    "Neiwan Old Street",
+    "內灣老街"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 2.5,
+   "lat": 24.70526,
+   "lon": 121.18227,
+   "about": [
+    "Hakka village at the end of the Neiwan line.",
+    "內灣線終點的客家小鎮。",
+    "Làng Hakka ở cuối tuyến tàu Neiwan."
+   ],
+   "official": "Attraction_376440000A_000323",
+   "verified": {
+    "name": "內灣老街",
+    "status": 1,
+    "hours": "",
+    "address": "新竹縣橫山鄉中正路",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.hsinchu.gov.tw/admin/Content/Upload/image/20250220/db244947-5a09-4976-a81c-4864147ff653.jpg"
+  },
+  {
+   "city": "hsinchu",
+   "name": [
+    "Hsinchu City Glass Museum",
+    "新竹市玻璃工藝博物館"
+   ],
+   "kind": "indoor",
+   "time": "day",
+   "hours": 1,
+   "lat": 24.80139,
+   "lon": 120.97548,
+   "about": [
+    "Small museum of glass art in Hsinchu Park.",
+    "新竹公園內的玻璃藝術館。",
+    "Bảo tàng nghệ thuật thủy tinh nhỏ."
+   ],
+   "official": "Attraction_376580000A_000011",
+   "verified": {
+    "name": "玻璃工藝博物館",
+    "status": 1,
+    "hours": "週二~ 週日 09:00~17:00，每週一、除夕及選舉日休館，售票至16:30",
+    "address": "新竹市東區新竹市東區東大路一段2號",
+    "url": "https://tourism.hccg.gov.tw/chtravel/app/travel/view?id=27&serno=6d9e8b7f-3f55-4a4c-8838-b07439fb83e1&module=travel",
+    "free": null
+   },
+   "photo": "https://hsinchuemap.tw/XmlImages/景點/011_玻璃工藝博物館/01.jpg"
+  },
+  {
+   "city": "taichung",
+   "name": [
+    "National Taichung Theater",
+    "臺中國家歌劇院"
+   ],
+   "kind": "indoor",
+   "time": "any",
+   "hours": 1.5,
+   "lat": 24.16265,
+   "lon": 120.6403,
+   "about": [
+    "Curved architecture, rooftop garden and shows.",
+    "曲牆建築、空中花園與表演。",
+    "Kiến trúc cong độc đáo, vườn trên mái."
+   ],
+   "official": "Attraction_387000000A_000942",
+   "verified": {
+    "name": "臺中國家歌劇院",
+    "status": 1,
+    "hours": "",
+    "address": "臺中市西屯區惠來路二段101號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.taichung.gov.tw/content/images/attractions/24379/640x480_image636446329449094547.jpg"
+  },
+  {
+   "city": "taichung",
+   "name": [
+    "National Museum of Natural Science",
+    "國立自然科學博物館"
+   ],
+   "kind": "indoor",
+   "time": "day",
+   "hours": 3,
+   "lat": 24.15724,
+   "lon": 120.66606,
+   "about": [
+    "Dinosaurs, space and a large botanical garden.",
+    "恐龍、太空與植物園。",
+    "Khủng long, vũ trụ và vườn thực vật."
+   ],
+   "official": "Attraction_387000000A_000418",
+   "verified": {
+    "name": "國立自然科學博物館",
+    "status": 1,
+    "hours": "",
+    "address": "臺中市北區館前路一號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.taichung.gov.tw/content/images/attractions/31564/640x480_image637090746716709399.jpg"
+  },
+  {
+   "city": "taichung",
+   "name": [
+    "Rainbow Village",
+    "彩虹眷村"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 1,
+   "lat": 24.13368,
+   "lon": 120.60983,
+   "about": [
+    "Brightly painted former military village.",
+    "彩繪的老眷村。",
+    "Làng quân nhân cũ được vẽ đầy màu sắc."
+   ],
+   "official": "Attraction_387000000A_000574",
+   "verified": {
+    "name": "彩虹村",
+    "status": 1,
+    "hours": "",
+    "address": "臺中市南屯區春安路56巷25號(入口位於嶺東南路)",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.taichung.gov.tw/content/images/attractions/50401/640x480_image637714399161356978.jpg"
+  },
+  {
+   "city": "taichung",
+   "name": [
+    "Gaomei Wetlands",
+    "高美濕地"
+   ],
+   "kind": "outdoor",
+   "time": "evening",
+   "hours": 2,
+   "lat": 24.31195,
+   "lon": 120.54981,
+   "about": [
+    "Boardwalk and wind turbines at sunset; avoid in strong wind.",
+    "木棧道與風車夕陽；強風時不建議前往。",
+    "Cầu gỗ, hoàng hôn; tránh đi khi gió mạnh."
+   ],
+   "official": "Attraction_387000000A_000054",
+   "verified": {
+    "name": "高美濕地_高美野生動物保護區",
+    "status": 1,
+    "hours": "",
+    "address": "臺中市清水區大甲溪出海口高美濕地",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.taichung.gov.tw/content/images/attractions/4755/640x480_Filedata635193537310384457.jpg"
+  },
+  {
+   "city": "taichung",
+   "name": [
+    "Fengjia Night Market",
+    "逢甲夜市"
+   ],
+   "kind": "mixed",
+   "time": "evening",
+   "hours": 2,
+   "lat": 24.17951,
+   "lon": 120.64632,
+   "about": [
+    "Huge student-area food market.",
+    "大型學區夜市。",
+    "Chợ đêm lớn gần khu đại học."
+   ],
+   "official": "Attraction_387000000A_000039",
+   "verified": {
+    "name": "逢甲觀光夜市",
+    "status": 1,
+    "hours": "",
+    "address": "臺中市西屯區文華路",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.taichung.gov.tw/content/images/attractions/31585/640x480_image637090754968995177.jpg"
+  },
+  {
+   "city": "tainan",
+   "name": [
+    "Chihkan Tower",
+    "赤崁樓"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 1,
+   "lat": 22.99722,
+   "lon": 120.20242,
+   "about": [
+    "17th-century site in central Tainan.",
+    "十七世紀古蹟。",
+    "Di tích thế kỷ 17 ở trung tâm Đài Nam."
+   ],
+   "official": "Attraction_395000000A_000674",
+   "verified": {
+    "name": "赤崁樓",
+    "status": 1,
+    "hours": "",
+    "address": "臺南市中西區民族路二段212號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.twtainan.net/image/13949/640x480"
+  },
+  {
+   "city": "tainan",
+   "name": [
+    "Chimei Museum",
+    "奇美博物館"
+   ],
+   "kind": "indoor",
+   "time": "day",
+   "hours": 3,
+   "lat": 22.93482,
+   "lon": 120.22619,
+   "about": [
+    "Western art, instruments and arms collections.",
+    "西洋藝術、樂器與兵器收藏。",
+    "Bộ sưu tập nghệ thuật phương Tây, nhạc cụ."
+   ],
+   "official": "Attraction_395000000A_000572",
+   "verified": {
+    "name": "奇美博物館",
+    "status": 1,
+    "hours": "",
+    "address": "臺南市仁德區文華路二段66號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.twtainan.net/image/17368/640x480"
+  },
+  {
+   "city": "tainan",
+   "name": [
+    "Anping Old Fort",
+    "安平古堡"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 1,
+   "lat": 23.00092,
+   "lon": 120.16062,
+   "about": [
+    "Fort ruins and old streets nearby.",
+    "古堡遺跡與周邊老街。",
+    "Tàn tích pháo đài và phố cổ quanh đó."
+   ],
+   "official": "Attraction_395000000A_000671",
+   "verified": {
+    "name": "安平古堡",
+    "status": 1,
+    "hours": "",
+    "address": "臺南市安平區國勝路82號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.twtainan.net/image/17447/640x480"
+  },
+  {
+   "city": "tainan",
+   "name": [
+    "Anping Tree House",
+    "安平樹屋"
+   ],
+   "kind": "mixed",
+   "time": "day",
+   "hours": 1,
+   "lat": 23.00331,
+   "lon": 120.15956,
+   "about": [
+    "Banyan roots growing through an old warehouse.",
+    "榕樹盤據的老倉庫。",
+    "Rễ đa phủ kín nhà kho cũ."
+   ],
+   "official": "Attraction_395000000A_000806",
+   "verified": {
+    "name": "安平樹屋",
+    "status": 1,
+    "hours": "",
+    "address": "臺南市安平區古堡街108號旁",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.twtainan.net/image/101265/640x480"
+  },
+  {
+   "city": "tainan",
+   "name": [
+    "Garden Night Market",
+    "花園夜市"
+   ],
+   "kind": "outdoor",
+   "time": "evening",
+   "hours": 2,
+   "lat": 23.0108,
+   "lon": 120.2003,
+   "about": [
+    "Large open-air market (selected nights only).",
+    "大型露天夜市（特定日營業）。",
+    "Chợ đêm ngoài trời lớn (chỉ một số tối)."
+   ],
+   "official": null,
+   "verified": null
+  },
+  {
+   "city": "kaohsiung",
+   "name": [
+    "Pier-2 Art Center",
+    "駁二藝術特區"
+   ],
+   "kind": "mixed",
+   "time": "any",
+   "hours": 2,
+   "lat": 22.62,
+   "lon": 120.2817,
+   "about": [
+    "Harbour warehouses with art and cafés.",
+    "港邊倉庫藝術與咖啡。",
+    "Kho cảng thành không gian nghệ thuật, cà phê."
+   ],
+   "official": null,
+   "verified": null
+  },
+  {
+   "city": "kaohsiung",
+   "name": [
+    "Lotus Pond",
+    "蓮池潭"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 1.5,
+   "lat": 22.681,
+   "lon": 120.2938,
+   "about": [
+    "Dragon and Tiger Pagodas on the lake.",
+    "龍虎塔與湖景。",
+    "Tháp Rồng Hổ trên hồ."
+   ],
+   "official": null,
+   "verified": null
+  },
+  {
+   "city": "kaohsiung",
+   "name": [
+    "Cijin Island",
+    "旗津"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 3,
+   "lat": 22.61266,
+   "lon": 120.26824,
+   "about": [
+    "Short ferry ride to beaches and seafood.",
+    "搭渡輪到海灘與海鮮街。",
+    "Đi phà ngắn ra biển và phố hải sản."
+   ],
+   "official": "Attraction_397000000A_001219",
+   "verified": {
+    "name": "旗津老街（廟前路）",
+    "status": 1,
+    "hours": "",
+    "address": "高雄市旗津區廟前路",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://khh.travel/image/37550/640x480"
+  },
+  {
+   "city": "kaohsiung",
+   "name": [
+    "Weiwuying Arts Center",
+    "衛武營國家藝術文化中心"
+   ],
+   "kind": "indoor",
+   "time": "any",
+   "hours": 1.5,
+   "lat": 22.623,
+   "lon": 120.34244,
+   "about": [
+    "Wave-shaped performing arts centre.",
+    "波浪造型的表演藝術中心。",
+    "Trung tâm nghệ thuật hình sóng."
+   ],
+   "official": "Attraction_397000000A_000247",
+   "verified": {
+    "name": "衛武營國家藝術文化中心",
+    "status": 1,
+    "hours": "",
+    "address": "高雄市鳳山區三多一路1號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://khh.travel/image/1972/640x480"
+  },
+  {
+   "city": "kaohsiung",
+   "name": [
+    "Liuhe Night Market",
+    "六合夜市"
+   ],
+   "kind": "outdoor",
+   "time": "evening",
+   "hours": 1.5,
+   "lat": 22.6316,
+   "lon": 120.2994,
+   "about": [
+    "Central night market with seafood stalls.",
+    "市中心夜市，海鮮小吃。",
+    "Chợ đêm trung tâm, nhiều hải sản."
+   ],
+   "official": null,
+   "verified": null
+  },
+  {
+   "city": "yilan",
+   "name": [
+    "National Center for Traditional Arts",
+    "國立傳統藝術中心"
+   ],
+   "kind": "mixed",
+   "time": "day",
+   "hours": 2.5,
+   "lat": 24.68558,
+   "lon": 121.8241,
+   "about": [
+    "Crafts, old-style street and performances.",
+    "傳統工藝、老街與表演。",
+    "Thủ công truyền thống và biểu diễn."
+   ],
+   "official": "Attraction_A15011300H_010087",
+   "verified": {
+    "name": "國立傳統藝術中心宜蘭傳藝園區",
+    "status": 1,
+    "hours": "09:00-18:00，除夕(農曆12月29日)固定休園。",
+    "address": "宜蘭縣五結鄉季新村五濱路二段201號",
+    "url": "http://www.px-sunmake.org.tw/index/index.html",
+    "free": 0
+   },
+   "guide": 2020,
+   "photo": "https://www.necoast-nsa.gov.tw/FileArtPic.ashx?id=855&w=960"
+  },
+  {
+   "city": "yilan",
+   "name": [
+    "Lanyang Museum",
+    "蘭陽博物館"
+   ],
+   "kind": "indoor",
+   "time": "day",
+   "hours": 1.5,
+   "lat": 24.86866,
+   "lon": 121.83274,
+   "about": [
+    "Museum shaped like a coastal rock.",
+    "仿單面山造型的博物館。",
+    "Bảo tàng hình khối đá ven biển."
+   ],
+   "official": "Attraction_376420000A_000321",
+   "verified": {
+    "name": "蘭陽博物館",
+    "status": 1,
+    "hours": "",
+    "address": "宜蘭縣頭城鎮青雲路三段750號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.yilan.gov.tw/_api/content/images/attractions/23922/640x480_attractions-image-hkovag-b4uu2w6ejmwbqvq.jpg"
+  },
+  {
+   "city": "yilan",
+   "name": [
+    "Jiaoxi Hot Spring Park",
+    "礁溪溫泉公園"
+   ],
+   "kind": "outdoor",
+   "time": "any",
+   "hours": 1.5,
+   "lat": 24.8326,
+   "lon": 121.77668,
+   "about": [
+    "Free foot baths in a town park.",
+    "公園內免費泡腳池。",
+    "Bể ngâm chân miễn phí trong công viên."
+   ],
+   "official": "Attraction_376420000A_000097",
+   "verified": {
+    "name": "礁溪溫泉公園",
+    "status": 1,
+    "hours": "",
+    "address": "宜蘭縣礁溪鄉玉石村公園路70巷60號",
+    "url": null,
+    "free": null
+   },
+   "guide": 2021,
+   "photo": "https://travel.yilan.gov.tw/_api/content/images/attractions/11290/640x480_attractions-image-syig0fuma0gftk1cu0ju2q.jpg"
+  },
+  {
+   "city": "yilan",
+   "name": [
+    "Luodong Night Market",
+    "羅東夜市"
+   ],
+   "kind": "outdoor",
+   "time": "evening",
+   "hours": 2,
+   "lat": 24.67704,
+   "lon": 121.76931,
+   "about": [
+    "Busy local market around Zhongshan Park.",
+    "中山公園旁的熱鬧夜市。",
+    "Chợ đêm sôi động cạnh công viên."
+   ],
+   "official": "Attraction_376420000A_000246",
+   "verified": {
+    "name": "羅東觀光夜市",
+    "status": 1,
+    "hours": "",
+    "address": "宜蘭縣羅東鎮興東路與民權路口",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.yilan.gov.tw/_api/content/images/attractions/23477/640x480_attractions-image-l7xbheeiwky4r7jli6wp8q.jpg"
+  },
+  {
+   "city": "hualien",
+   "name": [
+    "Taroko Gorge",
+    "太魯閣峽谷"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 4,
+   "lat": 24.158,
+   "lon": 121.621,
+   "about": [
+    "Marble gorge. Some trails remain closed after earthquakes; check park notices first.",
+    "大理石峽谷。部分步道因地震封閉，出發前請查詢公告。",
+    "Hẻm núi đá cẩm thạch. Một số đường mòn đóng cửa sau động đất; xem thông báo trước."
+   ],
+   "official": "Attraction_376550000A_003128",
+   "verified": {
+    "name": "太魯閣國家公園",
+    "status": 3,
+    "hours": "",
+    "address": "花蓮縣秀林鄉富世村291號",
+    "url": null,
+    "free": null
+   },
+   "guide": 2021,
+   "photo": "https://hualien.travel/_api/content/images/attractions/1154/640x480_attractions-image-e9jhstjx10qwqpw0tzmnsa.jpg"
+  },
+  {
+   "city": "hualien",
+   "name": [
+    "Qixingtan Beach",
+    "七星潭"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 1.5,
+   "lat": 24.03143,
+   "lon": 121.62718,
+   "about": [
+    "Pebble beach; strong waves, swimming not advised.",
+    "礫石海灘，浪大不宜戲水。",
+    "Bãi đá cuội; sóng mạnh, không nên bơi."
+   ],
+   "official": "Attraction_376550000A_001190",
+   "verified": {
+    "name": "七星潭海岸風景特定區",
+    "status": 1,
+    "hours": "",
+    "address": "花蓮縣新城鄉大漢村七星街32號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://hualien.travel/_api/content/images/attractions/2344/640x480_attractions-image-lnt5tv60pk2lv-24jitvzw.jpg"
+  },
+  {
+   "city": "hualien",
+   "name": [
+    "Hualien Cultural & Creative Park",
+    "花蓮文化創意產業園區"
+   ],
+   "kind": "indoor",
+   "time": "any",
+   "hours": 1.5,
+   "lat": 23.97624,
+   "lon": 121.60486,
+   "about": [
+    "Old winery with exhibitions and shops.",
+    "舊酒廠展覽與文創。",
+    "Nhà máy rượu cũ với triển lãm, cửa hàng."
+   ],
+   "official": "Attraction_376550000A_003057",
+   "verified": {
+    "name": "花蓮文化創意產業園區",
+    "status": 1,
+    "hours": "",
+    "address": "花蓮縣花蓮市中華路144號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://hualien.travel/_api/content/images/attractions/8543/640x480_attractions-image-ob_fk4_ncuq63pecpzag_q.jpg"
+  },
+  {
+   "city": "hualien",
+   "name": [
+    "Dongdamen Night Market",
+    "東大門夜市"
+   ],
+   "kind": "outdoor",
+   "time": "evening",
+   "hours": 2,
+   "lat": 23.97359,
+   "lon": 121.61089,
+   "about": [
+    "Large night market with Indigenous food stalls.",
+    "大型夜市，有原住民美食。",
+    "Chợ đêm lớn, có món ăn thổ dân."
+   ],
+   "official": "Attraction_376550000A_001448",
+   "verified": {
+    "name": "東大門夜市",
+    "status": 1,
+    "hours": "",
+    "address": "花蓮縣花蓮市重慶路572號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://hualien.travel/_api/content/images/attractions/1270/640x480_attractions-image-uv6obslqvua_8wpx7cudig.jpg"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Alishan National Forest Recreation Area",
+    "阿里山國家森林遊樂區"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 5,
+   "lat": 23.50882,
+   "lon": 120.802,
+   "about": [
+    "Mountain forest at 2,200 m with giant red cypress trees, a forest railway, sunrise and a sea of clouds.",
+    "海拔兩千多公尺的森林遊樂區，有紅檜巨木、森林鐵路、日出與雲海。",
+    "Khu rừng trên núi cao 2.200 m với cây bách đỏ khổng lồ, tàu rừng, bình minh và biển mây."
+   ],
+   "caution": [
+    "It is cold at sunrise even in summer; bring a warm layer.",
+    "即使夏天，清晨看日出也很冷，請帶保暖衣物。",
+    "Sáng sớm ngắm bình minh rất lạnh, kể cả mùa hè; nhớ mang áo ấm."
+   ],
+   "official": "Attraction_345040000G_000012",
+   "guide": 2021,
+   "verified": {
+    "name": "阿里山國家森林遊樂區",
+    "status": 1,
+    "hours": "",
+    "address": "嘉義縣阿里山鄉中正村59號",
+    "url": "https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001",
+    "free": null
+   },
+   "photo": "https://recreation.forest.gov.tw/Files/Forest/RA/photo/album/0500001/0500001202510230.jpg"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Fenqihu",
+    "奮起湖"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 3,
+   "lat": 23.50478,
+   "lon": 120.69593,
+   "about": [
+    "Mountain village at 1,400 m on the Alishan forest railway, known for its old street and railway lunch boxes.",
+    "阿里山林業鐵路上海拔約1,400公尺的山城，以老街和鐵路便當聞名。",
+    "Làng núi cao 1.400 m trên tuyến tàu rừng Alishan, nổi tiếng với phố cổ và cơm hộp đường sắt."
+   ],
+   "caution": null,
+   "official": "Attraction_A15010800H_000514",
+   "guide": 2021,
+   "verified": {
+    "name": "奮起湖",
+    "status": 1,
+    "hours": "",
+    "address": "嘉義縣竹崎鄉中和村奮起湖",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.ali-nsa.net/image/34056/640x480"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Eryanping Trail",
+    "二延平步道"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 2,
+   "lat": 23.41748,
+   "lon": 120.65079,
+   "about": [
+    "A 2 km trail beside Highway 18 with wide views; a favourite spot for sunsets and a sea of clouds.",
+    "台18線旁約2公里的步道，視野開闊，是看夕陽和雲海的好地方。",
+    "Đường mòn khoảng 2 km cạnh quốc lộ 18, tầm nhìn rộng; nơi ngắm hoàng hôn và biển mây."
+   ],
+   "caution": null,
+   "official": "Attraction_A15010800H_000082",
+   "guide": 2021,
+   "verified": {
+    "name": "二延平步道",
+    "status": 1,
+    "hours": "",
+    "address": "嘉義縣番路鄉阿里山公路27號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.ali-nsa.net/image/30646/640x480"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Lantan Lake",
+    "蘭潭"
+   ],
+   "kind": "outdoor",
+   "time": "any",
+   "hours": 2,
+   "lat": 23.46544,
+   "lon": 120.4802,
+   "about": [
+    "A clear lake in Chiayi City with a lakeside road, a viewing tower and forest paths; lovely on moonlit nights.",
+    "嘉義市清澈的湖泊，有環湖道路、觀景樓與森林步道，「蘭潭泛月」是嘉義八景之一。",
+    "Hồ nước trong ở thành phố Gia Nghĩa, có đường quanh hồ, tháp ngắm cảnh và lối đi trong rừng; rất đẹp vào đêm trăng."
+   ],
+   "caution": null,
+   "official": "Attraction_376600000A_000061",
+   "guide": 2021,
+   "verified": {
+    "name": "蘭潭",
+    "status": 1,
+    "hours": "星期日 24 小時營業；星期一 24 小時營業；星期二 24 小時營業；星期三 24 小時營業；星期四 24 小時營業；星期五 24 小時營業；星期六 24 小時營業",
+    "address": "嘉義市東區鹿寮里紅毛埤187號之4",
+    "url": null,
+    "free": 0
+   },
+   "photo": "https://travel.chiayi.gov.tw/FileDownload/TravelInformation/Big/20260318173221704108199.jpg"
+  },
+  {
+   "city": "hualien",
+   "name": [
+    "Hehuan Mountain",
+    "合歡山國家森林遊樂區"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 5,
+   "lat": 24.14248,
+   "lon": 121.28429,
+   "about": [
+    "Taiwan's first national forest recreation area, above 3,000 m: bamboo grassland, easy peaks, snow in winter and rhododendrons in May.",
+    "台灣第一座國家森林遊樂區，海拔三千公尺以上：箭竹草原、容易登頂的百岳、冬雪與五月杜鵑。",
+    "Khu rừng quốc gia đầu tiên của Đài Loan, cao hơn 3.000 m: đồi trúc, các đỉnh núi dễ leo, tuyết mùa đông, đỗ quyên tháng 5."
+   ],
+   "caution": [
+    "Above 3,000 m: about 18°C colder than the plains, and altitude sickness is possible. Roads may close for snow.",
+    "海拔三千公尺以上，比平地低約18°C，可能有高山症；下雪時道路可能封閉。",
+    "Trên 3.000 m: lạnh hơn đồng bằng khoảng 18°C, có thể bị say độ cao. Đường có thể đóng khi có tuyết."
+   ],
+   "official": "Attraction_345040000G_000010",
+   "guide": 2021,
+   "verified": {
+    "name": "合歡山國家森林遊樂區",
+    "status": 1,
+    "hours": "",
+    "address": "花蓮縣秀林鄉關原65號",
+    "url": "https://recreation.forest.gov.tw/Forest/RA?typ_id=0300004",
+    "free": null
+   },
+   "photo": "https://recreation.forest.gov.tw/Files/Forest/RA/photo/album/0300004/P2170136.jpg"
+  },
+  {
+   "city": "hualien",
+   "name": [
+    "Xiaofengkou",
+    "小風口"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 1,
+   "lat": 24.16249,
+   "lon": 121.28787,
+   "about": [
+    "A windy mountain pass near 3,000 m with a visitor centre and a viewing platform over a sea of clouds.",
+    "海拔近三千公尺的風口，有遊客中心與觀景台，常見雲海。",
+    "Đèo núi lộng gió gần 3.000 m, có trung tâm du khách và đài ngắm biển mây."
+   ],
+   "caution": [
+    "Strong wind and cold all year; weather changes fast.",
+    "終年強風寒冷，天氣變化快。",
+    "Gió mạnh và lạnh quanh năm; thời tiết đổi rất nhanh."
+   ],
+   "official": "Attraction_376550000A_000111",
+   "guide": 2021,
+   "verified": {
+    "name": "小風口",
+    "status": 1,
+    "hours": "",
+    "address": "花蓮縣秀林鄉小風口",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://hualien.travel/_api/content/images/attractions/2215/640x480_attractions-image-2bhcbd6i0kasvyfba1wj3a.jpg"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Cingjing Farm",
+    "清境農場"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 4,
+   "lat": 24.05851,
+   "lon": 121.16282,
+   "about": [
+    "Green pastures at 1,750 m with sheep, flower walks and views toward Hehuan Mountain.",
+    "海拔約1,750公尺的高山草原，有綿羊、景觀步道，可遠眺合歡山。",
+    "Đồng cỏ xanh ở độ cao 1.750 m, có cừu, đường dạo hoa và tầm nhìn về núi Hợp Hoan."
+   ],
+   "caution": null,
+   "official": "Attraction_376480000A_000253",
+   "guide": 2021,
+   "verified": {
+    "name": "清境農場",
+    "status": 1,
+    "hours": "",
+    "address": "南投縣仁愛鄉仁和路170號",
+    "url": "http://www.cingjing.gov.tw/",
+    "free": 1
+   },
+   "photo": "https://travel.nantou.gov.tw/wp-content/uploads/2021/09/清境農場.jpg"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Dongpu Hot Springs",
+    "東埔溫泉"
+   ],
+   "kind": "outdoor",
+   "time": "any",
+   "hours": 2,
+   "lat": 23.56143,
+   "lon": 120.93097,
+   "about": [
+    "Bunun village hot springs at the foot of Yushan, with a free public foot bath in the new square.",
+    "玉山腳下的布農族溫泉聚落，新廣場有免費泡腳池。",
+    "Suối nước nóng ở làng người Bunun dưới chân núi Ngọc Sơn, có bể ngâm chân miễn phí ở quảng trường."
+   ],
+   "caution": null,
+   "official": "Attraction_376480000A_000322",
+   "guide": 2021,
+   "verified": {
+    "name": "東埔溫泉",
+    "status": 1,
+    "hours": "星期一: 24 小時營業星期二: 24 小時營業星期三: 24 小時營業星期四: 24 小時營業星期五: 24 小時營業星期六: 24 小時營業星期日: 24 小時營業",
+    "address": "南投縣信義鄉",
+    "url": "http://dongpu.emmm.tw/",
+    "free": 0
+   },
+   "photo": "https://travel.nantou.gov.tw/wp-content/uploads/2021/10/AT126.jpg"
+  },
+  {
+   "city": "hualien",
+   "name": [
+    "Baiyang Trail",
+    "白楊步道"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 3,
+   "lat": 24.18587,
+   "lon": 121.48984,
+   "about": [
+    "A flat Taroko trail through rock tunnels to a canyon and the Water Curtain Cave.",
+    "太魯閣平緩的步道，穿過多座岩壁隧道，通往峽谷與水濂洞。",
+    "Đường mòn bằng phẳng ở Taroko, đi qua các đường hầm đá tới hẻm núi và hang Màn Nước."
+   ],
+   "caution": [
+    "Check whether it is open: many Taroko trails closed after the 2024 earthquake.",
+    "請先確認是否開放：2024年地震後太魯閣許多步道封閉。",
+    "Kiểm tra trước xem có mở không: nhiều đường mòn Taroko đóng sau động đất 2024."
+   ],
+   "official": "Attraction_376550000A_000091",
+   "guide": 2021,
+   "verified": {
+    "name": "白楊步道",
+    "status": 3,
+    "hours": "",
+    "address": "花蓮縣秀林鄉天祥",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://hualien.travel/_api/content/images/attractions/8801/640x480_attractions-image-yq7ujj5upuygbdangmrk4q.png"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Walami Trail",
+    "瓦拉米步道"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 4,
+   "lat": 23.3549,
+   "lon": 121.1889,
+   "about": [
+    "The best-kept eastern section of the historic Batongguan crossing road, wide and gentle through fern forest.",
+    "八通關越嶺道東段保存最完整的路段，路寬坡緩，沿途蕨類茂密。",
+    "Đoạn phía đông còn nguyên vẹn nhất của con đường cổ Batongguan, rộng và thoai thoải qua rừng dương xỉ."
+   ],
+   "caution": [
+    "Going past the first part needs a permit from Yushan National Park.",
+    "深入步道需向玉山國家公園申請入園許可。",
+    "Đi sâu vào trong cần giấy phép của Vườn quốc gia Ngọc Sơn."
+   ],
+   "official": "Attraction_376550000A_000379",
+   "guide": 2021,
+   "verified": {
+    "name": "瓦拉米步道",
+    "status": 1,
+    "hours": "",
+    "address": "花蓮縣卓溪鄉八通關古道",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://hualien.travel/_api/content/images/attractions/1429/640x480_attractions-image-vsmkffnowecklxzjdwzb5q.jpg"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Antong Hot Springs",
+    "安通溫泉區"
+   ],
+   "kind": "mixed",
+   "time": "any",
+   "hours": 2,
+   "lat": 23.28032,
+   "lon": 121.34227,
+   "about": [
+    "Century-old hot springs in the East Rift Valley with clear 66°C water, in bath houses or by the river.",
+    "花東縱谷百年溫泉，泉水清澈、泉溫約66°C，可在湯屋或溪畔泡湯。",
+    "Suối nước nóng trăm năm ở thung lũng Hoa Đông, nước trong 66°C, tắm trong nhà tắm hoặc bên suối."
+   ],
+   "caution": null,
+   "official": "Attraction_A15010300H_000036",
+   "guide": 2021,
+   "verified": {
+    "name": "安通溫泉區",
+    "status": 1,
+    "hours": "",
+    "address": "花蓮縣玉里鎮樂合里",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.erv-nsa.gov.tw/image/10532/640x480"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Zhaori Hot Spring",
+    "朝日溫泉"
+   ],
+   "kind": "outdoor",
+   "time": "any",
+   "hours": 2,
+   "lat": 22.6373,
+   "lon": 121.50613,
+   "about": [
+    "A rare seawater hot spring on the shore of Green Island; bathe in open-air pools while watching the sunrise.",
+    "綠島海邊罕見的海底溫泉，可在露天池邊泡湯邊看日出。",
+    "Suối nước nóng nước biển hiếm có bên bờ đảo Lục Đảo; ngâm mình ngoài trời ngắm bình minh."
+   ],
+   "caution": null,
+   "official": "Attraction_A15010100H_000095",
+   "guide": 2021,
+   "verified": {
+    "name": "朝日溫泉",
+    "status": 1,
+    "hours": "",
+    "address": "臺東縣綠島鄉公館村溫泉167號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.eastcoast-nsa.gov.tw/image/28990/640x480"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Jinshuiying Historic Trail",
+    "浸水營國家步道"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 6,
+   "lat": 22.40785,
+   "lon": 120.75657,
+   "about": [
+    "A 16 km historic trail across the southern Central Mountain Range through broadleaf forest.",
+    "橫越中央山脈南段的古道，全長約16公里，穿越闊葉林。",
+    "Con đường cổ dài 16 km băng qua phía nam dãy núi Trung Ương, xuyên rừng lá rộng."
+   ],
+   "caution": [
+    "A full-day hike in remote forest; go with others and tell someone your plan.",
+    "偏遠森林中的全日健行，請結伴並告知他人行程。",
+    "Đi bộ cả ngày trong rừng hẻo lánh; nên đi theo nhóm và báo kế hoạch cho người khác."
+   ],
+   "official": "Attraction_376540000A_000246",
+   "guide": 2021,
+   "verified": {
+    "name": "浸水營國家步道",
+    "status": 1,
+    "hours": "",
+    "address": "臺東縣大武鄉加羅板部落附近之登山口",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://tour.taitung.gov.tw/image/29608/640x480"
+  },
+  {
+   "city": "yilan",
+   "name": [
+    "Paoma Historic Trail",
+    "跑馬古道"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 3,
+   "lat": 24.838,
+   "lon": 121.77252,
+   "about": [
+    "An old trading road over the hills from Xindian to Jiaoxi, part of the Tamsui-Kavalan trails.",
+    "清代翻越分水嶺往來新店與礁溪的古道，屬淡蘭古道支線。",
+    "Con đường buôn bán xưa vượt đồi từ Tân Điếm tới Tiêu Khê, thuộc hệ thống đường cổ Đạm Lan."
+   ],
+   "caution": null,
+   "official": "Attraction_376420000A_000087",
+   "guide": 2021,
+   "verified": {
+    "name": "跑馬古道",
+    "status": 1,
+    "hours": "",
+    "address": "宜蘭縣礁溪鄉白石腳路157巷1號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.yilan.gov.tw/_api/content/images/attractions/11217/640x480_attractions-image-zmewiykjteymapivkh4a7g.jpg"
+  },
+  {
+   "city": "yilan",
+   "name": [
+    "Guishan Island",
+    "龜山島"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 4,
+   "lat": 24.86948,
+   "lon": 121.8401,
+   "about": [
+    "A volcanic \"turtle\" island off Yilan: boat trips, whale watching from April to September, and a 401 m lookout.",
+    "宜蘭外海的火山島，可搭船登島、4至9月賞鯨，或登401高地。",
+    "Đảo núi lửa hình con rùa ngoài khơi Nghi Lan: đi thuyền, xem cá voi tháng 4–9, leo đỉnh 401 m."
+   ],
+   "caution": [
+    "Landing needs an online application at least 20 days before; boats stop in rough seas.",
+    "登島須在20天前上網申請；風浪大時停航。",
+    "Lên đảo phải đăng ký trực tuyến trước ít nhất 20 ngày; tàu ngừng chạy khi sóng lớn."
+   ],
+   "official": "Attraction_A15011300H_010073",
+   "guide": 2021,
+   "verified": {
+    "name": "龜山島",
+    "status": 1,
+    "hours": "需事先預約訂購賞鯨豚行程及船隻，龜山島開放登島時間為每年3月1日至11月30日之每日09:00-17:00。但每年6.7.8.9月份，得配合天候調整為每日08:30-17:30，…",
+    "address": "宜蘭縣頭城鎮烏石港(遊艇區搭船處)",
+    "url": null,
+    "free": 0
+   },
+   "photo": "https://www.necoast-nsa.gov.tw/FileArtPic.ashx?id=911&w=960"
+  },
+  {
+   "city": "taipei",
+   "name": [
+    "Qingtiangang Grassland",
+    "擎天崗"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 2,
+   "lat": 25.16727,
+   "lon": 121.57419,
+   "about": [
+    "Open volcanic grassland in Yangmingshan at 770 m, with wide views and free-roaming water buffalo.",
+    "陽明山海拔約770公尺的火山草原，視野開闊，有野放水牛。",
+    "Đồng cỏ núi lửa ở Dương Minh Sơn, cao 770 m, tầm nhìn rộng và có trâu nước thả tự do."
+   ],
+   "caution": [
+    "Keep away from the buffalo; do not touch or feed them. Fog comes in quickly.",
+    "遇到水牛請保持距離，不要觸摸或餵食；霧氣來得很快。",
+    "Tránh xa trâu, không chạm hay cho ăn. Sương mù kéo đến rất nhanh."
+   ],
+   "official": "Attraction_379000000A_000246",
+   "guide": 2021,
+   "verified": {
+    "name": "擎天崗",
+    "status": 1,
+    "hours": "",
+    "address": "臺北市士林區",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.travel.taipei/content/images/attractions/579236/640x480_attractions-image-ma-0yoex9eqeo79phsxccg.jpg"
+  },
+  {
+   "city": "taipei",
+   "name": [
+    "Yangmingshan National Park",
+    "陽明山國家公園"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 4,
+   "lat": 25.15574,
+   "lon": 121.54762,
+   "about": [
+    "Taipei's volcanic national park: steaming fumaroles, hot springs, flower season in spring and silver grass in autumn.",
+    "台北的火山國家公園：噴氣孔、溫泉、春天花季與秋天芒花。",
+    "Vườn quốc gia núi lửa của Đài Bắc: lỗ phun khí, suối nước nóng, mùa hoa xuân và cỏ lau mùa thu."
+   ],
+   "caution": [
+    "Sulphur gas near the fumaroles: stay on the paths.",
+    "噴氣孔附近有硫磺氣體，請走在步道上。",
+    "Gần lỗ phun có khí lưu huỳnh: đi đúng lối đi."
+   ],
+   "official": "Attraction_379000000A_000189",
+   "guide": 2021,
+   "verified": {
+    "name": "陽明山國家公園",
+    "status": 1,
+    "hours": "",
+    "address": "臺北市北投區",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.travel.taipei/content/images/attractions/573485/640x480_attractions-image-efqn0wlua02udfwmzfqkxa.jpg"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Green Island White Terror Memorial Park",
+    "國家人權博物館-白色恐怖綠島紀念園區"
+   ],
+   "kind": "mixed",
+   "time": "day",
+   "hours": 2,
+   "lat": 22.67518,
+   "lon": 121.49626,
+   "about": [
+    "Former political prison on Green Island, now a human rights museum about Taiwan's martial-law era.",
+    "綠島的前政治犯監獄，現為記錄戒嚴時期歷史的人權紀念園區。",
+    "Nhà tù chính trị cũ trên đảo Lục Đảo, nay là bảo tàng nhân quyền về thời kỳ thiết quân luật."
+   ],
+   "caution": null,
+   "official": "Attraction_A15010100H_000101",
+   "guide": 2021,
+   "verified": {
+    "name": "國家人權博物館-白色恐怖綠島紀念園區",
+    "status": 1,
+    "hours": "",
+    "address": "臺東縣綠島鄉白色恐怖綠島紀念園區",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.eastcoast-nsa.gov.tw/image/29023/640x480"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Orchid Island",
+    "蘭嶼燈塔"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 6,
+   "lat": 22.08142,
+   "lon": 121.50409,
+   "about": [
+    "Home of the Tao people, with flying-fish culture, canoes and Taiwan's highest lighthouse on its hills.",
+    "達悟族的家園，有飛魚文化與拼板舟，山丘上有全台海拔最高的燈塔。",
+    "Quê hương của người Tao, với văn hóa cá chuồn, thuyền ván ghép và ngọn hải đăng cao nhất Đài Loan."
+   ],
+   "caution": [
+    "Boats and flights stop in typhoons and rough seas; keep a spare day.",
+    "颱風或風浪大時船班與航班會停駛，請預留彈性時間。",
+    "Tàu và máy bay ngừng khi có bão hoặc sóng lớn; nên dự phòng thêm một ngày."
+   ],
+   "official": "Attraction_376540000A_000402",
+   "guide": 2021,
+   "verified": {
+    "name": "蘭嶼燈塔",
+    "status": 1,
+    "hours": "",
+    "address": "臺東縣蘭嶼鄉西北海岸椰油村",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://tour.taitung.gov.tw/image/32312/640x480"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Gugang Lake",
+    "古崗湖風景區"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 1,
+   "lat": 24.39595,
+   "lon": 118.31471,
+   "about": [
+    "Kinmen's only natural lake, ringed by green hills, with a pavilion and birds such as the hoopoe.",
+    "金門唯一的天然湖泊，綠山環抱，有古崗樓，常見戴勝等鳥類。",
+    "Hồ tự nhiên duy nhất ở Kim Môn, bao quanh bởi đồi xanh, có lầu ngắm cảnh và chim đầu rìu."
+   ],
+   "caution": null,
+   "official": "Attraction_371020000A_000512",
+   "guide": 2021,
+   "verified": {
+    "name": "古崗湖風景區",
+    "status": 1,
+    "hours": "",
+    "address": "金門縣金城鎮小古崗古崗湖",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://kinmen.travel/image/10064/640x480"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Luye Gaotai",
+    "鹿野高台"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 2,
+   "lat": 22.91645,
+   "lon": 121.12159,
+   "about": [
+    "A plateau over the East Rift Valley, Taiwan's hot-air balloon spot from June to August.",
+    "俯瞰花東縱谷的高台，每年6至8月舉辦熱氣球活動。",
+    "Cao nguyên nhìn xuống thung lũng Hoa Đông, nơi bay khinh khí cầu từ tháng 6 đến tháng 8."
+   ],
+   "caution": null,
+   "official": "Attraction_A15010300H_000053",
+   "guide": 2021,
+   "verified": {
+    "name": "鹿野高台",
+    "status": 1,
+    "hours": "",
+    "address": "臺東縣鹿野鄉永安村高台路46號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.erv-nsa.gov.tw/image/10402/640x480"
+  },
+  {
+   "city": "taichung",
+   "name": [
+    "Xue Mountain · Shei-Pa National Park",
+    "雪霸國家公園"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 6,
+   "lat": 24.44948,
+   "lon": 120.8795,
+   "about": [
+    "National park around Xue Mountain (3,886 m), Taiwan's second-highest peak, and the striking Dabajian.",
+    "以台灣第二高峰雪山（3,886公尺）和大霸尖山為代表的國家公園。",
+    "Vườn quốc gia quanh núi Tuyết (3.886 m), đỉnh cao thứ hai Đài Loan, và đỉnh Đại Bá Tiêm."
+   ],
+   "caution": [
+    "High peaks need a national park permit and mountain experience.",
+    "攀登高山須申請入園許可並具登山經驗。",
+    "Leo các đỉnh cao cần giấy phép vườn quốc gia và kinh nghiệm leo núi."
+   ],
+   "official": "Attraction_376450000A_000079",
+   "guide": 2021,
+   "verified": {
+    "name": "雪霸國家公園",
+    "status": 1,
+    "hours": "每日開放",
+    "address": "苗栗縣大湖鄉富興村水尾坪100號",
+    "url": "https://www.spnp.gov.tw/",
+    "free": 0
+   },
+   "photo": "https://www.miaolitravel.net/pic.ashx?qp=pic/12004260.jpg&sizetype=2"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Sun Moon Lake",
+    "向山行政暨遊客中心"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 4,
+   "lat": 23.85114,
+   "lon": 120.90212,
+   "about": [
+    "Taiwan's best-known lake. The Xiangshan Visitor Center starts a lakeside cycle path to Shuishe Pier.",
+    "台灣最知名的湖泊。向山遊客中心是環湖自行車道起點，可騎到水社碼頭。",
+    "Hồ nổi tiếng nhất Đài Loan. Trung tâm du khách Hướng Sơn là điểm bắt đầu đường đạp xe ven hồ tới bến Thủy Xã."
+   ],
+   "caution": null,
+   "official": "Attraction_A15010600H_000078",
+   "guide": 2021,
+   "verified": {
+    "name": "向山行政暨遊客中心",
+    "status": 1,
+    "hours": "週一至週日09:00～17:00，全年無休，僅於「因颱風等天災，南投縣政府宣布停止上班上課時或實施修整工程」暫停服務，將公告於最新消息",
+    "address": "南投縣魚池鄉中山路599號",
+    "url": null,
+    "free": 0
+   },
+   "photo": "https://www.sunmoonlake.gov.tw/fapi/Image?type=Attraction&id=3156&refid=78&l=1&w=0&h=0"
+  },
+  {
+   "city": "yilan",
+   "name": [
+    "Fulong Beach",
+    "福隆海水浴場"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 3,
+   "lat": 25.01758,
+   "lon": 121.9452,
+   "about": [
+    "A golden beach where a river meets the Pacific, with a sand sculpture festival from May and a summer music festival.",
+    "雙溪河出海口的金黃沙灘，5月起有沙雕藝術季，夏天有海洋音樂祭。",
+    "Bãi cát vàng nơi sông đổ ra Thái Bình Dương, có lễ hội tượng cát từ tháng 5 và lễ hội âm nhạc mùa hè."
+   ],
+   "caution": [
+    "Swim only in the marked area in summer when lifeguards are on duty.",
+    "請在夏季有救生員的開放區域內戲水。",
+    "Chỉ bơi trong khu vực quy định vào mùa hè khi có cứu hộ."
+   ],
+   "official": "Attraction_A15011300H_000035",
+   "guide": 2020,
+   "verified": {
+    "name": "福隆海水浴場",
+    "status": 1,
+    "hours": "依福隆海水浴場官網公布為準",
+    "address": "新北市貢寮區福隆里福隆街40號",
+    "url": "https://www.fullon-hotels.com.tw/fl/facilities/fulong-beach",
+    "free": 0
+   },
+   "photo": "https://www.necoast-nsa.gov.tw/FileArtPic.ashx?id=634&w=960"
+  },
+  {
+   "city": "yilan",
+   "name": [
+    "Dongshan River Water Park",
+    "冬山河親水公園"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 2,
+   "lat": 24.67299,
+   "lon": 121.81581,
+   "about": [
+    "A riverside park in Yilan with lawns and water play, home of the yearly children's folklore festival.",
+    "宜蘭冬山河畔的親水公園，草地寬廣，也是國際童玩藝術節的舉辦地。",
+    "Công viên ven sông ở Nghi Lan với bãi cỏ rộng và khu chơi nước, nơi tổ chức lễ hội đồ chơi trẻ em hằng năm."
+   ],
+   "caution": null,
+   "official": "Attraction_376420000A_000258",
+   "guide": 2020,
+   "verified": {
+    "name": "冬山河親水公園",
+    "status": 1,
+    "hours": "",
+    "address": "宜蘭縣五結鄉親河路二段2號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.yilan.gov.tw/_api/content/images/attractions/23589/640x480_attractions-image-tib02qgusewyzfliarq8ra.jpg"
+  },
+  {
+   "city": "yilan",
+   "name": [
+    "Wushi Harbor",
+    "烏石港"
+   ],
+   "kind": "outdoor",
+   "time": "day",
+   "hours": 2,
+   "lat": 24.87119,
+   "lon": 121.8356,
+   "about": [
+    "Yilan fishing harbour with a seafood market, whale-watching boats and a popular surfing beach.",
+    "宜蘭頭城的漁港，有海鮮直銷中心、賞鯨船與熱門衝浪沙灘。",
+    "Cảng cá ở Nghi Lan có chợ hải sản, tàu xem cá voi và bãi lướt sóng nổi tiếng."
+   ],
+   "caution": [
+    "Rip currents: surf and swim only where others do and in calm seas.",
+    "有離岸流，請在平靜海況並在有人的區域衝浪戲水。",
+    "Có dòng chảy xa bờ: chỉ lướt sóng, bơi khi biển êm và ở nơi có nhiều người."
+   ],
+   "official": "Attraction_A15011300H_010070",
+   "guide": 2020,
+   "verified": {
+    "name": "烏石港",
+    "status": 1,
+    "hours": "全年開放",
+    "address": "宜蘭縣頭城鎮港口里港口路",
+    "url": null,
+    "free": 1
+   },
+   "photo": "https://www.necoast-nsa.gov.tw/FileArtPic.ashx?id=772&w=960"
+  },
+  {
+   "city": "taichung",
+   "name": [
+    "Dajia Zhenlan Temple",
+    "大甲鎮瀾宮"
+   ],
+   "kind": "mixed",
+   "time": "any",
+   "hours": 1,
+   "lat": 24.34523,
+   "lon": 120.62357,
+   "about": [
+    "One of Taiwan's best-known Mazu temples, starting point of the huge Dajia Mazu pilgrimage each spring.",
+    "台灣最知名的媽祖廟之一，每年春天大甲媽祖遶境由此出發。",
+    "Một trong những đền Mazu nổi tiếng nhất Đài Loan, nơi khởi hành cuộc rước Mazu Đại Giáp mỗi mùa xuân."
+   ],
+   "caution": null,
+   "official": "Attraction_387000000A_000609",
+   "guide": 2020,
+   "verified": {
+    "name": "大甲鎮瀾宮",
+    "status": 1,
+    "hours": "",
+    "address": "臺中市大甲區順天路158號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://travel.taichung.gov.tw/content/images/attractions/50373/640x480_image637711201252869546.jpg"
+  },
+  {
+   "city": "taichung",
+   "name": [
+    "Beidou Dianan Temple",
+    "北斗奠安宮"
+   ],
+   "kind": "mixed",
+   "time": "any",
+   "hours": 1,
+   "lat": 23.87237,
+   "lon": 120.5254,
+   "about": [
+    "One of Changhua's three great Mazu temples, with Qing-dynasty statues.",
+    "彰化三大媽祖廟之一，保存清代軟身媽祖等文物。",
+    "Một trong ba đền Mazu lớn của Chương Hóa, còn giữ tượng thời nhà Thanh."
+   ],
+   "caution": null,
+   "official": "Attraction_376470000A_000145",
+   "guide": 2020,
+   "verified": {
+    "name": "北斗奠安宮",
+    "status": 1,
+    "hours": "06:00-22:00",
+    "address": "彰化縣北斗鎮彰化縣北斗鎮斗苑路一段120號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://tourism.chcg.gov.tw/upload/27/2017102409510868366.jpg"
+  },
+  {
+   "city": "other",
+   "name": [
+    "Xiluo Fuxing Temple",
+    "西螺福興宮"
+   ],
+   "kind": "mixed",
+   "time": "any",
+   "hours": 1,
+   "lat": 23.80143,
+   "lon": 120.46053,
+   "about": [
+    "Mazu temple on Xiluo's old Yanping Road, a stop on the Dajia Mazu pilgrimage.",
+    "位於西螺延平老街的媽祖廟，是大甲媽祖遶境的駐駕地之一。",
+    "Đền Mazu trên phố cổ Diên Bình ở Tây Loa, một điểm dừng của đoàn rước Mazu Đại Giáp."
+   ],
+   "caution": null,
+   "official": "Attraction_376490000A_000079",
+   "guide": 2020,
+   "verified": {
+    "name": "西螺福興宮",
+    "status": 1,
+    "hours": "05:00-22:00",
+    "address": "雲林縣西螺鎮雲林縣西螺鎮延平路180號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://k241.noon360.com/public/upload/StoreCover/230206034330502461QCTB3.jpg"
+  },
+  {
+   "city": "tainan",
+   "name": [
+    "Yanshui Martial Temple",
+    "鹽水武廟"
+   ],
+   "kind": "mixed",
+   "time": "any",
+   "hours": 1,
+   "lat": 23.32387,
+   "lon": 120.26577,
+   "about": [
+    "Guan Gong temple in Yanshui, Tainan, home of the Beehive Rockets Festival at Lantern Festival time.",
+    "台南鹽水主祀關聖帝君的廟宇，元宵節鹽水蜂炮在此舉行。",
+    "Đền thờ Quan Công ở Diêm Thủy, Đài Nam, nơi diễn ra lễ hội pháo tổ ong dịp Nguyên Tiêu."
+   ],
+   "caution": [
+    "During the Beehive Rockets Festival wear full protective gear or watch from far away.",
+    "鹽水蜂炮期間須穿戴全套防護裝備，或在遠處觀看。",
+    "Trong lễ hội pháo tổ ong phải mặc đồ bảo hộ kín hoặc đứng xem từ xa."
+   ],
+   "official": "Attraction_395000000A_000493",
+   "guide": 2020,
+   "verified": {
+    "name": "鹽水武廟",
+    "status": 1,
+    "hours": "",
+    "address": "臺南市鹽水區武廟路87號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.twtainan.net/image/87849/640x480"
+  },
+  {
+   "city": "tainan",
+   "name": [
+    "Neimen Nanhaizizhu Temple",
+    "南海紫竹寺"
+   ],
+   "kind": "mixed",
+   "time": "any",
+   "hours": 1,
+   "lat": 22.94175,
+   "lon": 120.46137,
+   "about": [
+    "Temple in Neimen, Kaohsiung, famous for Song Jiang martial-arts troupes and a long golden dragon dance.",
+    "高雄內門的寺廟，以宋江陣與長長的金龍陣聞名，旁有宋江兵器館。",
+    "Ngôi chùa ở Nội Môn, Cao Hùng, nổi tiếng với đội võ Tống Giang và màn múa rồng vàng dài."
+   ],
+   "caution": null,
+   "official": "Attraction_397000000A_000653",
+   "guide": 2020,
+   "verified": {
+    "name": "南海紫竹寺",
+    "status": 1,
+    "hours": "",
+    "address": "高雄市內門區內豐里內埔82號",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://khh.travel/image/809/640x480"
+  },
+  {
+   "city": "kaohsiung",
+   "name": [
+    "Donglong Temple",
+    "東隆宮"
+   ],
+   "kind": "mixed",
+   "time": "any",
+   "hours": 1,
+   "lat": 22.46314,
+   "lon": 120.4485,
+   "about": [
+    "Donggang temple of Lord Wen, home of the Boat Burning Festival held every three years.",
+    "東港奉祀溫王爺的廟宇，三年一科的東港迎王平安祭在此舉行。",
+    "Đền thờ Ôn Vương gia ở Đông Cảng, nơi tổ chức lễ đốt thuyền ba năm một lần."
+   ],
+   "caution": null,
+   "official": "Attraction_A15010400H_000427",
+   "guide": 2020,
+   "verified": {
+    "name": "東隆宮",
+    "status": 1,
+    "hours": "每日5:30~21:30",
+    "address": "屏東縣東港鎮東隆街21-1號",
+    "url": "https://www.66.org.tw/",
+    "free": 0
+   },
+   "photo": "https://www.dbnsa.gov.tw/fapi/ArtPic?type=ArticlePic&id=628&w=500"
+  },
+  {
+   "city": "taipei",
+   "name": [
+    "National Revolutionary Martyrs' Shrine",
+    "國民革命忠烈祠"
+   ],
+   "kind": "mixed",
+   "time": "day",
+   "hours": 1,
+   "lat": 25.07838,
+   "lon": 121.53313,
+   "about": [
+    "A grand shrine by the Keelung River; the changing of the guard takes place every hour.",
+    "背倚青山、面臨基隆河的忠烈祠，每整點有三軍儀隊交接儀式。",
+    "Đền liệt sĩ bên sông Cơ Long; lễ đổi gác diễn ra mỗi giờ."
+   ],
+   "caution": null,
+   "official": "Attraction_379000000A_000025",
+   "guide": 2020,
+   "verified": {
+    "name": "國民革命忠烈祠",
+    "status": 1,
+    "hours": "",
+    "address": "臺北市中山區",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://www.travel.taipei/content/images/attractions/215692/640x480_attractions-image-vnlnfuycj0a8jdt1gumk8g.jpg"
+  },
+  {
+   "city": "taipei",
+   "name": [
+    "Pingxi Old Street",
+    "平溪老街"
+   ],
+   "kind": "outdoor",
+   "time": "any",
+   "hours": 2,
+   "lat": 25.02533,
+   "lon": 121.73882,
+   "about": [
+    "A hillside old street along the railway, where visitors write wishes on sky lanterns.",
+    "沿著山坡與鐵道的老街，遊客在此放天燈許願。",
+    "Phố cổ trên sườn đồi dọc đường ray, nơi du khách viết điều ước lên đèn trời."
+   ],
+   "caution": [
+    "Release lanterns only at the marked spots and step off the tracks when a train comes.",
+    "請在指定地點施放天燈，火車來時離開鐵軌。",
+    "Chỉ thả đèn ở chỗ quy định và rời khỏi đường ray khi tàu tới."
+   ],
+   "official": "Attraction_382000000A_110030",
+   "guide": 2020,
+   "verified": {
+    "name": "平溪老街",
+    "status": 1,
+    "hours": "",
+    "address": "新北市平溪區平溪街",
+    "url": null,
+    "free": null
+   },
+   "photo": "https://newtaipei.travel/image/1152/640x480"
+  }
+ ],
+ "guide": {
+  "source": "Taiwan Tourism Guide Book (Taiwan Visitors Association), 2020 and 2021 English editions",
+  "url": "https://www.tva.org.tw/Publications?k2=other",
+  "note": "Place names only; introductions written by SafeReady from official open data."
+ }
+}
