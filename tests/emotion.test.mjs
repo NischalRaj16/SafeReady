@@ -16,6 +16,7 @@ test('emotion endpoint validates language, origin and input',async()=>{
   assert.equal((await call({language:'zh',text:'我害怕'})).status,400);
   assert.equal((await call({language:'en',text:'   '})).status,400);
   assert.equal((await call({language:'en',text:'Panic'},{Origin:'https://attacker.example'})).status,403);
+  assert.equal((await call({language:'en',text:''},{Origin:base.replace('http:','https:')})).status,400);
   assert.equal((await fetch(base+'/api/emotion')).status,405);
   assert.equal((await fetch(base+'/models/emotion_roberta_base_v2/model.safetensors')).status,404);
 });
@@ -23,9 +24,9 @@ test('emotion endpoint validates language, origin and input',async()=>{
 test('Lena’s actual model identifies disaster panic locally',async t=>{
   const root=fileURLToPath(new URL('../',import.meta.url));
   const python=process.env.SAFEREADY_PYTHON||'python';
-  const probe=spawnSync(python,['-c','import torch, transformers, safetensors'],{cwd:root,env:{...process.env,PYTHONPATH:path.join(root,'.python-packages')+(process.env.PYTHONPATH?path.delimiter+process.env.PYTHONPATH:'')},windowsHide:true,timeout:10000});
+  const probe=spawnSync(python,['-c','import torch, transformers, safetensors'],{cwd:root,env:{...process.env,PYTHONPATH:path.join(root,'.python-packages')+(process.env.PYTHONPATH?path.delimiter+process.env.PYTHONPATH:'')},windowsHide:true,timeout:30000});
   if(probe.status!==0){t.skip('Python with PyTorch and model dependencies is unavailable in this environment');return;}
-  const response=await fetch(base+'/api/emotion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:'en',text:'The hallway is full of smoke and I cannot breathe! We need a rescue team now.'})});
+  const response=await fetch(base+'/api/emotion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:'en',localOnly:true,text:'The hallway is full of smoke and I cannot breathe! We need a rescue team now.'})});
   assert.equal(response.status,200);
   const result=await response.json();
   assert.equal(result.emotion,'Panic');
