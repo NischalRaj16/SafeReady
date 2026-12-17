@@ -101,7 +101,7 @@ test('food requests find MICHELIN picks in Taipei and official restaurants elsew
 });
 
 test('anything that is not "feeling good" goes to I need help; ordinary requests stay', () => {
-  for (const message of ['help', 'I need help', 'I am lost', 'I feel sick', 'call the police', 'I lost my passport', 'I am scared', 'I am lost on the hiking trail',
+  for (const message of ['help', 'I need help', 'I am lost', 'I feel sick', 'call the police', 'I lost my passport', 'I am lost on the hiking trail',
     'giúp tôi với', 'tôi bị lạc rồi', 'tôi đau quá', 'tôi sợ quá', 'tôi bị mất hộ chiếu', 'có cháy', 'gọi cảnh sát', 'tôi bị ốm', 'tôi chóng mặt',
     '救命', '我迷路了', '我不舒服', '護照不見了'])
     assert.ok(understand(message).danger, message);
@@ -139,7 +139,7 @@ test('the AI reading of a message keeps only allowed values', () => {
   assert.equal(parseUnderstanding('no json here'), null);
   assert.equal(parseUnderstanding('{"safety":"none","topics":[],"place":null,"reply":"Open until 10pm!"}').reply, '');
   const prompt = promptFor({ mode: 'understand', language: 'English', text: 'I think somebody follow me' });
-  assert.match(prompt[0], /followed, stalked/);
+  assert.match(prompt[0], /current threat involving someone else/);
   assert.equal(prompt[1], 'I think somebody follow me');
 });
 
@@ -253,13 +253,15 @@ test('Groq and Mem0 integrate through /api/assist without leaking keys or callin
     const forcedRes = await post({ ...plan, language: '繁體中文' });
     assert.equal(forcedRes.status, 200);
     assert.match(seen.groq[1].body.messages[0].content, /Reply in English/);
-    // Mental health mode works with Groq + Mem0, and crisis mode skips Mem0
+    // Wellbeing text stays out of Mem0 and crisis uses reviewed local guidance.
     const mhRes = await post({ mode: 'mental_health', provider: 'groq', userId: 'test-user-1', mood: 'anxiety', language: 'English', text: 'I feel really anxious about tomorrow' });
     assert.equal(mhRes.status, 200);
     assert.equal((await mhRes.json()).provider, 'Groq');
     const crisisRes = await post({ mode: 'mental_health', provider: 'groq', userId: 'test-user-1', mood: 'crisis', language: 'English', text: 'I want to end my life' });
     assert.equal(crisisRes.status, 200);
-    assert.equal(seen.memSearch.length, 3, 'crisis mode does not query Mem0');
+    assert.equal((await crisisRes.json()).provider, 'Local Guide');
+    assert.equal(seen.memSearch.length, 2, 'wellbeing and crisis do not query Mem0');
+    assert.equal(seen.groq.length, 3, 'crisis does not call Groq');
   } finally {
     globalThis.fetch = realFetch;
     if (prevGroq === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = prevGroq;
@@ -272,6 +274,7 @@ test('Groq and Mem0 integrate through /api/assist without leaking keys or callin
 test('mental health states are detected and routed to calming prompts instead of emergency redirects', () => {
   for (const [msg, expected] of [
     ['I am having a panic attack', 'panic'],
+    ['I am scared', 'anxiety'],
     ['I feel so anxious and worried', 'anxiety'],
     ['I am angry and frustrated right now', 'anger'],
     ['I am completely stressed and overwhelmed', 'stress'],
@@ -286,8 +289,8 @@ test('mental health states are detected and routed to calming prompts instead of
   const anxietyPrompt = promptFor({ mode: 'mental_health', mood: 'anxiety', language: 'English', text: 'I feel anxious' });
   assert.match(anxietyPrompt[0], /experiencing anxiety/);
   const crisisPrompt = promptFor({ mode: 'mental_health', mood: 'crisis', language: 'English', text: 'I want to die' });
-  assert.match(crisisPrompt[0], /1925/);
-  assert.match(crisisPrompt[0], /1995/);
+  assert.match(crisisPrompt[1], /1925/);
+  assert.match(crisisPrompt[1], /119/);
 });
 
 test('/api/transcribe uses Groq whisper-large-v3-turbo when GROQ_API_KEY is configured', async () => {
@@ -424,4 +427,28 @@ test('the AI concierge prompt is bounded and invented facts are rejected', () =>
   assert.ok(conciergeReplyOk('Meow! Try 白沙灣海水浴場, about 32 km away. Only swim where lifeguards are on duty.', input));
   assert.ok(!conciergeReplyOk('Meow! Try 福隆海水浴場, about 32 km away.', input), 'unknown place');
   assert.ok(!conciergeReplyOk('Meow! 白沙灣海水浴場 is open until 18:00 and costs 100 NTD.', input), 'invented numbers');
+});
+
+test('transit and directions questions route to transit/general mode instead of nearby trail cards', () => {
+  const r = understand('How to travel to Elephant Mountain Trail? From Chang Gung University');
+  assert.deepEqual(r.topics, []);
+  assert.equal(r.plan, false);
+  assert.deepEqual(r.transit, { origin: 'Chang Gung University', destination: 'Elephant Mountain Trail' });
+  const gp = promptFor({ mode: 'general', language: 'English', text: 'How to travel to Elephant Mountain Trail? From Chang Gung University' });
+  assert.match(gp[0], /say when you lack the necessary data/);
+});
+
+test('weather queries carry an explicit day independently of the Explore selection', () => {
+  assert.equal(understand('What is the weather today?').weather, true);
+  assert.equal(understand('What is the weather in Kaohsiung tomorrow?').weatherDay, 1);
+  assert.equal(understand('Weather the day after tomorrow').weatherDay, 2);
+});
+
+test('the Japanese food request respects the seafood exclusion and keeps both constraints', () => {
+  const request = understand('Japenese food not seafood');
+  assert.deepEqual(request.foodKinds, ['japanese']);
+  assert.deepEqual(request.excludedFoodKinds, ['seafood']);
+  const sushi = ['1', '老賊壽司', '桃園市', '', 25.03, 121.55, [99]];
+  assert.deepEqual(recommendFood({ restaurants: [sushi], request, from: taipei }), []);
+  assert.equal(understand('can you find outside the list').outsideList, true);
 });

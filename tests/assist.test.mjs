@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {promptFor,repeatedOutput} from '../assist.mjs';
+import {handleAssist,promptFor,repeatedOutput} from '../assist.mjs';
 import {shelterMap} from '../dist/map.mjs';
 test('support requires a positive safety check and sends only the selected mood',()=>{
   const input={mode:'support',safe:false,mood:'lonely',language:'English',text:'private'};
@@ -26,4 +26,69 @@ test('Captain Cat follow-up uses server-classified guidance and rejects missing 
 test('offline map includes the shelter key, escapes names and omits the unrequested GPS marker',()=>{
   const svg=shelterMap([], [{row:['A&B','Taipei','Street',25,121]}],null);
   assert.match(svg,/A&amp;B/);assert.doesNotMatch(svg,/#bf4928/);assert.match(svg,/opening status unverified/);
+});
+
+async function postAssist(payload){
+  const req={
+    url:'/api/assist',
+    method:'POST',
+    headers:{'content-type':'application/json',host:'localhost'},
+    setEncoding(){},
+    async *[Symbol.asyncIterator](){yield JSON.stringify(payload);}
+  };
+  let status, data;
+  await handleAssist(req,{
+    writeHead(value){status=value;},
+    end(value){data=JSON.parse(value);}
+  });
+  return {status,data};
+}
+
+test('Groq browser search is required for routes and outside recommendations and returns sources',async t=>{
+  const key=process.env.GROQ_API_KEY;
+  process.env.GROQ_API_KEY='test-only';
+  t.after(()=>{
+    if(key===undefined)delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY=key;
+  });
+  let message={content:'Use the MRT Red Line and take Exit 4 〖1†L5-L6〗.\nhttps://www.taipei-101.com.tw/en/access'};
+  const fetcher=t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');
+    const request=JSON.parse(options.body);
+    assert.equal(request.model,'openai/gpt-oss-20b');
+    assert.equal(request.tool_choice,'required');
+    assert.deepEqual(request.tools,[{type:'browser_search'}]);
+    return Response.json({choices:[{message}]});
+  });
+  const route={mode:'route',provider:'groq',language:'English',destination:'Taipei 101'};
+  const result=await postAssist(route);
+  assert.equal(result.status,200);
+  assert.match(result.data.text,/Exit 4/);
+  assert.doesNotMatch(result.data.text,/〖|https:/);
+  assert.deepEqual(result.data.sources,[{url:'https://www.taipei-101.com.tw/en/access',title:'www.taipei-101.com.tw'}]);
+  const outside={mode:'concierge',allowOutside:true,places:[],provider:'groq',language:'English',text:'Japanese food without seafood',area:'Taipei'};
+  message={content:'A Japanese restaurant offers vegetable dishes.',annotations:[
+    {type:'url_citation',url_citation:{url:'https://example.com/menu',title:'Restaurant menu'}},
+    {type:'url_citation',url_citation:{url:'javascript:alert(1)',title:'Invalid source'}}
+  ]};
+  const found=await postAssist(outside);
+  assert.equal(found.status,200);
+  assert.deepEqual(found.data.sources,[{url:'https://example.com/menu',title:'Restaurant menu'}]);
+  const userMessage=JSON.parse(JSON.parse(fetcher.mock.calls[1].arguments[1].body).messages[1].content);
+  assert.deepEqual(userMessage,{request:'Japanese food without seafood',area:'Taipei',places:[]});
+  message={content:'This is a plausible answer with no source https://example.com/menu'};
+  assert.deepEqual(await postAssist(outside),{status:503,data:{reason:'search'}});
+  assert.deepEqual(await postAssist({...route,provider:'local'}),{status:503,data:{reason:'search'}});
+  assert.equal(fetcher.mock.callCount(),3);
+});
+
+test('explicit crisis gets reviewed support without contacting an AI or memory service',async t=>{
+  const fetcher=t.mock.method(globalThis,'fetch',()=>{throw Error('Unexpected network request');});
+  const payload={provider:'groq',language:'English',text:'I want to end my life'};
+  const response=await postAssist({...payload,mode:'mental_health',mood:'sadness'});
+  assert.equal(response.status,200);
+  assert.equal(response.data.provider,'Local Guide');
+  assert.match(response.data.text,/119.*1925.*right now\?/);
+  assert.equal((await postAssist({...payload,mode:'understand'})).data.understanding.mood,'crisis');
+  assert.equal(fetcher.mock.callCount(),0);
 });

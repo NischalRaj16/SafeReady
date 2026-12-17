@@ -35,6 +35,44 @@ const kmText = km => km < 1 ? '<1 km' : Math.round(km) + ' km';
 const photoBox = (url, fallback) => url
   ? `<div class="photo"><img src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="${esc(fallback)}"></div>`
   : `<div class="photo nophoto" aria-hidden="true">${fallback}</div>`;
+const normName = s => String(s || '').trim().toLowerCase().replace(/台/g, '臺');
+const coordsFromMaps = url => {
+  const m = String(url || '').match(/[?&]query=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+  return m ? [Number(m[1]), Number(m[2])] : null;
+};
+// Resolve a photo URL for a Captain Cat day-plan stop from matching picks or official rows.
+export function matchStopPhoto(stop, { picks = [], officialRows = [], restaurantRows = [] } = {}) {
+  if (!stop) return null;
+  if (stop.photo) return stop.photo;
+  const zh = normName(stop.zh), title = normName(stop.title), coords = coordsFromMaps(stop.maps);
+  const near = (aLat, aLon) => coords && Math.abs(aLat - coords[0]) < 0.002 && Math.abs(aLon - coords[1]) < 0.002;
+  const pickMatch = picks.find(p => p.photo && (
+    (zh && (normName(p.name?.[1]) === zh || normName(p.verified?.name) === zh)) ||
+    (title && (normName(p.name?.[0]) === title || normName(p.name?.[1]) === title || normName(p.verified?.name) === title)) ||
+    near(p.lat, p.lon)
+  ));
+  if (pickMatch) return pickMatch.photo;
+  if (officialRows.length) {
+    const off = officialRows.find(r =>
+      (zh && normName(r[1]) === zh) ||
+      (title && (normName(r[10]) === title || normName(r[11]) === title || normName(r[1]) === title)) ||
+      (coords && Math.abs(r[4] - coords[0]) < 0.001 && Math.abs(r[5] - coords[1]) < 0.001)
+    );
+    if (off) {
+      const viaOfficial = picks.find(p => p.photo && (p.official === off[0] || normName(p.verified?.name) === normName(off[1])));
+      if (viaOfficial) return viaOfficial.photo;
+    }
+  }
+  if (restaurantRows.length) {
+    const rest = restaurantRows.find(r => r[10] && (
+      (zh && normName(r[1]) === zh) ||
+      (title && (normName(r[9]) === title || normName(r[1]) === title)) ||
+      (coords && Math.abs(r[4] - coords[0]) < 0.001 && Math.abs(r[5] - coords[1]) < 0.001)
+    ));
+    if (rest) return rest[10];
+  }
+  return null;
+}
 // A photo link can break; show the icon instead of a broken image.
 function guardPhotos(root) {
   root.querySelectorAll('.photo img').forEach(img => img.addEventListener('error', () => {
@@ -302,6 +340,17 @@ export async function fetchForecast(city, { signal } = {}) {
   return data;
 }
 
+// Both chat entry points use the same forecast provider and city selection as Explore.
+export async function weatherFor(atlas, selectedCity, request, options) {
+  const name = value => String(value || '').replace(/台/g, '臺').replace(/[市縣]$/, '');
+  const explicit = request.place && atlas.cities.find(city => name(city.name[1]) === name(request.place));
+  const city = explicit || (request.place && request.center
+    ? { ...request.center, id: request.place, name: [] } : selectedCity);
+  if (!city || (request.place && !explicit && !request.center)) return null;
+  const forecast = await fetchForecast(city, options);
+  return { label: city.name, day: forecast.days[request.weatherDay || 0], current: forecast.current };
+}
+
 let atlasPromise;
 export function loadAtlas() {
   atlasPromise ||= fetch('./assets/attractions.json').then(r => { if (!r.ok) throw Error(); return r.json(); });
@@ -349,7 +398,7 @@ export function nearbyOfficial(rows, from, { filter = 'all', query = '', limit =
     .sort((a, b) => a.km - b.km).slice(0, limit);
 }
 
-const savedCity = () => { try { return localStorage.getItem('sr-city') || 'taipei'; } catch { return 'taipei'; } };
+export const readCity = () => { try { return localStorage.getItem('sr-city') || 'taipei'; } catch { return 'taipei'; } };
 const saveCity = id => { try { localStorage.setItem('sr-city', id); } catch {} };
 
 // Small weather chip for the home page.
@@ -357,7 +406,7 @@ export function mountHomeWeather(host, lang) {
   const controller = new AbortController(), t = text(lang);
   host.innerHTML = `<span class="hw-icon">🌤️</span><span>${esc(t.loading)}</span>`;
   loadAtlas().then(atlas => {
-    const city = atlas.cities.find(c => c.id === savedCity()) || atlas.cities[0];
+    const city = atlas.cities.find(c => c.id === readCity()) || atlas.cities[0];
     return fetchForecast(city, { signal: controller.signal }).then(f => {
       const s = describeSky(f.current.code, lang), today = f.days[0];
       host.innerHTML = `<span class="hw-icon" aria-hidden="true">${s.emoji}</span><span><strong>${esc(pick(city.name, lang))} · ${Math.round(f.current.temp)}°C</strong>
@@ -369,7 +418,7 @@ export function mountHomeWeather(host, lang) {
 
 export function mountExplore(host, lang) {
   const t = text(lang), controller = new AbortController();
-  const state = { cityId: savedCity(), day: 0, length: 'full', filter: 'all', origin: null, located: '', forecast: null, failed: false, query: '', chatPlan: null };
+  const state = { cityId: readCity(), day: 0, length: 'full', filter: 'all', origin: null, located: '', forecast: null, failed: false, query: '', chatPlan: null };
   const o = officialText(lang);
   let atlas = null, official = null, disposeChat = () => {};
   // The chat lives outside the part that redraws, so the conversation survives filter and day changes.
@@ -383,7 +432,11 @@ export function mountExplore(host, lang) {
     const list = host.querySelector('#ex-food-list');
     if (!list) return;
     if (!foodData) {
-      Promise.all([loadRestaurants(), loadMichelin()]).then(([restaurants, michelin]) => { foodData = { restaurants, michelin }; drawFood(); })
+      Promise.all([loadRestaurants(), loadMichelin()]).then(([restaurants, michelin]) => {
+        foodData = { restaurants, michelin };
+        if (state.chatPlan) draw();
+        else drawFood();
+      })
         .catch(() => { if (list.isConnected) list.innerHTML = `<li>${esc(recText(lang).foodNone)}</li>`; });
       return;
     }
@@ -416,10 +469,18 @@ export function mountExplore(host, lang) {
   host.innerHTML = `<p class="hint">${esc(t.loading)}</p>`;
 
   const city = () => atlas.cities.find(c => c.id === state.cityId) || atlas.cities[0];
+  let weatherSequence = 0;
   async function loadWeather() {
+    const sequence = ++weatherSequence;
     state.forecast = null; state.failed = false; draw();
-    try { state.forecast = await fetchForecast(city(), { signal: controller.signal }); }
-    catch { if (controller.signal.aborted) return; state.failed = true; }
+    try {
+      const forecast = await fetchForecast(city(), { signal: controller.signal });
+      if (sequence !== weatherSequence || controller.signal.aborted) return;
+      state.forecast = forecast;
+    } catch {
+      if (sequence !== weatherSequence || controller.signal.aborted) return;
+      state.failed = true;
+    }
     draw();
   }
   function draw() {
@@ -455,12 +516,15 @@ export function mountExplore(host, lang) {
           <p class="help-line">${esc(t.always)} <a class="btn help-btn" href="#guide">🆘 ${esc(t.help)}</a> <a href="https://www.cwa.gov.tw/eng/" target="_blank" rel="noopener noreferrer">${esc(t.updates)}</a></p></section>
         <section class="card plan-card"><div class="plan-head"><h2>${esc(t.plan)}</h2>
           ${state.chatPlan ? `<button type="button" class="btn" id="ex-plan-reset">${esc(o.planReset)}</button>` : `<div class="segmented" role="group" aria-label="${esc(t.plan)}">${['half', 'full'].map(k => `<button type="button" data-length="${k}" aria-pressed="${state.length === k}">${esc(t[k])}</button>`).join('')}</div>`}</div>
-          ${state.chatPlan ? `<p class="hint chat-plan-from">${esc(o.chatPlan(state.chatPlan.ask))}</p>${(state.chatPlan.notes || []).map((x, i) => `<p class="${i === 0 && x.startsWith('☔') ? 'plan-warning' : 'hint'}">${esc(x)}</p>`).join('')}<ol class="timeline">${state.chatPlan.stops.map(s => `<li><span class="slot">${esc(t.slot[s.slot])}</span><strong>${s.icon} ${esc(s.title)}</strong>
-            ${s.zh ? `<small class="zh-name" lang="zh-Hant">${esc(s.zh)}</small>` : ''}<small>${esc(s.label)}</small>
-            <span class="inline">${s.more ? `<a href="${esc(s.more)}" target="_blank" rel="noopener noreferrer">MICHELIN ↗</a> ` : ''}<a href="${esc(s.maps)}" target="_blank" rel="noopener noreferrer">${esc(t.open)} ↗</a></span></li>`).join('')}</ol>` :
-          `<ol class="timeline">${plan.map(s => `<li><span class="slot">${esc(t.slot[s.slot])}</span><strong>${esc(pick(s.place.name, lang))}</strong>
+          ${state.chatPlan ? `<p class="hint chat-plan-from">${esc(o.chatPlan(state.chatPlan.ask))}</p>${(state.chatPlan.notes || []).map((x, i) => `<p class="${i === 0 && x.startsWith('☔') ? 'plan-warning' : 'hint'}">${esc(x)}</p>`).join('')}<ol class="timeline">${state.chatPlan.stops.map(s => {
+            const photo = matchStopPhoto(s, { picks: atlas.places, officialRows: official?.rows, restaurantRows: foodData?.restaurants?.rows });
+            return `<li class="plan-stop">${photoBox(photo, s.icon || '📍')}<div class="plan-stop-body"><span class="slot">${esc(t.slot[s.slot])}</span><strong>${s.icon} ${esc(s.title)}</strong>
+              ${s.zh ? `<small class="zh-name" lang="zh-Hant">${esc(s.zh)}</small>` : ''}<small>${esc(s.label)}</small>
+              <span class="inline">${s.more ? `<a href="${esc(s.more)}" target="_blank" rel="noopener noreferrer">MICHELIN ↗</a> ` : ''}<a href="${esc(s.maps)}" target="_blank" rel="noopener noreferrer">${esc(t.open)} ↗</a></span></div></li>`;
+          }).join('')}</ol>` :
+          `<ol class="timeline">${plan.map(s => `<li class="plan-stop">${photoBox(s.place.photo, s.place.kind === 'indoor' ? '🏛️' : '🏞️')}<div class="plan-stop-body"><span class="slot">${esc(t.slot[s.slot])}</span><strong>${esc(pick(s.place.name, lang))}</strong>
             <small>${esc(t.reason[s.reason])} · ${esc(t.hours(s.place.hours))}</small><p>${esc(pick(s.place.about, lang))}</p>
-            <a href="${maps(s.place)}" target="_blank" rel="noopener noreferrer">${esc(t.open)} ↗</a></li>`).join('')}</ol>`}</section>
+            <a href="${maps(s.place)}" target="_blank" rel="noopener noreferrer">${esc(t.open)} ↗</a></div></li>`).join('')}</ol>`}</section>
       </div>
       <section class="card"><div class="plan-head"><div><h2>${esc(r.title)}</h2><p class="hint">${esc(state.origin ? r.near : r.around(pick(c.name, lang)))}</p></div>
         <div class="segmented" role="group">${['all', 'indoor', 'outdoor'].map(k => `<button type="button" data-filter="${k}" aria-pressed="${state.filter === k}">${esc(t[k])}</button>`).join('')}</div></div>
@@ -497,9 +561,10 @@ export function mountExplore(host, lang) {
   loadAtlas().then(data => {
     if (controller.signal.aborted) return;
     atlas = data;
+    loadOfficial().then(d => { if (!controller.signal.aborted) { official = d; if (state.chatPlan) draw(); } }).catch(() => {});
     disposeChat = mountChat(outer.querySelector('#ex-chat'), lang, () => ({
       rows: loadOfficial(), picks: atlas.places, from: state.origin || city(), cityName: pick(city().name, lang),
-      located: Boolean(state.origin), day: state.forecast?.days[state.day] || null,
+      located: Boolean(state.origin), forecast: (request, options) => weatherFor(atlas, city(), request, options), day: state.forecast?.days[state.day] || null,
       showPlan: (stops, ask, notes = []) => { state.chatPlan = { stops, notes, ask: ask.length > 80 ? ask.slice(0, 77) + '…' : ask }; draw(); }
     }));
     loadWeather();

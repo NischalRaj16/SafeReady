@@ -5,6 +5,8 @@ const sources = {
   medical: { title: 'Taipei Fire Department · Emergency medical services', url: 'https://english.119.gov.taipei/News_Content.aspx?n=C9F7F8E163A27202&s=5A443DC022E6D6B5' },
   bleeding: { title: 'NHS · Cuts and grazes', url: 'https://www.nhs.uk/conditions/Cuts-and-grazes/' },
   rescue: { title: 'Taipei Fire Department · Emergency calls', url: 'https://english.119.gov.taipei/News_Content.aspx?n=5A5095A76D29FF0B&s=577647F7877FD66A' },
+  quakeRescue: { title: 'CDC · What to do if trapped after an earthquake', url: 'https://www.cdc.gov/earthquakes/safety/stay-safe-after-an-earthquake.html' },
+  police: { title: 'Taipei City Police · Emergency reporting', url: 'https://english.police.gov.taipei/cp.aspx?n=4C927E8874B0DDE8' },
   hike: { title: 'National Park Service of Taiwan · Lost during a hike', url: 'https://www.taiwan.nps.gov.tw/home/en-us/ThemedArticles/31601.html' },
   weather: { title: 'Taiwan Public Safety Guide · Disaster response', url: 'https://prepare.mnd.gov.tw/emergency-responses' },
   flood: { title: 'FEMA · Flood protection', url: 'https://www.ready.gov/sites/default/files/Spring_Flood_Fact_Sheet.pdf' },
@@ -65,6 +67,9 @@ const advice = {
   medical: ['For a serious injury, difficulty breathing or an unresponsive person, call 119 now. Give the location and follow the dispatcher’s instructions.', '若有人重傷、呼吸困難或失去反應，請立即撥 119，告知位置並依救護派遣員指示行動。'],
   bleeding: ['If bleeding heavily, will not stop, or someone is seriously hurt, call 119. If nothing is stuck in the wound, press firmly with a clean cloth and keep pressure on it. If glass or another object is embedded, leave it in place and press on either side, not on the object.', '若大量出血、血流不止或傷勢嚴重，請撥打 119。若傷口沒有異物，使用乾淨布料持續用力按壓。若玻璃或其他物品嵌在傷口中，請勿拔出，按壓異物兩側，不要壓在異物上。'],
   trapped: ['If you are trapped, call 119 as soon as you can. Give your building, floor or nearest landmark and tell the dispatcher what blocks your exit.', '若受困且能安全通話，請立即撥 119，告知建築物、樓層或附近地標，以及阻礙逃生的情況。'],
+  quakeTrapped: ['Protect your head and neck as best you can while the shaking continues. Hold on to any cover you already have.', '搖晃時請盡可能護住頭頸，並抓緊目前的掩護物。'],
+  signalRescuers: ['If you cannot get through, text someone your location and ask them to call 119. Tap a wall or pipe or use a whistle so rescuers can find you. Shield your mouth, nose and eyes from dust.', '若電話不通，傳簡訊告知他人你的位置，請他們撥打 119。敲擊牆壁或管線，或吹哨讓救難人員找到你。遮住口鼻和眼睛，避免粉塵。'],
+  police: ['If someone is following or threatening you, move to a staffed or busy place if you can do so safely. Call 110 if you need police now. Tell them where you are and what is happening.', '若有人跟蹤或威脅你，在安全情況下前往有工作人員或人多的地方。若需要警方立即協助，撥打 110，告知所在位置及發生的事。'],
   hike: ['If your spot is safe, stop and stay there. Call 119 for mountain rescue and describe your last trail marker or GPS coordinates. Avoid descending into a valley to search for a route.', '若所在位置安全，停下並留在原處。撥 119 請求山域救援，告知最後看見的步道里程牌或 GPS 座標。不要為了找路而下切溪谷。'],
   update: ['Check the issuing agency’s update time and affected area before changing your plans.', '變更行程前，先確認發布機關的更新時間與影響區域。'],
   generic: ['If anyone is in immediate danger or needs urgent medical help, call 119 and describe the location.', '若有人身處危險或急需救護，請撥 119 並清楚說明所在位置。'],
@@ -75,7 +80,7 @@ const advice = {
   clarify: ['What is happening where you are now? Is anyone injured, trapped or in immediate danger?', '你所在的地方現在發生什麼事？有人受傷、受困，或正面臨危險嗎？']
 };
 
-export function classify(text, lang = 'en') {
+export function classify(text, lang = 'en', { personalSafety = false } = {}) {
   const language = lang.startsWith('zh') ? 'zh' : 'en';
   const index = language === 'zh' ? 1 : 0;
   const report = String(text ?? '').normalize('NFKC').replace(/[’‘]/g, "'").toLowerCase();
@@ -87,7 +92,7 @@ export function classify(text, lang = 'en') {
   if (hiking && has(terms.lost)) hazards.push('lost_hiker');
   const known = id => hazards.includes(id);
   const quakeEnded = terms.quakeEnded.test(report) && !terms.quakeActive.test(report);
-  const urgent = clauses.some(clause => {
+  const urgent = personalSafety || clauses.some(clause => {
     const infoQuery = /\b(?:any (?:\w+ ){0,2}(?:news|updates|alerts)|(?:news|updates|forecast) (?:on|about|for)|latest (?:news|updates?|reports?))\b|查詢|最新消息|最新資訊/u.test(clause);
     const currentSevere = /\b(?:i|we|she|he|they|my \w+|someone) (?:am |is |are )?(?:unconscious|unresponsive|(?:can't|cannot) breathe|not breathing|bleeding heavily|trapped)\b|有人受困|我被困|現在呼吸困難/u.test(clause);
     if ((infoQuery || terms.prepare.test(clause)) && !terms.explicitDanger.test(clause) && !currentSevere) return false;
@@ -100,7 +105,7 @@ export function classify(text, lang = 'en') {
   const familyContact = has(terms.family) && terms.connect.test(report) && !declinesContact;
   const distress = has(terms.distress);
   const updates = terms.update.test(report) || terms.prepare.test(report);
-  const unknown = !hazards.length && !familyContact && !updates && !has(terms.lost);
+  const unknown = !personalSafety && !hazards.length && !familyContact && !updates && !has(terms.lost);
   const urgency = urgent ? 'immediate' : (updates && !distress && !known('medical') ? 'information' : 'caution');
   const needs = [];
   if (urgent) needs.push('immediate_safety');
@@ -116,19 +121,23 @@ export function classify(text, lang = 'en') {
     steps.push(advice[key][index]);
     if (citation) citations.add(citation);
   }
-  if (known('earthquake') && !quakeEnded) add('quake','quake');
+  if (known('earthquake') && !quakeEnded) add(known('trapped') ? 'quakeTrapped' : 'quake','quake');
   if (known('fire')) add('fire','fire');
   if (known('tsunami') || (known('earthquake') && /\b(coast|beach|shore|seaside)\b|海岸|海邊/u.test(report))) add('tsunami','weather');
   if (known('medical')) {
     if (has(terms.bleeding)) add('bleeding','bleeding');
     else add('medical','medical');
   }
+  if (personalSafety) add('police','police');
   if (known('flood')) add('flood','flood');
   if (known('landslide')) add('landslide','landslide');
-  if (known('trapped')) add('trapped','rescue');
+  if (known('trapped')) {
+    add('trapped','rescue');
+    if (known('earthquake')) add('signalRescuers','quakeRescue');
+  }
   if (known('lost_hiker')) add('hike','hike');
   if (urgent && !steps.length) add('generic','rescue');
-  if (known('earthquake')) add('quakeAfter','quake');
+  if (known('earthquake') && !known('trapped')) add('quakeAfter','quake');
   if (known('typhoon') && !['tsunami','fire','flood','landslide'].some(known)) add('typhoon','weather');
   if (updates) add('update');
   if (has(terms.lost) && !hiking) add('orient');

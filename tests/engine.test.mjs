@@ -58,6 +58,24 @@ test('New danger comes before post-quake recovery', () => {
   assert.match(classify('The building shook, but the kitchen is on fire.').steps[0], /smoke or fire/u);
 });
 
+test('Poster emergency keeps shaking and entrapment guidance together', () => {
+  const result=classify('The building is shaking, and I am trapped');
+  assert.equal(result.urgency,'immediate');
+  assert.deepEqual(result.hazards,['earthquake','trapped']);
+  assert.equal(result.clarification,null);
+  assert.match(result.steps[0],/protect your head and neck/i);
+  assert.match(result.steps[1],/call 119.*floor/i);
+  assert.match(result.steps[2],/tap a wall or pipe/i);
+  assert.doesNotMatch(result.steps.join(' '),/leave a damaged building/i);
+});
+
+test('Personal-safety handoff leads with the police contact', () => {
+  const result=classify('Someone is following me','en',{personalSafety:true});
+  assert.equal(result.urgency,'immediate');
+  assert.equal(result.clarification,null);
+  assert.match(result.steps[0],/call 110/i);
+});
+
 test('An active medical emergency overrides a request for updates', () => {
   assert.equal(classify("I can't breathe and need news about the smoke.").urgency, 'immediate');
 });
