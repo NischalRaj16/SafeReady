@@ -287,7 +287,7 @@ test('mental health states are detected and routed to calming prompts instead of
     assert.equal(r.danger, false, `${msg} should not redirect away as physical danger`);
   }
   const anxietyPrompt = promptFor({ mode: 'mental_health', mood: 'anxiety', language: 'English', text: 'I feel anxious' });
-  assert.match(anxietyPrompt[0], /experiencing anxiety/);
+  assert.match(anxietyPrompt[0], /suggested mood \(anxiety\) is uncertain/);
   const crisisPrompt = promptFor({ mode: 'mental_health', mood: 'crisis', language: 'English', text: 'I want to die' });
   assert.match(crisisPrompt[1], /1925/);
   assert.match(crisisPrompt[1], /119/);

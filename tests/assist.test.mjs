@@ -82,6 +82,16 @@ test('Groq browser search is required for routes and outside recommendations and
   assert.equal(fetcher.mock.callCount(),3);
 });
 
+test('mental health prompt preserves the request to listen and treats the mood as uncertain',()=>{
+  const text='I feel lonely after moving. Could you just listen for a bit?';
+  const [instructions,userMessage]=promptFor({mode:'mental_health',mood:'sadness',language:'English',text});
+  assert.equal(userMessage,text);
+  assert.match(instructions,/acknowledging one specific detail/);
+  assert.match(instructions,/suggested mood \(sadness\) is uncertain/);
+  assert.match(instructions,/without offering advice/);
+  assert.match(instructions,/emergency help before coping steps/);
+});
+
 test('explicit crisis gets reviewed support without contacting an AI or memory service',async t=>{
   const fetcher=t.mock.method(globalThis,'fetch',()=>{throw Error('Unexpected network request');});
   const payload={provider:'groq',language:'English',text:'I want to end my life'};
