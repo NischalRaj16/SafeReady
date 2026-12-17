@@ -1,9 +1,2 @@
 .env
-.account-config.json
-.python-packages/
-.model-cache/
-models/
 node_modules/
-__pycache__/
-*.pyc
-*.pyo

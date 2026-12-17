@@ -1,0 +1,17 @@
+{
+  "init_checkpoint": "roberta-base",
+  "with_disaster_data": true,
+  "n_train_texts": 41702,
+  "train_minutes": 13.3,
+  "best_validation_macro_f1": 0.8337177103998903,
+  "epochs_run": 5.0,
+  "hyperparameters": {
+    "epochs": 5,
+    "lr": 2e-05,
+    "batch": 32,
+    "max_len": 128,
+    "patience": 2,
+    "grad_accum": 1,
+    "grad_ckpt": false
+  }
+}
