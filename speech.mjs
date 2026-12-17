@@ -89,9 +89,12 @@ export async function handleSpeech(req, res) {
     res.writeHead(405, { Allow: 'POST', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }).end(JSON.stringify({ error: 'Method not allowed' }));
     return true;
   }
-  const host = (req.headers.host || '').split(':')[0];
+  const fullHost = req.headers.host || '';
+  const host = fullHost.split(':')[0];
+  let publicHost = '';
+  try { const u = new URL(process.env.SAFEREADY_PUBLIC_ORIGIN || ''); if (u.protocol === 'https:') publicHost = u.host; } catch {}
   const origin = req.headers.origin;
-  if (!['127.0.0.1', 'localhost'].includes(host) || (origin && origin !== `http://${req.headers.host}` && origin !== `https://${req.headers.host}`)) {
+  if ((!['127.0.0.1', 'localhost'].includes(host) && !(publicHost && fullHost === publicHost)) || (origin && origin !== `http://${fullHost}` && origin !== `https://${fullHost}`)) {
     return reply(403, { error: 'Forbidden' });
   }
   const chunks = [];

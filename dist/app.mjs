@@ -339,7 +339,7 @@ if('serviceWorker' in navigator) {
   const priorController=navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(priorController&&route()==='home'){
-      try{if(sessionStorage.getItem('sr-refreshed-v41'))return;sessionStorage.setItem('sr-refreshed-v41','1');}catch{}
+      try{if(sessionStorage.getItem('sr-refreshed-v42'))return;sessionStorage.setItem('sr-refreshed-v42','1');}catch{}
       location.reload();
     }
   });

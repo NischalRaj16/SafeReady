@@ -44,5 +44,6 @@ export const server=http.createServer(async(req,res)=>{
 });
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const port=Number(process.env.PORT || 4173);
-  server.listen(port,'127.0.0.1',()=>{console.log('SafeReady Taiwan · http://127.0.0.1:'+server.address().port);warmEmotion();});
+  const listenHost=process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
+  server.listen(port,listenHost,()=>{console.log('SafeReady Taiwan · http://'+listenHost+':'+server.address().port);warmEmotion();});
 }

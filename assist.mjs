@@ -233,11 +233,16 @@ function saveMemory(userText,assistantText,userId){
     signal:AbortSignal.timeout(4000)
   }).catch(()=>{});
 }
+function allowedHost(req){
+  const host=req.headers.host||'';
+  if(['127.0.0.1','localhost'].includes(host.split(':')[0]))return true;
+  try{const u=new URL(process.env.SAFEREADY_PUBLIC_ORIGIN||'');return u.protocol==='https:'&&u.host===host;}catch{return false;}
+}
 export async function handleAssist(req,res){
   if(req.url!=='/api/assist')return false;
   const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));return true;};
   if(req.method!=='POST')return reply(405,{});
-  if(!req.headers['content-type']?.startsWith('application/json') || !['127.0.0.1','localhost'].includes((req.headers.host||'').split(':')[0]) || (req.headers.origin && req.headers.origin!=='http://'+req.headers.host && req.headers.origin!=='https://'+req.headers.host))return reply(403,{});
+  if(!req.headers['content-type']?.startsWith('application/json') || !allowedHost(req) || (req.headers.origin && req.headers.origin!=='http://'+req.headers.host && req.headers.origin!=='https://'+req.headers.host))return reply(403,{});
   let body='';
   req.setEncoding('utf8');
   for await(const chunk of req){body+=chunk;if(body.length>20000)return reply(413,{});}
