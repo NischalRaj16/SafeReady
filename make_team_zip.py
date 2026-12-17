@@ -14,7 +14,7 @@ version = match.group(1)
 target = root.parent / f'SafeReady-Taiwan-{version}-Complete-{datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat()}.zip'
 files = [
     'SafeReady.exe', 'app.ico', 'launcher.cs', 'Start-SafeReady-With-AI.ps1', 'server.mjs', 'feed.mjs',
-    'assist.mjs', 'auth.mjs', 'emotion.mjs', 'emotion_worker.py', 'speech.mjs', '.env.example',
+    'assist.mjs', 'auth.mjs', 'emotion.mjs', 'emotion_worker.py', 'speech.mjs', '.env.example', '.gitignore', 'render.yaml',
     'emotion-requirements.txt', 'evaluate_emotion.py', 'map-tiles.mjs',
     'package.json', 'README.md', 'SOURCES.md', 'TEAM_HANDOFF.md', 'FIGMA_DESIGN.md', 'DESIGN_SYSTEM_V28.md', 'weather.mjs',
     'chat-guard.mjs', 'chat-mcp-client.mjs', 'chat-mcp-server.mjs',
