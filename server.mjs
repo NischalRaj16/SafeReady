@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handleFeed } from './feed.mjs';
+import { handleAlerts } from './alerts.mjs';
 import { handleAssist } from './assist.mjs';
 import { createAuthHandler } from './auth.mjs';
 import { handleEmotion, warmEmotion } from './emotion.mjs';
@@ -31,6 +32,7 @@ export const server=http.createServer(async(req,res)=>{
     if(await handleMapTile(req,res))return;
     if(await handleWeather(req,res))return;
     if(await handleAssist(req,res))return;
+    if(await handleAlerts(req,res))return;
     if(await handleFeed(req,res))return;
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);

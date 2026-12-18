@@ -33,11 +33,13 @@ const strings = {
     badMedia: 'Choose a supported photo, audio clip or video.', unsupportedPreview: 'Your browser cannot preview this file format.',
     preview: 'Selected photo', shareUnavailable: 'File sharing is unavailable in this browser. Use your device’s messaging app to attach the original file.',
     shareFail: 'The share menu could not open. You can attach the original file in your messaging app.', canceled: 'Sharing canceled.',
-    speech: 'Start voice input', stop: 'Stop voice input', voicePrivacy: 'Voice input may send microphone audio to your browser’s speech provider.',
+    speech: 'Start voice input', stop: 'Stop voice input', voicePrivacy: 'Voice input may send microphone audio to your browser’s speech provider, or to SafeReady’s transcription service if that fails.',
     noSpeech: 'Voice input is unavailable in this browser. Type your situation in the text field.',
     listen: 'Listening…', done: 'Voice input ended. Review the text before continuing.',
     micDenied: 'Microphone access was denied. You can type your situation.',
     micError: 'Voice input stopped. Check your microphone and connection, or type your situation.',
+    noHeard: 'I did not catch that. Try again, or type your situation.',
+    localListening: 'Listening… tap stop when you finish.',
   },
   zh: {
     emergency: '緊急聯絡電話', dialInfo: '點選號碼開啟撥號畫面，再由您撥出。',
@@ -68,11 +70,13 @@ const strings = {
     badMedia: '請選擇支援的照片、錄音或影片格式。', unsupportedPreview: '此瀏覽器無法預覽這種檔案格式。',
     preview: '已選擇的照片', shareUnavailable: '此瀏覽器無法分享檔案。您可自行在通訊軟體中加入原始檔案。',
     shareFail: '無法開啟分享選單。您可在通訊軟體中加入原始檔案。', canceled: '已取消分享。',
-    speech: '語音輸入', stop: '停止語音輸入', voicePrivacy: '語音輸入可能會將麥克風音訊傳送給瀏覽器的語音服務。',
+    speech: '語音輸入', stop: '停止語音輸入', voicePrivacy: '語音輸入可能會將麥克風音訊傳送給瀏覽器的語音服務，若失敗則改由 SafeReady 的語音辨識服務處理。',
     noSpeech: '此瀏覽器不支援語音輸入，請在輸入欄中描述情況。',
     listen: '正在聆聽…', done: '語音輸入已結束。請在繼續前檢查文字。',
     micDenied: '麥克風權限未開啟，您可以改用文字輸入。',
     micError: '語音輸入已停止。請檢查麥克風及網路，或改用文字輸入。',
+    noHeard: '沒有聽清楚，請再說一次，或改用文字輸入。',
+    localListening: '錄音中…說完請再按一次停止。',
   },
 };
 strings.vi = {...strings.en,emergency:'Số khẩn cấp',dialInfo:'Chọn số để mở ứng dụng gọi điện và tự thực hiện cuộc gọi.',rescue:'119 · Cứu hỏa, cấp cứu và cứu hộ',police:'110 · Cảnh sát',family:'Liên hệ gia đình',number:'Số điện thoại người nhận',message:'Nội dung tin nhắn',group:'Phân cách nhiều số bằng dấu phẩy. Người nhận có thể nhìn thấy số của nhau.',rewrite:'Chọn bản nháp gợi ý',standard:'Thông thường',short:'Ngắn hơn',calm:'Nhẹ nhàng',useDraft:'Dùng bản nháp gợi ý',review:'Xem trước tin nhắn',reviewed:'Kiểm tra trước khi mở tin nhắn',to:'Gửi tới',openSms:'Mở tin nhắn',edit:'Sửa tin nhắn',copy:'Sao chép',position:'Vị trí của bạn',gpsInfo:'Lấy một vị trí ước tính để đọc cho cứu hộ hoặc thêm vào tin nhắn.',get:'Lấy vị trí',again:'Cập nhật vị trí',clear:'Xóa vị trí',include:'Thêm vị trí ước tính vào tin nhắn',location:'Vị trí ước tính',accuracy:'Sai số',measured:'Thời điểm đo',evidence:'Xem trước tệp',select:'Chọn ảnh, âm thanh hoặc video',speech:'Nhập bằng giọng nói',stop:'Dừng ghi âm',voicePrivacy:'Giọng nói có thể được gửi tới dịch vụ nhận dạng của trình duyệt.',noSpeech:'Trình duyệt không hỗ trợ nhập giọng nói. Hãy nhập bằng bàn phím.'};
@@ -380,7 +384,7 @@ function encodeWav(chunks, sampleRate) {
   return new Blob([buffer], {type: 'audio/wav'});
 }
 
-export function mountVoice(element, textarea, lang = 'en') {
+export function mountVoice(element, textarea, lang = 'en', onFinal) {
   const t = tFor(lang);
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && (window.AudioContext || window.webkitAudioContext));
@@ -437,8 +441,8 @@ export function mountVoice(element, textarea, lang = 'en') {
           const res = await fetch('/api/transcribe', {method: 'POST', headers: {'Content-Type': 'audio/wav', 'x-speech-lang': lang}, body: wav});
           if (!res.ok) throw Error();
           const data = await res.json();
-          if (data.text) appendTranscript(textarea, lang, data.text);
-          status.textContent = data.text ? t.done : (lang === 'zh' ? '未偵測到語音，請再試一次或改用文字輸入。' : 'No speech detected. Try again or type your situation.');
+          if (data.text) { appendTranscript(textarea, lang, data.text); onFinal?.(textarea.value); }
+          status.textContent = data.text ? t.done : t.noHeard;
         } catch {
           status.textContent = t.micError;
         }
@@ -469,22 +473,31 @@ export function mountVoice(element, textarea, lang = 'en') {
       let failed = false, fallbackStarted = false;
       recognition.onresult = event => {
         if (recognition !== active) return;
+        let landed = false;
         for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) appendTranscript(textarea, lang, event.results[i][0].transcript);
+          if (event.results[i].isFinal) { appendTranscript(textarea, lang, event.results[i][0].transcript); landed = true; }
         }
+        if (landed) onFinal?.(textarea.value);
       };
       recognition.onerror = error => {
         if (recognition !== active) return;
         failed = true;
-        if (['network', 'service-not-allowed'].includes(error.error) && canRecord) {
+        const code = error.error;
+        if (code === 'aborted') return;
+        // Permission is the one failure recording cannot recover from: asking again would fail the same way.
+        if (code === 'not-allowed') { status.textContent = t.micDenied; return; }
+        if (code === 'no-speech') { status.textContent = t.noHeard; return; }
+        // Everything else (network, service-not-allowed, audio-capture, a provider that simply stops)
+        // is recoverable by recording here and transcribing on the server.
+        if (canRecord) {
           preferLocal = true;
           fallbackStarted = true;
           active = null;
           try { recognition.abort(); } catch {}
-          startLocalRecording(lang === 'zh' ? '改用本機語音錄音中… 說完請再按一次停止。' : 'Listening locally… Tap stop when finished.');
+          startLocalRecording(t.localListening);
           return;
         }
-        status.textContent = ['not-allowed','service-not-allowed'].includes(error.error) ? t.micDenied : t.micError;
+        status.textContent = t.micError;
       };
       recognition.onend = () => {
         if (recognition !== active) return;

@@ -9,6 +9,7 @@ import { icon } from './icons.mjs';
 import { quickSituations,applyQuickVietnamese } from './quick.mjs';
 import { mountFirstAid } from './firstaid.mjs';
 import { mountLocalBridge } from './local-bridge.mjs';
+import { mountAreaAlerts, mountTriage, mountSafePlaces } from './disaster-flow.mjs';
 import { mountAccount } from './account.mjs';
 import { mountProfile } from './profile.mjs';
 import { mountWeather,mountHomeWeather } from './weather.mjs';
@@ -78,6 +79,7 @@ Object.assign(copy.zh,{moreSituations:'更多情境',moreTools:'更多工具',qu
 Object.assign(copy.vi,{moreSituations:'Thêm tình huống',moreTools:'Thêm công cụ',quick:'Chọn tình huống',explain:'Mô tả tình huống hoặc chọn một trường hợp bên dưới.'});
 const routes = ['home','explore','wellness','guide','updates','connect','shelters','maps','firstaid','bridge','account','profile',...Object.keys(extra)];
 let stopWatch=()=>{},popupDispose=()=>{},watchLanguage='',profile='';
+let stopArea=()=>{},triage=null;
 const route = () => routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
 const esc = text => String(text ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -88,7 +90,7 @@ function status() {
 function render() {
   dispose(); cleanupResult(); popupDispose(); stopGuidance(); dispose=()=>{}; cleanupResult=()=>{};
   const page=route(), t=copy[lang], main=$('#main');
-  if(watchLanguage!==lang){stopWatch();stopWatch=mountAlertWatch($('#alert-watch'),lang)||(()=>{});watchLanguage=lang;}
+  if(watchLanguage!==lang){stopWatch();stopWatch=mountAlertWatch($('#alert-watch'),lang)||(()=>{});stopArea();stopArea=mountAreaAlerts($('#area-alerts'),lang);watchLanguage=lang;}
   document.documentElement.lang=lang==='zh'?'zh-Hant':lang;
   $('#screen-languages').hidden=true;
   document.title='SafeReady Taiwan · '+t[page];
@@ -165,7 +167,9 @@ function showGuide(main,t) {
   select.value=profile||'0';select.onchange=()=>{profile=select.value;const k=roles[Number(profile)][2];$('#role-help').innerHTML=k?`<a href="#${k}">${t[k]}</a>`:'';};select.onchange();
   const input=$('#situation');input.value=activeQuick?activeQuick.label[lang==='zh'?1:lang==='vi'?2:0]:draft;
   input.addEventListener('input',()=>{emotionSequence++;draft=input.value; activeQuick=null; result=null; detectedEmotion=''; $('#validation').textContent=''; cleanupResult(); cleanupResult=()=>{}; stopGuidance(); $('#result').replaceChildren();});
-  const stopVoice=mountVoice($('#voice'),input,lang);
+  // Speaking should produce guidance, not just fill the box: run the same submit the button does.
+  const submitSituation=()=>{const form=$('#situation-form'); if(!form)return; if(form.requestSubmit)form.requestSubmit(); else form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));};
+  const stopVoice=mountVoice($('#voice'),input,lang,submitSituation);
   const stopDialer=mountTrustedDialer($('#urgent-contact'));
   dispose=()=>{stopVoice();stopDialer();};
   $('#situation-form').addEventListener('submit',e=>{e.preventDefault(); draft=activeQuick?activeQuick.input:input.value.trim(); if(!draft){$('#validation').textContent=t.blank; input.focus();return;} result=classify(draft,lang);if(lang==='vi'&&activeQuick)result=applyQuickVietnamese(result,activeQuick);showResult(true);});
@@ -202,7 +206,7 @@ function showResult(focus) {
   el.innerHTML=`<article class="card result-card ${urgent?'urgent':''}"><div class="cat-reply"><img src="./assets/captain-cat-happy.png" alt="" width="64" height="64"><strong>${t.catReply}</strong></div><div class="inline"><span class="tile">${icon('list')}</span><h2 id="result-heading" tabindex="-1">${t.guidance}</h2></div><strong class="urgency">${esc(r.labels.urgency)}</strong>
     <div class="reading"><h3>${t.heard}</h3><div class="tags">${(tags.length?tags:[t.unknown]).map(s=>`<span>${esc(s)}</span>`).join('')}</div>
     <button id="edit" class="text-btn">${t.edit}</button></div>${r.clarification?`<p>${esc(r.clarification)}</p>`:''}
-    ${urgent?`<div class="inline">${police?`<a class="btn help-btn" href="tel:110">${esc(t.police)} · 110</a>`:`<a class="btn help-btn" href="tel:119">${esc(t.emergency)}</a>`}</div>`:''}${checks}${support}
+    ${urgent?`<div class="inline">${police?`<a class="btn help-btn" href="tel:110">${esc(t.police)} · 110</a>`:`<a class="btn help-btn" href="tel:119">${esc(t.emergency)}</a>`}</div>`:''}<div id="triage"></div>${checks}${support}<section id="safe-places"></section>
     <section class="emotion-result" id="emotion-result" aria-live="polite"></section>
     <section class="cat-chat stack"><h3>${lang==='zh'?'問問貓隊長':lang==='vi'?'Hỏi Captain Cat':'Ask Captain Cat'}</h3><p class="hint">${lang==='zh'?'可以詢問上述步驟。AI 回覆可能出錯；緊急時請先遵照安全步驟並撥打 119。':lang==='vi'?'Hỏi về các bước ở trên. Câu trả lời AI có thể sai; khi khẩn cấp, làm theo các bước an toàn và gọi 119.':'Ask about the steps above. AI can be wrong; in immediate danger follow the safety steps and call 119.'}</p><label for="cat-question">${lang==='zh'?'你的問題':lang==='vi'?'Câu hỏi của bạn':'Your question'}</label><textarea id="cat-question" maxlength="1000" rows="2" placeholder="${lang==='zh'?'下一步該做什麼？':lang==='vi'?'Tôi nên làm gì tiếp theo?':'What should I do next?'}"></textarea><div id="cat-voice"></div><div class="inline"><label>${lang==='zh'?'AI 服務':lang==='vi'?'Dịch vụ AI':'AI service'} <select id="cat-provider"><option value="local">Local Ollama</option><option value="groq">Groq · verified account</option></select></label><button class="btn" id="cat-send" type="button">${lang==='zh'?'詢問':lang==='vi'?'Hỏi':'Ask'}</button></div><label id="cat-memory-wrap" hidden><input type="checkbox" id="cat-memory"> ${lang==='zh'?'使用已儲存的記憶（選用）':lang==='vi'?'Dùng thông tin đã lưu (tùy chọn)':'Use my saved memory (optional)'}</label><p id="cat-groq-note" class="hint" hidden>${lang==='zh'?'Groq 會收到您的描述與問題。':lang==='vi'?'Groq nhận mô tả và câu hỏi của bạn.':'Groq receives your report and question.'}</p><p id="cat-status" role="status"></p><div id="cat-answer" class="cat-answer" aria-live="polite"></div></section>
     ${soloTip?`<p>${soloTip}</p>`:''}
@@ -214,6 +218,8 @@ function showResult(focus) {
     <div class="check-in"><h3>${t.feeling}</h3><button class="chip" id="steady">${t.steadier}</button> <button class="chip" id="afraid">${t.afraid}</button><p role="status" id="mood"></p>
     <div><button type="button" class="text-btn" id="remind"></button></div></div></article>`;
   $('#edit').onclick=()=>{$('#situation').focus();};
+  triage=mountTriage($('#triage'),lang,r,el.querySelector('.guidance-steps'),activeQuick?'':detectMood(draft));
+  mountSafePlaces($('#safe-places'),lang,r);
   $('#translate-steps').onclick=()=>{prepareTranslation(r.steps.join('\n'));location.hash='#translate';};
   $('#ground').onclick=()=>{$('#ground-text').textContent=t.grounding;};
   $('#steady').onclick=()=>$('#mood').textContent=t.steadyReply;
@@ -258,7 +264,7 @@ function showResult(focus) {
     }catch(error){if(!chatAbort.signal.aborted)status.textContent=error.message==='sign_in_required'?'Sign in with a verified email under Account to use Groq.':error.message==='ai_unconfigured'?'Groq is not configured on this server.':lang==='zh'?'AI 暫時無法使用。上方的安全步驟仍可使用。':`AI unavailable (${error.message}). The safety steps above still work.`;}
     finally{chatBusy=false;if(button.isConnected)button.removeAttribute('aria-busy');}
   };
-  cleanupResult=()=>{chatAbort.abort();chatVoice();if(speaking)stopGuidance();};
+  cleanupResult=()=>{chatAbort.abort();chatVoice();if(speaking)stopGuidance();triage?.dispose();triage=null;};
   showEmotionResult(chatAbort.signal);
   if(focus){
     const heading=$('#result-heading');
@@ -389,8 +395,8 @@ async function showEmotionResult(signal){
   try{
     const response=await fetch('/api/emotion',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(20000)]),body:JSON.stringify({text:draft,language:'en',localOnly:true})});
     if(!response.ok)return;
-    const {emotion}=await response.json();
-    if(Object.hasOwn(suggestions,emotion))renderSupport(emotion);
+    const {emotion,model}=await response.json();
+    if(Object.hasOwn(suggestions,emotion)){renderSupport(emotion);if(model!=='rule-fallback')triage?.update(emotion);}
   }catch{}
 }
 

@@ -8,7 +8,7 @@
   <title>SafeReady Taiwan · Captain Cat</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css?v=49">
+  <link rel="stylesheet" href="./style.css?v=51">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
 </head>
 <body>
@@ -19,16 +19,17 @@
     <nav id="nav" aria-label="Main navigation"></nav>
     <div class="utilities"><button id="install" type="button" hidden>Install app</button><button id="theme" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark</button><button id="language" type="button"></button><a id="call" href="tel:119"></a></div>
   </div></header>
+  <section id="area-alerts" class="shell" aria-label="Disaster alerts near you"></section>
   <main id="main" class="shell" tabindex="-1"></main>
   <div id="cat-popup-root"></div>
   <nav id="mobile-nav" aria-label="Quick navigation"></nav>
   <section id="alert-watch" class="shell"></section>
   <section id="screen-languages" class="shell"><label>Screen language · 畫面語言 <select id="screen-lang"><option value="">Original · 原文</option></select></label> <small id="lang-info" role="status"></small></section>
   <section id="follow-up" class="shell" aria-live="polite" hidden></section>
-  <footer class="shell"><span>SafeReady Taiwan · v49</span><span id="offline-state" role="status"></span></footer>
+  <footer class="shell"><span>SafeReady Taiwan · v51</span><span id="offline-state" role="status"></span></footer>
   <noscript>Enable JavaScript for the interactive guide. Taiwan fire, ambulance and rescue <a href="tel:119">119</a>. Police <a href="tel:110">110</a>.</noscript>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('sr-theme')==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}</script>
-  <script type="module" src="./app.mjs?v=49"></script>
+  <script type="module" src="./app.mjs?v=51"></script>
   <script>window.setTimeout(()=>document.getElementById('startup-splash')?.remove(),1100);</script>
 </body>
 </html>

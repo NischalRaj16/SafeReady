@@ -1,4 +1,5 @@
 import { shelterMap } from './map.mjs';
+import { shelterActions } from './disaster-flow.mjs';
 const areas = {
   taipei:'臺北', 'new taipei':'新北', keelung:'基隆', taoyuan:'桃園', hsinchu:'新竹', miaoli:'苗栗', taichung:'臺中',
   changhua:'彰化', nantou:'南投', yunlin:'雲林', chiayi:'嘉義', tainan:'臺南', kaohsiung:'高雄', pingtung:'屏東',
@@ -59,7 +60,7 @@ export function mountShelters(el,lang) {
       const li=document.createElement('li'),title=document.createElement('strong'),sub=document.createElement('small');
       const direction=position?['N','NE','E','SE','S','SW','W','NW'][Math.round(bearingDegrees(position.latitude,position.longitude,row[3],row[4])/45)%8]:'';
       title.textContent=row[0];sub.textContent=[row[1],row[2],km===null?'':t(`${km.toFixed(1)} km straight-line · ${direction}`,`直線距離 ${km.toFixed(1)} 公里 · ${direction}`)].filter(Boolean).join(' · ');
-      li.append(title,sub);list.append(li);
+      li.append(title,sub,shelterActions(row,lang));list.append(li);
     }
   }
   found.textContent=t('Loading saved directory…','正在載入名錄…'); gps.disabled=true;

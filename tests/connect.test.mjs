@@ -61,3 +61,60 @@ test('reading uses a matching installed voice and completes once when stopped or
     delete globalThis.window;
   }
 });
+
+// Voice input is the one path a frightened person may reach for first, so a failing browser
+// speech provider must hand over to server transcription rather than telling them to check a cable.
+function voiceHarness() {
+  const el = () => ({children: [], className: '', textContent: '', innerHTML: '', attrs: {},
+    replaceChildren() { this.children = []; },
+    append(...kids) { this.children.push(...kids); },
+    setAttribute(k, v) { this.attrs[k] = v; }});
+  const recognitions = [];
+  class FakeRecognition {
+    constructor() { recognitions.push(this); }
+    start() {} stop() {} abort() {}
+  }
+  globalThis.document = {createElement: () => el()};
+  globalThis.window = {SpeechRecognition: FakeRecognition, AudioContext: function () {}};
+  Object.defineProperty(globalThis, 'navigator', {
+    value: {mediaDevices: {getUserMedia: () => new Promise(() => {})}}, configurable: true, writable: true});
+  return {host: el(), textarea: {value: '', maxLength: -1, dispatchEvent() {}}, recognitions};
+}
+
+test('a browser speech failure hands over to server transcription instead of blaming the microphone', async () => {
+  const {mountVoice} = await import('../dist/connect.mjs');
+  const {host, textarea, recognitions} = voiceHarness();
+  try {
+    mountVoice(host, textarea, 'en');
+    const [button, , status] = host.children;
+    button.onclick();
+    recognitions.at(-1).onerror({error: 'network'});
+    assert.doesNotMatch(status.textContent, /Check your microphone/,
+      'a provider outage is recoverable, so it must not end in the microphone error');
+  } finally { delete globalThis.document; delete globalThis.window; }
+});
+
+test('silence is reported as not heard, not as a broken microphone', async () => {
+  const {mountVoice} = await import('../dist/connect.mjs');
+  const {host, textarea, recognitions} = voiceHarness();
+  try {
+    mountVoice(host, textarea, 'en');
+    const [button, , status] = host.children;
+    button.onclick();
+    recognitions.at(-1).onerror({error: 'no-speech'});
+    assert.match(status.textContent, /did not catch/);
+  } finally { delete globalThis.document; delete globalThis.window; }
+});
+
+test('a finished transcript is handed to the caller so support can follow from it', async () => {
+  const {mountVoice} = await import('../dist/connect.mjs');
+  const {host, textarea, recognitions} = voiceHarness();
+  const heard = [];
+  try {
+    mountVoice(host, textarea, 'en', value => heard.push(value));
+    host.children[0].onclick();
+    recognitions.at(-1).onresult({resultIndex: 0, results: [{isFinal: true, 0: {transcript: 'The building is shaking'}}]});
+    assert.equal(textarea.value, 'The building is shaking', 'the words appear in the box');
+    assert.deepEqual(heard, ['The building is shaking'], 'and the caller is told, so guidance can run');
+  } finally { delete globalThis.document; delete globalThis.window; }
+});

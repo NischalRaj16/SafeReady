@@ -1,6 +1,7 @@
 import {Map,Marker,NavigationControl,Popup,setWorkerUrl} from './vendor/maplibre/maplibre-gl.mjs';
 import {MAP_CACHE,MAX_TILES,MAX_BYTES,tilesForArea,tilesForTaiwanOverview} from './map-pack.mjs';
 import {getPosition,locationError,taiwanPosition} from './location.mjs';
+import {shelterActions} from './disaster-flow.mjs';
 
 setWorkerUrl(new URL('./vendor/maplibre/maplibre-gl-worker.mjs',import.meta.url).href);
 
@@ -59,7 +60,7 @@ export function mountMaps(host,lang='en'){
       map.addLayer({id:'shelter-counts',type:'symbol',source:'shelters',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-font':['Noto Sans Regular'],'text-size':12},paint:{'text-color':'#fff'}});
       map.addLayer({id:'shelter-points',type:'circle',source:'shelters',filter:['!',['has','point_count']],paint:{'circle-color':'#145b63','circle-radius':6,'circle-stroke-color':'#fff','circle-stroke-width':2}});
       map.on('click','shelter-clusters',e=>{const f=e.features?.[0];if(!f)return;map.getSource('shelters').getClusterExpansionZoom(f.properties.cluster_id).then(z=>map.easeTo({center:f.geometry.coordinates,zoom:z}));});
-      map.on('click','shelter-points',e=>{const f=e.features?.[0],r=rows[f?.properties?.id];if(!r)return;const box=document.createElement('div');const strong=document.createElement('strong');strong.textContent=r[0];const p=document.createElement('p');p.textContent=[r[1],r[2]].filter(Boolean).join(' · ');const note=document.createElement('small');note.textContent=t.warn;box.append(strong,p,note);new Popup({maxWidth:'280px'}).setLngLat(f.geometry.coordinates).setDOMContent(box).addTo(map);});
+      map.on('click','shelter-points',e=>{const f=e.features?.[0],r=rows[f?.properties?.id];if(!r)return;const box=document.createElement('div');const strong=document.createElement('strong');strong.textContent=r[0];const p=document.createElement('p');p.textContent=[r[1],r[2]].filter(Boolean).join(' · ');const note=document.createElement('small');note.textContent=t.warn;box.append(strong,p,note,shelterActions(r,lang));new Popup({maxWidth:'280px'}).setLngLat(f.geometry.coordinates).setDOMContent(box).addTo(map);});
     }catch{if(!disposed)status.textContent=t.wait;}
   });
   const placeUser=({coords,timestamp})=>{if(disposed)return;const pos=[coords.longitude,coords.latitude];if(!taiwanPosition({coords})){status.textContent=locationError({code:'outside'},lang);return;}status.textContent='';if(!userMarker)userMarker=new Marker({color:'#185f9e'}).setLngLat(pos).addTo(map);else userMarker.setLngLat(pos);map.flyTo({center:pos,zoom:13});$('#map-gps').textContent=`GPS ${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)} · ±${Math.round(coords.accuracy)} m · ${new Date(timestamp).toLocaleTimeString()}`;map.once('idle',()=>{if(disposed)return;const p=map.project(pos),features=map.queryRenderedFeatures([[p.x-50,p.y-50],[p.x+50,p.y+50]],{layers:['roads','trails']});const names=[...new Set(features.map(f=>f.properties?.name).filter(Boolean))].slice(0,3);$('#map-roads').textContent=names.length?`${lang==='zh'?'附近地圖道路／步道（非即時路況）':'Nearby mapped roads/trails (not live conditions)'}: ${names.join(' · ')}`:'';});};
