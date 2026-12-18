@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {handleAssist,promptFor,repeatedOutput} from '../assist.mjs';
 import {shelterMap} from '../dist/map.mjs';
 test('support requires a positive safety check and sends only the selected mood',()=>{
@@ -101,4 +102,21 @@ test('explicit crisis gets reviewed support without contacting an AI or memory s
   assert.match(response.data.text,/119.*1925.*right now\?/);
   assert.equal((await postAssist({...payload,mode:'understand'})).data.understanding.mood,'crisis');
   assert.equal(fetcher.mock.callCount(),0);
+});
+
+// A thinking model draws its reasoning tokens from the same output budget as the answer.
+// Left unbounded it can spend the budget reasoning, stop at the limit and return an empty
+// answer with a 200 status, which reaches the person as a flat "AI unavailable".
+test('the request leaves the output budget for the answer, not the reasoning', async () => {
+  const source = await readFile(new URL('../assist.mjs', import.meta.url), 'utf8');
+
+  const geminiBody = source.match(/body:JSON\.stringify\(\{systemInstruction[^\n]*/)[0];
+  assert.match(geminiBody, /thinkingConfig:\{thinkingBudget:0\}/, 'Gemini is asked not to spend the budget thinking');
+  assert.match(geminiBody, /maxOutputTokens:Math\.max\(words\*6,1024\)/, 'and the budget has a floor, so a short prompt still has room to answer');
+
+  const groqBody = source.match(/body:JSON\.stringify\(\{model,messages:[\s\S]*?\n\s*signal:/)[0];
+  assert.match(groqBody, /reasoning_effort:'low'/, 'Groq reasons briefly on ordinary calls, as the search call already did');
+  assert.ok(!/\.\.\.\(search\?\{[^}]*reasoning_effort/.test(groqBody), 'and that is no longer limited to the search call');
+
+  assert.match(source, /if\(!text\)\{console\.warn\('assist: empty reply'/, 'an empty 200 is recorded, since it is a different fault from an outage');
 });

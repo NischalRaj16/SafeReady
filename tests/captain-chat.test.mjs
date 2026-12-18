@@ -452,3 +452,47 @@ test('the Japanese food request respects the seafood exclusion and keeps both co
   assert.deepEqual(recommendFood({ restaurants: [sushi], request, from: taipei }), []);
   assert.equal(understand('can you find outside the list').outsideList, true);
 });
+
+// --- Pre-demo fixes: honest status, one question at a time, no permanent typing dots ---
+
+const chatSource = () => readFile(new URL('../dist/captain-chat.mjs', import.meta.url), 'utf8');
+
+test('the chat status is never a fixed "Online": it follows the chosen brain and the network', async () => {
+  const source = await chatSource();
+  assert.ok(!/>\s*Online · Mental health/.test(source), 'the hardcoded badge is gone');
+  assert.match(source, /const showStatus = \(\) => \{/, 'the badge is rendered from state');
+  assert.match(source, /brain === 'basic' \|\| !navigator\.onLine/, 'saved guidance covers both the offline brain and a dropped network');
+  assert.match(source, /addEventListener\('offline', showStatus\)/, 'and it follows the network as it changes');
+  for (const label of [/savedMode: 'Offline · Saved guidance'/, /basic: 'Offline · Saved guidance'/]) {
+    assert.match(source, label, 'the offline mode is named by what it answers from, not "keywords"');
+  }
+  assert.ok(/removeEventListener\('online', showStatus\)/.test(source), 'and the listeners are released on unmount');
+});
+
+test('one question at a time, and no question can end in typing dots that never resolve', async () => {
+  const source = await chatSource();
+  assert.match(source, /if \(busy \|\| !message\) return;/, 'a second question cannot start beside the first');
+  assert.match(source, /host\.querySelectorAll\('\.chat-send, \.chat-mic'\)/, 'and the controls say so while one is running');
+  // Both entry points must go through the guard: the form and the suggestion chips.
+  assert.ok(!/[^a-zA-Z]answer\(chip\./.test(source), 'chips are guarded too, so repeat taps cannot fan out');
+  assert.match(source, /input\.value = ''; ask\(message\);/, 'the form submits through the guard');
+  // The finally block is the backstop: whatever threw, the dots are replaced.
+  const finallyBlock = source.match(/\} finally \{\n\s*\/\/ Whatever happened[\s\S]*?\n\s*\}/);
+  assert.ok(finallyBlock, 'there is a finally that always runs');
+  assert.match(finallyBlock[0], /chat-thinking/, 'and it checks for dots still showing');
+  assert.match(finallyBlock[0], /retryCard/, 'replacing them with something the person can act on');
+});
+
+test('every network wait has a deadline, so nothing can hang on a sleeping server', async () => {
+  const source = await chatSource();
+  assert.match(source, /AbortSignal\.any\(\[abort\.signal, AbortSignal\.timeout\(ms\)\]\)/, 'requests carry a timeout alongside the mount abort');
+  assert.match(source, /withinTime\(Promise\.all\(/, 'and the large saved place lists are bounded too');
+  // Every call to the assist endpoint must carry a deadline, not just the mount abort:
+  // the mount abort only fires on unmount, so on its own it never ends a stalled request.
+  const assistCalls = [...source.matchAll(/fetch\('\/api\/assist',[^\n]*/g)];
+  assert.ok(assistCalls.length >= 6, `expected the assist calls to be found, saw ${assistCalls.length}`);
+  for (const [call] of assistCalls) {
+    assert.match(call, /signal: deadline\(/, `an assist call still waits forever: ${call.slice(0, 90)}`);
+  }
+  assert.match(source, /retryCard\(t\.slow, message\)/, 'a timeout offers the same question again rather than a dead end');
+});

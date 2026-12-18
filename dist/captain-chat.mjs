@@ -494,7 +494,9 @@ const COPY = {
     },
     distance: km => km < 1 ? 'under 1 km' : `${Math.round(km)} km`, maps: 'Directions', more: 'Ask again', ai: 'Captain Cat’s brain', basic: 'Basic (offline)',
     aiNote: 'AI mode sends your message and the places found here to the selected model service. Places always come from the official list.',
-    aiFail: 'The AI service is unavailable, so here is my basic answer.', thinking: 'Captain Cat is thinking…'
+    aiFail: 'The AI service is unavailable, so here is my basic answer.', thinking: 'Captain Cat is thinking…',
+    slow: 'That took too long, so I stopped waiting. The safety steps still work offline.', retry: 'Try again',
+    savedMode: 'Offline · Saved guidance', savedReply: 'Saved guidance', offlineNow: 'Offline · Saved guidance', onlineWith: brain => `Online · ${brain}`
   },
   zh: {
     title: '問問船長貓', placeholder: '例如：「我想去海邊」', send: '送出', hello: '喵！告訴我你想做什麼：海邊、登山、夜市、博物館、溫泉……我幫你找適合的地方。',
@@ -507,7 +509,9 @@ const COPY = {
       beachWind: '今天風大，浪可能很危險，請遠離水邊。', wet: '這天很可能下雨，可以改天或改室內行程。', storm: '預報有雷雨，這天請改室內行程。',
       hike: '早點出發、帶水，並告訴別人你的路線。', hot: '天氣熱，早點出發並帶水。', cool: '天氣涼，很適合泡溫泉。', market: '晚上 7 點後人潮多，包包請背在前面。', free: '我無法確認每個地方的票價，出發前請查看網站。' },
     distance: km => km < 1 ? '1 公里內' : `${Math.round(km)} 公里`, maps: '路線', more: '再問一次', ai: '船長貓的大腦', basic: '基本（離線）',
-    aiNote: 'AI 模式會把你的訊息與找到的景點送到所選的模型服務。景點一律來自官方資料。', aiFail: 'AI 服務暫時無法使用，先給你基本回答。', thinking: '船長貓思考中…'
+    aiNote: 'AI 模式會把你的訊息與找到的景點送到所選的模型服務。景點一律來自官方資料。', aiFail: 'AI 服務暫時無法使用，先給你基本回答。', thinking: '船長貓思考中…',
+    slow: '等太久了，我先停下來。離線的安全步驟仍可使用。', retry: '再試一次',
+    savedMode: '離線 · 已儲存的指引', savedReply: '已儲存的指引', offlineNow: '離線 · 已儲存的指引', onlineWith: brain => `線上 · ${brain}`
   }
 };
 COPY.vi = { ...COPY.en,
@@ -522,7 +526,9 @@ COPY.vi = { ...COPY.en,
     hike: 'Đi sớm, mang nước và báo cho người khác lộ trình của bạn.', hot: 'Trời nóng: đi sớm và mang nước.', cool: 'Trời mát, rất hợp để tắm suối nước nóng.', market: 'Chợ đêm đông sau 19:00. Đeo túi phía trước nhé.', free: 'Mình không kiểm tra được giá vé từng nơi; xem trang web trước khi đi.' },
   distance: km => km < 1 ? 'dưới 1 km' : `${Math.round(km)} km`, maps: 'Chỉ đường', more: 'Hỏi lại', ai: 'Bộ não của Captain Cat', basic: 'Cơ bản (ngoại tuyến)',
   aiNote: 'Chế độ AI gửi tin nhắn của bạn và các địa điểm tìm được tới dịch vụ model đã chọn. Địa điểm luôn lấy từ danh sách chính thức.',
-  aiFail: 'Dịch vụ AI chưa sẵn sàng, đây là câu trả lời cơ bản của mình.', thinking: 'Captain Cat đang suy nghĩ…'
+  aiFail: 'Dịch vụ AI chưa sẵn sàng, đây là câu trả lời cơ bản của mình.', thinking: 'Captain Cat đang suy nghĩ…',
+  slow: 'Chờ quá lâu nên mình đã dừng. Các bước an toàn vẫn dùng được khi ngoại tuyến.', retry: 'Thử lại',
+  savedMode: 'Ngoại tuyến · Hướng dẫn đã lưu', savedReply: 'Hướng dẫn đã lưu', offlineNow: 'Ngoại tuyến · Hướng dẫn đã lưu', onlineWith: brain => `Trực tuyến · ${brain}`
 };
 for (const [lang, what] of [['en', 'places to eat'], ['vi', 'quán ăn'], ['zh', '美食']]) COPY[lang].what.food = what;
 // Food is easy to miss when the chips only show places, so it gets its own chips (with icons, like the topic chips).
@@ -555,16 +561,18 @@ COPY.en.one = { food: 'Place to eat', beach: 'Beach', hiking: 'Trail / mountain'
 COPY.vi.one = { food: 'Quán ăn', beach: 'Bãi biển', hiking: 'Đường mòn / núi', nightmarket: 'Chợ đêm', museum: 'Bảo tàng', hotspring: 'Suối nước nóng', temple: 'Chùa / miếu', oldstreet: 'Phố cổ', waterfall: 'Thác nước', lake: 'Hồ', nature: 'Công viên / thiên nhiên', farm: 'Nông trại', kids: 'Chỗ cho gia đình', art: 'Không gian nghệ thuật', cycling: 'Đường đạp xe', indoor: 'Địa điểm trong nhà' };
 COPY.zh.one = { food: '餐廳', beach: '海灘', hiking: '步道／登山', nightmarket: '夜市', museum: '博物館', hotspring: '溫泉', temple: '寺廟', oldstreet: '老街', waterfall: '瀑布', lake: '湖泊', nature: '公園／自然', farm: '農場', kids: '親子景點', art: '藝文空間', cycling: '自行車道', indoor: '室內景點' };
 for (const [lang, show, place] of [['en', 'Chinese name, to show locals or taxi drivers', 'Attraction'], ['vi', 'Tên tiếng Trung, đưa cho người địa phương hoặc tài xế taxi xem', 'Điểm tham quan'], ['zh', '', '景點']]) Object.assign(COPY[lang], { showLocals: show, place });
-// Four brains: offline keywords, Ollama on this computer, Google Gemini, Groq.
-Object.assign(COPY.en, { basic: 'Offline · keywords', ollama: 'AI · Ollama (on this computer)', gemini: 'AI · Google Gemini', groq: 'AI · Groq',
+// Four brains: saved guidance on the device, Ollama on this computer, Google Gemini, Groq.
+// "Saved guidance" rather than "keywords": what it answers from is Taiwan government
+// guidance cached on the device, which is the honest description and the useful one.
+Object.assign(COPY.en, { basic: 'Offline · Saved guidance', ollama: 'AI · Ollama (on this computer)', gemini: 'AI · Google Gemini', groq: 'AI · Groq',
   aiNote: 'Ollama runs on this computer: your message stays here. Places always come from the official lists; the AI only reads your request and writes the answer.',
   geminiNote: 'Gemini sends your message, the places found and the weather to Google (and Mem0 if enabled; no location is sent). On the free tier Google may use this to improve its products. Recommendations use the app’s lists first. Groq may search online for additional options or directions.',
   groqNote: 'Groq sends your message, the places found and the weather to Groq (and Mem0 if enabled; no location is sent). Recommendations use the app’s lists first. Groq may search online for additional options or directions.' });
-Object.assign(COPY.vi, { basic: 'Ngoại tuyến · từ khóa', ollama: 'AI · Ollama (trên máy này)', gemini: 'AI · Google Gemini', groq: 'AI · Groq',
+Object.assign(COPY.vi, { basic: 'Ngoại tuyến · Hướng dẫn đã lưu', ollama: 'AI · Ollama (trên máy này)', gemini: 'AI · Google Gemini', groq: 'AI · Groq',
   aiNote: 'Ollama chạy trên máy này: tin nhắn không gửi đi đâu. Địa điểm luôn lấy từ danh sách chính thức; AI chỉ đọc yêu cầu và viết câu trả lời.',
   geminiNote: 'Gemini gửi tin nhắn, các địa điểm tìm được và thời tiết tới Google (và Mem0 nếu bật; không gửi vị trí). Với gói miễn phí, Google có thể dùng dữ liệu này để cải thiện sản phẩm. Địa điểm luôn lấy từ danh sách chính thức.',
   groqNote: 'Groq gửi tin nhắn, các địa điểm tìm được và thời tiết tới Groq (và Mem0 nếu bật; không gửi vị trí). Địa điểm luôn lấy từ danh sách chính thức.' });
-Object.assign(COPY.zh, { basic: '離線・關鍵字', ollama: 'AI・Ollama（本機）', gemini: 'AI・Google Gemini', groq: 'AI・Groq',
+Object.assign(COPY.zh, { basic: '離線・已儲存的指引', ollama: 'AI・Ollama（本機）', gemini: 'AI・Google Gemini', groq: 'AI・Groq',
   aiNote: 'Ollama 在這台電腦上執行，訊息不會傳出。景點一律來自官方資料，AI 只負責理解需求與撰寫回答。',
   geminiNote: 'Gemini 會把你的訊息、找到的地點與天氣傳給 Google（若有啟用 Mem0 也會同步記憶，不含位置）。免費方案下 Google 可能用這些資料改善產品。景點一律來自官方資料。',
   groqNote: 'Groq 會把你的訊息、找到的地點與天氣傳給 Groq（若有啟用 Mem0 也會同步記憶，不含位置）。景點一律來自官方資料。' });
@@ -652,6 +660,14 @@ export const loadMichelin = () => (michelinData ||= loadJson('./assets/michelin-
 export function mountChat(host, lang, getContext) {
   const t = chatText(lang), abort = new AbortController();
   let brain = 'groq', userId = 'safeready-guest', lastRequest = null, lastTransit = null, awaitingCrisisCheck = false;
+  // Every wait needs an end. Without a deadline a request that never settles leaves the
+  // person watching typing dots with no way to tell that nothing is coming.
+  const deadline = (ms = 20000) => AbortSignal.any([abort.signal, AbortSignal.timeout(ms)]);
+  const withinTime = (work, ms = 15000) => Promise.race([work,
+    new Promise((_, reject) => { const timer = setTimeout(() => reject(Error('slow')), ms); work.finally?.(() => clearTimeout(timer)); })]);
+  // A dead end needs a way out: the button re-asks the same question through the chip path.
+  const retryCard = (text, ask) => `<p>${esc(text)}</p><p><button type="button" class="chip chat-retry" data-ask="${esc(ask)}">${esc(t.retry)}</button></p>`;
+  let busy = false, livePending = null;
   try {
     brain = localStorage.getItem('sr-chat-brain') || 'groq';
     userId = localStorage.getItem('sr-mem0-uid') || '';
@@ -666,7 +682,7 @@ export function mountChat(host, lang, getContext) {
         <img src="./assets/captain-cat.webp" alt="" width="46" height="46">
         <div>
           <h2 id="chat-title">${esc(t.title)}</h2>
-          <span class="chat-status"><span class="chat-online-dot" aria-hidden="true"></span> Online · Mental health &amp; guide</span>
+          <span class="chat-status" id="chat-status" role="status"><span class="chat-online-dot" id="chat-dot" aria-hidden="true"></span> <span id="chat-status-text"></span></span>
         </div>
       </div>
       <label class="chat-brain">${esc(t.ai)} <select id="chat-brain"><option value="basic">${esc(t.basic)}</option><option value="local">${esc(t.ollama)}</option><option value="gemini">${esc(t.gemini)}</option><option value="groq">${esc(t.groq)}</option></select></label>
@@ -682,8 +698,24 @@ export function mountChat(host, lang, getContext) {
   if (!['basic', 'local', 'gemini', 'groq'].includes(brain)) brain = 'basic';  // e.g. the removed CGU Cloud option
   $('#chat-brain').value = brain;
   const note = () => { $('#chat-note').textContent = brain === 'basic' ? '' : brain === 'gemini' ? t.geminiNote : brain === 'groq' ? t.groqNote : t.aiNote; };
+  // The badge used to read "Online" whatever was selected and whatever the network was
+  // doing, which is the one thing it must never do: it is the person's only cue to whether
+  // an answer can reach a model or comes from the guidance saved on the device.
+  const brainNames = { basic: t.savedReply, local: 'Ollama', gemini: 'Google Gemini', groq: 'Groq' };
+  const showStatus = () => {
+    const saved = brain === 'basic' || !navigator.onLine;
+    $('#chat-status-text').textContent = saved ? t.offlineNow : t.onlineWith(brainNames[brain]);
+    $('#chat-dot').className = saved ? 'chat-offline-dot' : 'chat-online-dot';
+  };
   note();
-  $('#chat-brain').onchange = e => { brain = e.target.value; try { localStorage.setItem('sr-chat-brain', brain); } catch {} note(); };
+  showStatus();
+  window.addEventListener('online', showStatus);
+  window.addEventListener('offline', showStatus);
+  abort.signal.addEventListener('abort', () => {
+    window.removeEventListener('online', showStatus);
+    window.removeEventListener('offline', showStatus);
+  });
+  $('#chat-brain').onchange = e => { brain = e.target.value; try { localStorage.setItem('sr-chat-brain', brain); } catch {} note(); showStatus(); };
   const add = (who, html) => { const li = document.createElement('li'); li.className = 'msg ' + who; li.innerHTML = html; log.append(li); log.scrollTop = log.scrollHeight; return li; };
   add('bot', `<p>${esc(t.hello)}</p>`);
 
@@ -744,7 +776,7 @@ export function mountChat(host, lang, getContext) {
     pending.innerHTML = mapsLink;
     if (brain !== 'groq') return;
     try {
-      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
+      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: deadline(),
         body: JSON.stringify({ mode: 'route', provider: brain, language, text: message, origin, destination }) });
       if (!response.ok) return;
       const data = await response.json();
@@ -778,7 +810,7 @@ export function mountChat(host, lang, getContext) {
       <div class="chat-examples"><button type="button" class="chip" data-ask="${esc(TOPICS.nightmarket.icon + ' ' + t.what.nightmarket)}">${TOPICS.nightmarket.icon} ${esc(t.what.nightmarket)}</button></div>`;
     if (brain === 'basic') { pending.innerHTML = basic; return; }
     try {
-      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
+      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: deadline(),
         body: JSON.stringify({ mode: 'concierge', allowOutside: wantOutside, area: request.place ? areaName(request.place, 'en') : ctx.cityName, provider: brain, userId, language: lang === 'zh' ? '繁體中文' : lang === 'vi' ? 'Tiếng Việt' : 'English', text: message,
           places: results.map(r => r.kind === 'michelin' ? { name: r.pick.name, type: chatText('en').award[r.pick.award] + ', ' + r.pick.cuisine, area: areaName(r.pick.city, 'en') }
             : { name: (r.row[9] ? r.row[9] + ' (' + r.row[1] + ')' : r.row[1]), type: 'restaurant' + (foodKindOf(r.row) ? ', ' + chatText('en').foodKind[foodKindOf(r.row)] : ''), area: r.row[2] + r.row[3], km: Math.round(r.km) }),
@@ -807,8 +839,10 @@ export function mountChat(host, lang, getContext) {
   async function answerPlan(request, ctx, pending, message) {
     let rows, restaurants = { rows: [] }, michelin = { picks: [] };
     try {
-      [rows, restaurants, michelin] = await Promise.all([ctx.rows.then(d => d.rows), request.order.includes('food') ? loadRestaurants() : restaurants, request.order.includes('food') ? loadMichelin() : michelin]);
-    } catch { pending.innerHTML = `<p>${esc(t.none)}</p>`; return; }
+      // The saved place lists are large, and on a first visit they come from a server that
+      // may still be waking. Bounded, so a slow load reports itself instead of hanging.
+      [rows, restaurants, michelin] = await withinTime(Promise.all([ctx.rows.then(d => d.rows), request.order.includes('food') ? loadRestaurants() : restaurants, request.order.includes('food') ? loadMichelin() : michelin]));
+    } catch (error) { pending.innerHTML = error?.message === 'slow' ? retryCard(t.slow, message) : `<p>${esc(t.none)}</p>`; return; }
     const built = buildChatPlan({ rows, picks: ctx.picks, restaurants: restaurants.rows, michelin: michelin.picks, request, from: ctx.from });
     const stops = built.map(stopView);
     if (!stops.length) { pending.innerHTML = `<p>${esc(t.planNone)}</p>${suggestions()}`; return; }
@@ -839,7 +873,7 @@ export function mountChat(host, lang, getContext) {
     // AI mode: the model writes the plan in words; the stops, times and links stay exactly as found.
     try {
       const en = chatText('en'), day = ctx.day;
-      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
+      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: deadline(),
         body: JSON.stringify({ mode: 'plan', provider: brain, userId, language: lang === 'zh' ? '繁體中文' : lang === 'vi' ? 'Tiếng Việt' : 'English', text: message,
           stops: built.map((s, i) => ({ time: t.slot[s.slot] + ' ' + { morning: '09:00', afternoon: '13:30', evening: '18:00' }[s.slot],
             name: stops[i].title + (stops[i].zh && stops[i].zh !== stops[i].title ? ' (' + stops[i].zh + ')' : ''), type: s.result.kind === 'michelin' ? en.award[s.result.pick.award] : en.one[s.topic],
@@ -868,7 +902,7 @@ export function mountChat(host, lang, getContext) {
     if (mood === 'crisis') awaitingCrisisCheck = true;
     if (brain === 'basic' || mood === 'crisis') return;
     try {
-      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
+      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: deadline(),
         body: JSON.stringify({ mode: 'mental_health', provider: brain, mood, language, text: message }) });
       if (!response.ok) return;
       const data = await response.json();
@@ -907,6 +941,7 @@ export function mountChat(host, lang, getContext) {
     if (request.personal) { personalCard(); return; }
     if (request.danger) { dangerCard(); return; }
     const pending = add('bot', `<div class="chat-thinking" aria-label="${esc(t.thinking)}"><span></span><span></span><span></span></div>`);
+    livePending = pending;
     if (request.transit) return answerTransit(request, pending, message);
     if (request.mood && !request.weather && (request.mood === 'crisis' || !request.topics.length)) return answerMood(request.mood, message, pending);
     if (request.weather) {
@@ -927,7 +962,7 @@ export function mountChat(host, lang, getContext) {
     if (!request.topics.length && brain !== 'basic') {
       // The rules did not understand: ask the AI to read the message (safety, mental health, general reply, or activity).
       try {
-        const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
+        const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: deadline(),
           body: JSON.stringify({ mode: 'understand', provider: brain, userId, language, text: message }) });
         if (!response.ok) throw Error();
         const ai = (await response.json()).understanding;
@@ -939,7 +974,7 @@ export function mountChat(host, lang, getContext) {
         if (!request.topics.length) {
           let replyText = ai.reply;
           if (!replyText) {
-            const genRes = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
+            const genRes = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: deadline(),
               body: JSON.stringify({ mode: 'general', provider: brain, userId, language: lang === 'zh' ? '繁體中文' : lang === 'vi' ? 'Tiếng Việt' : 'English', text: message }) });
             if (genRes.ok) replyText = (await genRes.json()).text;
           }
@@ -976,7 +1011,7 @@ export function mountChat(host, lang, getContext) {
     const basic = `<p>${esc(t.found(TOPICS[main].icon, t.what[main], where))}</p>${cards}${tips.length ? `<ul class="chat-tips">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
     if (brain === 'basic') { pending.innerHTML = basic; return; }
     try {
-      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.signal,
+      const response = await fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: deadline(),
         body: JSON.stringify({ mode: 'concierge', allowOutside: wantOutside, area: request.place ? areaName(request.place, 'en') : ctx.cityName, provider: brain, userId, language: lang === 'zh' ? '繁體中文' : lang === 'vi' ? 'Tiếng Việt' : 'English', text: message,
           places: results.map(r => ({ name: r.kind === 'pick' ? r.pick.name[0] + ' (' + r.pick.name[1] + ')' : r.row[10] || r.row[11] ? (r.row[10] || r.row[11]) + ' (' + r.name + ')' : r.name,
             type: chatText('en').one[r.topic || main], area: r.kind === 'pick' ? '' : r.row[2] + r.row[3], km: Math.round(r.km) })),
@@ -993,7 +1028,7 @@ export function mountChat(host, lang, getContext) {
   host.addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (!chip || !host.contains(chip)) return;
-    answer(chip.dataset.ask || chip.textContent.trim());
+    ask(chip.dataset.ask || chip.textContent.trim());
   });
   // Voice: uses Groq Whisper (/api/transcribe) when Groq or MediaRecorder is active, or browser SpeechRecognition.
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1030,7 +1065,7 @@ export function mountChat(host, lang, getContext) {
                 method: 'POST',
                 headers: { 'Content-Type': (blob.type || 'audio/webm').split(';')[0], 'x-speech-lang': 'en' },
                 body: blob,
-                signal: abort.signal
+                signal: deadline(30000)
               });
               note();
               if (!res.ok) throw Error();
@@ -1064,11 +1099,37 @@ export function mountChat(host, lang, getContext) {
       } catch { listening = null; $('#chat-note').textContent = t.micFail; }
     };
   }
+  // One question at a time, and every question ends in something the person can read.
+  // Before this, a throw inside answer() rejected into nothing and left the typing dots up
+  // for good, and nothing stopped a second question from starting beside the first: two
+  // sets of dots, two replies racing, and shared follow-up state corrupted between them.
+  async function ask(message) {
+    if (busy || !message) return;
+    busy = true;
+    setAsking(true);
+    try {
+      await answer(message);
+    } catch (error) {
+      if (!abort.signal.aborted && livePending?.querySelector('.chat-thinking')) {
+        livePending.innerHTML = retryCard(error?.name === 'TimeoutError' || error?.message === 'slow' ? t.slow : t.aiFail, message);
+      }
+    } finally {
+      // Whatever happened, the dots never outlive the attempt.
+      if (livePending?.querySelector('.chat-thinking')) livePending.innerHTML = retryCard(t.slow, message);
+      livePending = null;
+      busy = false;
+      setAsking(false);
+    }
+  }
+  function setAsking(on) {
+    for (const node of host.querySelectorAll('.chat-send, .chat-mic')) node.disabled = on;
+    host.querySelectorAll('.chat-chips .chip').forEach(chip => { chip.disabled = on; });
+  }
   $('#chat-form').onsubmit = e => {
     e.preventDefault();
     const input = $('#chat-input'), message = input.value.trim();
     if (!message) return;
-    input.value = ''; answer(message);
+    input.value = ''; ask(message);
   };
   return () => abort.abort();
 }

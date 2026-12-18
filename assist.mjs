@@ -296,6 +296,14 @@ function allowedHost(req){
 export async function handleAssist(req,res){
   if(req.url!=='/api/assist')return false;
   const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));return true;};
+  // The client asks what this deployment can actually reach, so it never offers a service
+  // that is not there. On Render there is no Ollama, and a local option would only fail.
+  if(req.method==='GET'){
+    if(!allowedHost(req))return reply(403,{});
+    let localAi=false;
+    try{localAi=Boolean((await localModels()).length);}catch{}
+    return reply(200,{localAi,groq:Boolean(process.env.SAFEREADY_GROQ_API_KEY||process.env.GROQ_API_KEY),gemini:Boolean(process.env.GEMINI_API_KEY)});
+  }
   if(req.method!=='POST')return reply(405,{});
   if(!req.headers['content-type']?.startsWith('application/json') || !allowedHost(req) || (req.headers.origin && req.headers.origin!=='http://'+req.headers.host && req.headers.origin!=='https://'+req.headers.host))return reply(403,{});
   let body='';
@@ -339,7 +347,11 @@ export async function handleAssist(req,res){
       model=process.env.GEMINI_MODEL||'gemini-flash-latest';
       const response=await fetch(gemini+encodeURIComponent(model)+':generateContent',{
         method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':process.env.GEMINI_API_KEY},
-        body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{role:'user',parts:[{text:prompt[1]}]}],generationConfig:{temperature:0.3,maxOutputTokens:words*6}}),
+        // gemini-2.5-flash is a thinking model, and thought tokens are drawn from the same
+      // output budget. Left to itself it can spend the whole budget reasoning, stop at
+      // MAX_TOKENS and return an empty answer with a 200, which reaches the person as a
+      // plain "AI unavailable". Thinking off, budget floored: the answer gets the tokens.
+      body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{role:'user',parts:[{text:prompt[1]}]}],generationConfig:{temperature:0.3,maxOutputTokens:Math.max(words*6,1024),thinkingConfig:{thinkingBudget:0}}}),
         signal:AbortSignal.timeout(60000)
       });
       if(!response.ok)throw Error();
@@ -352,7 +364,10 @@ export async function handleAssist(req,res){
         method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+groqKey},
         body:JSON.stringify({model,messages:[{role:'system',content:systemPrompt},{role:'user',content:prompt[1]}],temperature:0.3,
           max_completion_tokens:search?2048:Math.max(words*8,2048),
-          ...(search?{tools:[{type:'browser_search'}],tool_choice:'required',reasoning_effort:'low'}:{})}),
+          // Same trap on Groq: gpt-oss reasons at medium effort by default and those
+          // tokens come out of max_completion_tokens, so a long reasoning pass can leave
+          // content empty. Low effort on the ordinary calls, as the search call already does.
+          ...(search?{tools:[{type:'browser_search'}],tool_choice:'required'}:{}),reasoning_effort:'low'}),
         signal:AbortSignal.timeout(search?15000:60000)
       });
       if(!response.ok)throw Error();
@@ -383,7 +398,9 @@ export async function handleAssist(req,res){
       text=message.content.trim();
       provider=remote?'CGU':'Ollama';
     }
-    if(!text)throw Error();
+    // A provider that answers 200 with nothing in it is a distinct fault from an outage,
+    // and it was invisible: both arrived as "AI unavailable" with no way to tell them apart.
+    if(!text){console.warn('assist: empty reply',JSON.stringify({mode:input.mode,provider,model}));throw Error('empty');}
     if(input.mode==='understand'){
       const understanding=parseUnderstanding(text);
       if(!understanding)return reply(503,{reason:'quality'});
