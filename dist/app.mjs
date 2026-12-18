@@ -8,6 +8,7 @@ import { mountShelters } from './shelters.mjs';
 import { icon } from './icons.mjs';
 import { quickSituations,applyQuickVietnamese } from './quick.mjs';
 import { mountFirstAid } from './firstaid.mjs';
+import { mountLocalBridge } from './local-bridge.mjs';
 import { mountAccount } from './account.mjs';
 import { mountProfile } from './profile.mjs';
 import { mountWeather,mountHomeWeather } from './weather.mjs';
@@ -62,6 +63,8 @@ const extra={visuals:['Illustrated safety guides','圖解避難指南'],missions
 for(const [id,names] of Object.entries(extra)){copy.en[id]=names[0];copy.zh[id]=names[1];}
 Object.assign(copy.vi,{visuals:'Hướng dẫn bằng hình',missions:'Văn phòng đại diện',translate:'Phiên dịch',support:'Hỗ trợ tinh thần'});
 copy.en.firstaid='First aid and phrases';copy.zh.firstaid='急救與求助語句';copy.vi.firstaid='Sơ cứu và câu nói khẩn cấp';
+copy.en.bridge='Talk with a local';copy.zh.bridge='與當地人溝通';copy.vi.bridge='Nói chuyện với người địa phương';
+copy.en.bridgeIntro='Share this screen with someone nearby and find out why people are asking you to do something.';copy.zh.bridgeIntro='與身旁的人共用此畫面，並了解對方為什麼這樣說。';copy.vi.bridgeIntro='Dùng chung màn hình với người bên cạnh và hiểu vì sao họ yêu cầu như vậy.';
 copy.en.account='Account';copy.zh.account='帳戶';copy.vi.account='Tài khoản';
 copy.en.profile='My profile';copy.zh.profile='我的資料';copy.vi.profile='Hồ sơ của tôi';
 copy.en.maps='Taiwan map';copy.zh.maps='臺灣地圖';copy.vi.maps='Bản đồ Đài Loan';
@@ -72,7 +75,7 @@ Object.assign(copy.vi,{home:'Trang chủ',explore:'Khám phá Đài Loan',catHel
 Object.assign(copy.en,{moreSituations:'More situations',moreTools:'More tools',quick:'Choose a situation',explain:'Describe what is happening, or choose a situation below.'});
 Object.assign(copy.zh,{moreSituations:'更多情境',moreTools:'更多工具',quick:'選擇情境',explain:'請描述目前情況，或選擇下方情境。'});
 Object.assign(copy.vi,{moreSituations:'Thêm tình huống',moreTools:'Thêm công cụ',quick:'Chọn tình huống',explain:'Mô tả tình huống hoặc chọn một trường hợp bên dưới.'});
-const routes = ['home','explore','wellness','guide','updates','connect','shelters','maps','firstaid','account','profile',...Object.keys(extra)];
+const routes = ['home','explore','wellness','guide','updates','connect','shelters','maps','firstaid','bridge','account','profile',...Object.keys(extra)];
 let stopWatch=()=>{},popupDispose=()=>{},watchLanguage='',profile='';
 const route = () => routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
 const esc = text => String(text ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -100,7 +103,7 @@ function render() {
   if (page==='home') return showHome(main,t);
   if (page==='explore') return showExplore(main,t);
   if (page==='guide') return showGuide(main,t);
-  const intro={wellness:'Track your daily mood, helpful habits, and 7-day wellbeing trend privately on this device.',connect:t.toolIntro,updates:t.updateIntro,shelters:t.shelterIntro,maps:lang==='zh'?'線上查看街道、步道與避難處所，並預先儲存離線區域。':lang==='vi'?'Xem đường phố, đường mòn và nơi trú ẩn; lưu khu vực để dùng ngoại tuyến.':'Explore streets, trails and shelters online; save areas for offline use.'}[page];
+  const intro={bridge:t.bridgeIntro,wellness:'Track your daily mood, helpful habits, and 7-day wellbeing trend privately on this device.',connect:t.toolIntro,updates:t.updateIntro,shelters:t.shelterIntro,maps:lang==='zh'?'線上查看街道、步道與避難處所，並預先儲存離線區域。':lang==='vi'?'Xem đường phố, đường mòn và nơi trú ẩn; lưu khu vực để dùng ngoại tuyến.':'Explore streets, trails and shelters online; save areas for offline use.'}[page];
   main.innerHTML=`<section class="page-heading"><a class="back" href="#home">${t.home}</a><h1>${t[page]}</h1><p>${intro||''}</p></section><div id="feature"></div>`;
   if(page==='wellness'){dispose=mountWellness($('#feature'));return;}
   if(page==='missions'){
@@ -110,6 +113,7 @@ function render() {
     return;
   }
   if(page==='firstaid'){dispose=mountFirstAid($('#feature'),lang);return;}
+  if(page==='bridge'){dispose=mountLocalBridge($('#feature'),lang);return;}
   if(page==='maps'){
     const host=$('#feature');host.textContent=lang==='zh'?'正在載入地圖…':'Loading map…';
     import('./maps.mjs').then(({mountMaps})=>{if(host.isConnected)dispose=mountMaps(host,lang)||(()=>{});}).catch(()=>{host.innerHTML=`<section class="card stack"><h2>${lang==='zh'?'地圖暫時無法使用':'Map unavailable'}</h2><p>${lang==='zh'?'可重試或查看已儲存的避難處所名錄。':'Retry or open the saved shelter directory.'}</p><div class="inline"><button class="btn" id="map-retry" type="button">${lang==='zh'?'重試':'Retry'}</button><a class="btn" href="#shelters">${t.shelters}</a></div></section>`;host.querySelector('#map-retry').onclick=()=>render();});
@@ -152,7 +156,7 @@ function showGuide(main,t) {
     <aside><section class="card contacts-card"><div class="form-heading"><span class="tile amber">${icon('phone')}</span><h2>${t.numbers}</h2></div>
       ${[[119,t.rescue,'plus'],[110,t.police,'badge']].map(([n,label,i])=>`<a class="number-row" href="tel:${n}"><span class="number-icon">${icon(i)}</span><span>${label}</span><strong>${n}</strong></a>`).join('')}
       <small>${t.dialer}</small></section><section class="card panic-autocall" id="urgent-contact"></section>
-      <div class="card resource-card">${resource('updates','radio',t.updates,t.updatesDesc)}${resource('maps','pin',t.maps,lang==='zh'?'街道、步道、避難處所與離線地圖。':lang==='vi'?'Đường phố, đường mòn, nơi trú ẩn và bản đồ ngoại tuyến.':'Streets, trails, shelters and offline areas.')}${resource('shelters','house',t.shelters,t.shelterDesc)}${resource('firstaid','plus',t.firstaid,'')}</div>
+      <div class="card resource-card">${resource('updates','radio',t.updates,t.updatesDesc)}${resource('maps','pin',t.maps,lang==='zh'?'街道、步道、避難處所與離線地圖。':lang==='vi'?'Đường phố, đường mòn, nơi trú ẩn và bản đồ ngoại tuyến.':'Streets, trails, shelters and offline areas.')}${resource('shelters','house',t.shelters,t.shelterDesc)}${resource('firstaid','plus',t.firstaid,'')}${resource('bridge','message',t.bridge,'')}</div>
       <details class="card more-tools"><summary>${t.moreTools}</summary><div class="resource-card">${resource('account','contacts',t.account,'')}${resource('profile','contacts',t.profile,'')}${Object.keys(extra).map((k,i)=>resource(k,['book','contacts','globe','message'][i],t[k],'')).join('')}</div><div class="role-option"><label>${lang==='zh'?'在臺身分':'I’m in Taiwan as'} <select id="role"></select></label><p class="hint" id="role-help"></p></div></details>
     </aside></div>`;
   const roles=[['Choose (optional)','選填',''],['Tourist / first-time visitor','旅客','missions'],['International student','國際學生','missions'],['Solo traveler','獨旅者','connect'],['Resident','居民','updates'],['Hiker','登山者','visuals']];
@@ -204,7 +208,7 @@ function showResult(focus) {
     ${r.hazards.includes('medical')?`<a class="btn" href="#firstaid">${lang==='zh'?'急救與中文求助卡':lang==='vi'?'Sơ cứu và thẻ tiếng Trung':'First aid and Chinese phrase card'}</a>`:''}
     ${r.needs.includes('official_updates')?`<a href="#updates">${t.updates}</a>`:''}
     ${r.hazards.includes('earthquake')?`<a href="#shelters">${t.shelters}</a>`:''}
-    <div class="inline"><a class="btn btn-primary" href="#connect">${icon('message')}${t.family}</a><button class="btn" id="translate-steps">${lang==='zh'?'翻譯步驟':lang==='vi'?'Dịch các bước':'Translate steps'}</button>${canSpeak()?`<button class="btn" id="read">${icon('sound')}${t.read}</button>`:''}</div>
+    <div class="inline"><a class="btn btn-primary" href="#connect">${icon('message')}${t.family}</a><a class="btn" href="#bridge">${t.bridge}</a><button class="btn" id="translate-steps">${lang==='zh'?'翻譯步驟':lang==='vi'?'Dịch các bước':'Translate steps'}</button>${canSpeak()?`<button class="btn" id="read">${icon('sound')}${t.read}</button>`:''}</div>
     ${r.sources.length?`<details><summary>${t.sources}</summary><p class="hint">${lang==='zh'?'內建指引 · 2026 年 12 月 9 日版':'Built-in guidance · 9 December 2026 edition'}</p><ul>${r.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join('')}</ul></details>`:''}
     <div class="check-in"><h3>${t.feeling}</h3><button class="chip" id="steady">${t.steadier}</button> <button class="chip" id="afraid">${t.afraid}</button><p role="status" id="mood"></p>
     <div><button type="button" class="text-btn" id="remind"></button></div></div></article>`;
