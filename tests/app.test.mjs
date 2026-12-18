@@ -55,6 +55,17 @@ test('shelter directory filters city aliases, traditional names and sorts by str
   assert.equal(distanceKm(25,121,25,121),0);
   assert.equal(searchShelters(rows,'nonsense').length,0);
 });
+test('the field guide mounts the safety-report popup, and only one floating button shows at a time',async()=>{
+  const [app,worker]=await Promise.all([
+    readFile(new URL('../dist/app.mjs',import.meta.url),'utf8'),
+    readFile(new URL('../dist/sw.js',import.meta.url),'utf8')
+  ]);
+  assert.match(app,/from '\.\/cat-popup\.mjs'/,'the shell imports the popup');
+  assert.ok((app.match(/mountCatPopup/g)||[]).length>1,'the popup is mounted, not merely imported');
+  assert.match(app,/route\(\)==='guide'/,'the popup is tied to the guide route');
+  assert.match(app,/root\.style\.display/,'the mental-health widget steps aside rather than stacking');
+  assert.match(worker,/'\.\/cat-popup\.mjs'/,'the popup is cached for offline use');
+});
 test('the version shown in the footer matches the cache the service worker fills',async()=>{
   const [html,worker]=await Promise.all([
     readFile(new URL('../dist/index.html',import.meta.url),'utf8'),

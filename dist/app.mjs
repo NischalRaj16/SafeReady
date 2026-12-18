@@ -16,6 +16,7 @@ import { mountExplore, loadAtlas, loadOfficial, readCity, weatherFor } from './e
 import { mountChat, takeHandoff, detectMood } from './captain-chat.mjs';
 import { mountWellness, saveMoodEntry } from './wellness.mjs';
 import { streamAiChat } from './ai-stream.mjs';
+import { mountCatPopup } from './cat-popup.mjs';
 
 const copy = {
   en: {
@@ -468,6 +469,22 @@ render();
   fab.onclick=()=>setOpen(popup.hidden);
   closeBtn.onclick=()=>setOpen(false);
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.hidden)setOpen(false);});
+  // The field guide gets the safety-report popup; the mental-health chat covers every other screen.
+  // Only one floating button is shown at a time: both sit in the same corner.
+  const guideHost=document.createElement('div');
+  guideHost.id='guide-cat-popup';
+  guideHost.hidden=true;
+  document.body.append(guideHost);
+  let guideLang=null;
+  const syncGuidePopup=()=>{
+    const onGuide=route()==='guide';
+    if(onGuide && guideLang!==lang){mountCatPopup(guideHost,lang);guideLang=lang;}
+    guideHost.hidden=!onGuide;
+    root.style.display=onGuide?'none':'';
+  };
+  syncGuidePopup();
+  window.addEventListener('hashchange',syncGuidePopup);
+  window.addEventListener('sr-guide-handoff',syncGuidePopup);
 })();
 if('serviceWorker' in navigator) {
   const priorController=navigator.serviceWorker.controller;
