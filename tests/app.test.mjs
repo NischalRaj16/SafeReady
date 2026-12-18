@@ -55,3 +55,13 @@ test('shelter directory filters city aliases, traditional names and sorts by str
   assert.equal(distanceKm(25,121,25,121),0);
   assert.equal(searchShelters(rows,'nonsense').length,0);
 });
+test('the version shown in the footer matches the cache the service worker fills',async()=>{
+  const [html,worker]=await Promise.all([
+    readFile(new URL('../dist/index.html',import.meta.url),'utf8'),
+    readFile(new URL('../dist/sw.js',import.meta.url),'utf8')
+  ]);
+  const shown=html.match(/SafeReady Taiwan · v(\d+)/)?.[1];
+  const cached=worker.match(/safeready-tw-v(\d+)/)?.[1];
+  assert.ok(shown,'the footer states a version');
+  assert.equal(shown,cached,'a reviewer reading the footer sees the build that is actually cached');
+});

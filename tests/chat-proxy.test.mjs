@@ -33,7 +33,15 @@ test('crisis options precede restricted streamed reply and skip Mem0/MCP',async(
   assert.equal(response.status,200);
   assert.ok(text.indexOf('event: crisis')<text.indexOf('event: token'));
   assert.match(text,/tel:119/);
+  assert.match(text,/tel:1925/);
   assert.equal(calls,1);
+});
+
+test('a phrase the in-page check already treats as crisis also opens the crisis card here',async()=>{
+  const handler=createChatHandler({getIdentity:()=>({userId:'user-a'}),env:{SAFEREADY_GROQ_API_KEY:'test-only'},fetcher:async()=>streamResponse()});
+  const text=await (await serve(handler,{message:'There is no reason to live.',memoryOptIn:false})).text();
+  assert.match(text,/event: crisis/);
+  assert.match(text,/tel:1925/);
 });
 
 test('memory lookup uses authenticated ID and no client supplied ID',async()=>{

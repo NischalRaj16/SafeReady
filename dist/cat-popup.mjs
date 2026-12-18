@@ -87,7 +87,7 @@ export function mountCatPopup(host,language='en'){
         const sent=`Safety report: ${reportText.slice(0,850)}\nQuestion: ${prompt.slice(0,850)}`;
         await streamAiChat({message:sent,history:chatHistory,memoryOptIn:memory.checked,signal:chatAbort.signal,onEvent:(name,data)=>{
           if(name==='crisis'){
-            const urgent=document.createElement('div');urgent.className='cat-popup-crisis';const title=document.createElement('strong');title.textContent=ai.crisis;urgent.append(title);for(const call of data.calls||[]){if(!/^(119|110)$/.test(call.number))continue;const link=document.createElement('a');link.href='tel:'+call.number;link.textContent=call.label+' '+call.number;urgent.append(link);}messages.append(urgent);urgent.scrollIntoView({block:'nearest'});
+            const urgent=document.createElement('div');urgent.className='cat-popup-crisis';const title=document.createElement('strong');title.textContent=ai.crisis;urgent.append(title);for(const call of data.calls||[]){if(!/^(119|110|1925)$/.test(call.number))continue;const link=document.createElement('a');link.href='tel:'+call.number;link.textContent=call.label+' '+call.number;urgent.append(link);}messages.append(urgent);urgent.scrollIntoView({block:'nearest'});
           }
           if(name==='token'&&typeof data.text==='string'){if(!bubble.isConnected)messages.append(bubble);answer+=data.text;text.textContent=answer;bubble.scrollIntoView({block:'nearest'});}
           if(name==='error')replyStatus.textContent=t.aiFail;

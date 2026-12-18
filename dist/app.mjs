@@ -477,10 +477,13 @@ if('serviceWorker' in navigator) {
       location.reload();
     }
   });
-  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(async registration=>{
+  const activateWorker=async()=>{
+    const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
     registration.update().catch(()=>{});
     if(!registration.active) await navigator.serviceWorker.ready;
     if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
     offlineReady=true;status();
-  }).catch(()=>{offlineFailed=true;status();});
+  };
+  // A first visit that arrives while the server is still waking gets 503 on sw.js, so retry once before reporting failure.
+  activateWorker().catch(()=>new Promise(resolve=>setTimeout(resolve,4000)).then(activateWorker).catch(()=>{offlineFailed=true;status();}));
 } else {offlineFailed=true;status();}
