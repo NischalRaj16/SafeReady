@@ -20,6 +20,9 @@ export const SOURCES = {
 
 // What the local person can tap. A reply with `ask` is a question, so the visitor gets answers to tap.
 export const REPLIES = {
+  confirm: { zh: '對，你理解得沒錯。', en: 'Yes, you understood correctly.', vi: 'Đúng, bạn hiểu đúng rồi.' },
+  explain: { zh: '我再示範一次。', en: 'I’ll show you again.', vi: 'Tôi sẽ chỉ lại cho bạn.' },
+  showMap: { zh: '我在地圖上指給你看。', en: 'I’ll point it out on the map.', vi: 'Tôi sẽ chỉ cho bạn trên bản đồ.' },
   come: { zh: '請跟我來。', en: 'Please come with me.', vi: 'Hãy đi theo tôi.' },
   wait: { zh: '請在這裡等，我去找人幫忙。', en: 'Please wait here. I will get help.', vi: 'Hãy đợi ở đây. Tôi đi tìm người giúp.' },
   called: { zh: '我已經打 119 了。', en: 'I have called 119.', vi: 'Tôi đã gọi 119 rồi.' },
@@ -48,6 +51,11 @@ export const ANSWERS = {
 
 const DEFAULT_REPLIES = ['come', 'wait', 'callNow', 'unsure'];
 export const GROUPS = [
+  { id: 'confirm', en: 'Confirm what to do', vi: 'Xác nhận việc cần làm', cards: [
+    { zh: '我怕聽錯，可以示範我接下來該怎麼做嗎？', py: 'Wǒ pà tīng cuò, kěyǐ shìfàn wǒ jiēxiàlái gāi zěnme zuò ma?', en: 'I might have misunderstood. Can you show me what to do next?', vi: 'Tôi sợ mình hiểu nhầm. Bạn có thể chỉ cho tôi việc cần làm tiếp theo không?', replies: ['explain', 'showMap', 'unsure'] },
+    { zh: '你的意思是要我留在這裡等嗎？', py: 'Nǐ de yìsi shì yào wǒ liú zài zhèlǐ děng ma?', en: 'Do you mean I should stay here and wait?', vi: 'Ý bạn là tôi nên ở đây chờ phải không?', replies: ['confirm', 'explain', 'come', 'wait'] },
+    { zh: '我可以在地圖上指出最後看到的地標。', py: 'Wǒ kěyǐ zài dìtú shàng zhǐchū zuìhòu kàndào de dìbiāo.', en: 'I can point out the last landmark I saw on the map.', vi: 'Tôi có thể chỉ trên bản đồ địa điểm dễ nhận biết cuối cùng mà tôi đã thấy.', replies: ['showMap', 'hurt', 'people', 'unsure'] }
+  ] },
   { id: 'help', en: 'I need help', vi: 'Tôi cần giúp', cards: [
     { zh: '有人受傷，請幫我打 119。', py: 'Yǒu rén shòushāng, qǐng bāng wǒ dǎ yī-yī-jiǔ.', en: 'Someone is hurt. Please call 119 for me.', vi: 'Có người bị thương. Xin gọi 119 giúp tôi.', replies: ['callNow', 'called', 'allergy', 'people', 'wait'] },
     { zh: '我迷路了。這裡是哪裡？', py: 'Wǒ mílù le. Zhèlǐ shì nǎlǐ?', en: 'I am lost. Where are we?', vi: 'Tôi bị lạc. Đây là đâu?', replies: ['come', 'hurt', 'wait', 'unsure'] },
@@ -213,7 +221,7 @@ const CSS = `<style>
 let savedLang = '';
 export function mountLocalBridge(host, appLang = 'en') {
   let me = savedLang || (appLang === 'vi' ? 'vi' : 'en');
-  let tab = 'talk', group = GROUPS[0].id, place = 'all', current = null, reply = null, log = [], stopVoice = () => {};
+  let tab = 'talk', group = 'help', place = 'all', current = null, reply = null, log = [], stopVoice = () => {};
   let heardText = '', provider = 'groq';
   const abort = new AbortController();
   const tr = (item) => item[me];
