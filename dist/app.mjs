@@ -168,8 +168,7 @@ function showGuide(main,t) {
   const input=$('#situation');input.value=activeQuick?activeQuick.label[lang==='zh'?1:lang==='vi'?2:0]:draft;
   input.addEventListener('input',()=>{emotionSequence++;draft=input.value; activeQuick=null; result=null; detectedEmotion=''; $('#validation').textContent=''; cleanupResult(); cleanupResult=()=>{}; stopGuidance(); $('#result').replaceChildren();});
   // Speaking should produce guidance, not just fill the box: run the same submit the button does.
-  const submitSituation=()=>{const form=$('#situation-form'); if(!form)return; if(form.requestSubmit)form.requestSubmit(); else form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));};
-  const stopVoice=mountVoice($('#voice'),input,lang,submitSituation);
+  const stopVoice=mountVoice($('#voice'),input,lang);
   const stopDialer=mountTrustedDialer($('#urgent-contact'));
   dispose=()=>{stopVoice();stopDialer();};
   $('#situation-form').addEventListener('submit',e=>{e.preventDefault(); draft=activeQuick?activeQuick.input:input.value.trim(); if(!draft){$('#validation').textContent=t.blank; input.focus();return;} result=classify(draft,lang);if(lang==='vi'&&activeQuick)result=applyQuickVietnamese(result,activeQuick);showResult(true);});

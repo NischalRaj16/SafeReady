@@ -38,8 +38,10 @@ const strings = {
     listen: 'Listening…', done: 'Voice input ended. Review the text before continuing.',
     micDenied: 'Microphone access was denied. You can type your situation.',
     micError: 'Voice input stopped. Check your microphone and connection, or type your situation.',
-    noHeard: 'I did not catch that. Try again, or type your situation.',
+    noHeard: 'I couldn’t hear that. Try again or type your message.',
     localListening: 'Listening… tap stop when you finish.',
+    transcribing: 'Transcribing…',
+    ready: 'Transcript ready. Check the text, then send it yourself.',
   },
   zh: {
     emergency: '緊急聯絡電話', dialInfo: '點選號碼開啟撥號畫面，再由您撥出。',
@@ -75,8 +77,10 @@ const strings = {
     listen: '正在聆聽…', done: '語音輸入已結束。請在繼續前檢查文字。',
     micDenied: '麥克風權限未開啟，您可以改用文字輸入。',
     micError: '語音輸入已停止。請檢查麥克風及網路，或改用文字輸入。',
-    noHeard: '沒有聽清楚，請再說一次，或改用文字輸入。',
+    noHeard: '我沒有聽到聲音，請再試一次或改用文字輸入。',
     localListening: '錄音中…說完請再按一次停止。',
+    transcribing: '正在辨識語音…',
+    ready: '語音已轉成文字，請確認後自行送出。',
   },
 };
 strings.vi = {...strings.en,emergency:'Số khẩn cấp',dialInfo:'Chọn số để mở ứng dụng gọi điện và tự thực hiện cuộc gọi.',rescue:'119 · Cứu hỏa, cấp cứu và cứu hộ',police:'110 · Cảnh sát',family:'Liên hệ gia đình',number:'Số điện thoại người nhận',message:'Nội dung tin nhắn',group:'Phân cách nhiều số bằng dấu phẩy. Người nhận có thể nhìn thấy số của nhau.',rewrite:'Chọn bản nháp gợi ý',standard:'Thông thường',short:'Ngắn hơn',calm:'Nhẹ nhàng',useDraft:'Dùng bản nháp gợi ý',review:'Xem trước tin nhắn',reviewed:'Kiểm tra trước khi mở tin nhắn',to:'Gửi tới',openSms:'Mở tin nhắn',edit:'Sửa tin nhắn',copy:'Sao chép',position:'Vị trí của bạn',gpsInfo:'Lấy một vị trí ước tính để đọc cho cứu hộ hoặc thêm vào tin nhắn.',get:'Lấy vị trí',again:'Cập nhật vị trí',clear:'Xóa vị trí',include:'Thêm vị trí ước tính vào tin nhắn',location:'Vị trí ước tính',accuracy:'Sai số',measured:'Thời điểm đo',evidence:'Xem trước tệp',select:'Chọn ảnh, âm thanh hoặc video',speech:'Nhập bằng giọng nói',stop:'Dừng ghi âm',voicePrivacy:'Giọng nói có thể được gửi tới dịch vụ nhận dạng của trình duyệt.',noSpeech:'Trình duyệt không hỗ trợ nhập giọng nói. Hãy nhập bằng bàn phím.'};
@@ -360,6 +364,18 @@ function appendTranscript(textarea, lang, words) {
   textarea.dispatchEvent(new Event('input', {bubbles:true}));
 }
 
+// True when the recording carries speech-level energy. Near-silence is what makes a
+// transcriber return a confident, invented phrase, so it never reaches one.
+function loudEnough(chunks) {
+  let sum = 0, count = 0, peak = 0;
+  for (const chunk of chunks) {
+    for (const sample of chunk) { sum += sample * sample; if (Math.abs(sample) > peak) peak = Math.abs(sample); }
+    count += chunk.length;
+  }
+  if (!count) return false;
+  return Math.sqrt(sum / count) >= 0.006 && peak >= 0.04;
+}
+
 function encodeWav(chunks, sampleRate) {
   let length = 0;
   for (const c of chunks) length += c.length;
@@ -384,7 +400,10 @@ function encodeWav(chunks, sampleRate) {
   return new Blob([buffer], {type: 'audio/wav'});
 }
 
-export function mountVoice(element, textarea, lang = 'en', onFinal) {
+// The transcript lands in the textarea and stops there. Sending stays the person's
+// action: a transcriber that mishears, or invents words from silence, must never be
+// able to post a message on its own.
+export function mountVoice(element, textarea, lang = 'en') {
   const t = tFor(lang);
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && (window.AudioContext || window.webkitAudioContext));
@@ -412,7 +431,7 @@ export function mountVoice(element, textarea, lang = 'en', onFinal) {
   status.className = 'hint';
   status.setAttribute('role','status');
   element.append(button, notice, status);
-  let active = null, localRecorder = null, preferLocal = !Recognition;
+  let active = null, localRecorder = null, preferLocal = !Recognition, generation = 0;
 
   async function startLocalRecording(autoNotice) {
     if (!canRecord) { status.textContent = t.micError; return; }
@@ -426,6 +445,7 @@ export function mountVoice(element, textarea, lang = 'en', onFinal) {
       processor.onaudioprocess = e => { chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
       source.connect(processor);
       processor.connect(ctx.destination);
+      const mine = ++generation;
       const stopRecording = async cancel => {
         if (!localRecorder) return;
         localRecorder = null;
@@ -434,17 +454,21 @@ export function mountVoice(element, textarea, lang = 'en', onFinal) {
         stream.getTracks().forEach(tr => tr.stop());
         const rate = ctx.sampleRate || 48000;
         try { await ctx.close(); } catch {}
-        if (cancel || !chunks.length) return;
-        status.textContent = lang === 'zh' ? '正在辨識語音…' : lang === 'vi' ? 'Đang nhận dạng giọng nói…' : 'Transcribing…';
+        if (cancel || mine !== generation) return;
+        // Transcribers invent a polite phrase ("Thank you.") out of silence, so judge the audio
+        // itself rather than the words that come back: a blacklist would reject real speech too.
+        if (!loudEnough(chunks)) { status.textContent = t.noHeard; return; }
+        status.textContent = t.transcribing;
         try {
           const wav = encodeWav(chunks, rate);
           const res = await fetch('/api/transcribe', {method: 'POST', headers: {'Content-Type': 'audio/wav', 'x-speech-lang': lang}, body: wav});
           if (!res.ok) throw Error();
           const data = await res.json();
-          if (data.text) { appendTranscript(textarea, lang, data.text); onFinal?.(textarea.value); }
-          status.textContent = data.text ? t.done : t.noHeard;
+          if (mine !== generation) return;
+          if (data.text) appendTranscript(textarea, lang, data.text);
+          status.textContent = data.text ? t.ready : t.noHeard;
         } catch {
-          status.textContent = t.micError;
+          if (mine === generation) status.textContent = t.micError;
         }
       };
       localRecorder = {stop: () => stopRecording(false), abort: () => stopRecording(true)};
@@ -477,7 +501,7 @@ export function mountVoice(element, textarea, lang = 'en', onFinal) {
         for (let i = event.resultIndex; i < event.results.length; i++) {
           if (event.results[i].isFinal) { appendTranscript(textarea, lang, event.results[i][0].transcript); landed = true; }
         }
-        if (landed) onFinal?.(textarea.value);
+        if (landed) status.textContent = t.ready;
       };
       recognition.onerror = error => {
         if (recognition !== active) return;

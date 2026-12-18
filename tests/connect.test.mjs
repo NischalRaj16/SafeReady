@@ -64,7 +64,7 @@ test('reading uses a matching installed voice and completes once when stopped or
 
 // Voice input is the one path a frightened person may reach for first, so a failing browser
 // speech provider must hand over to server transcription rather than telling them to check a cable.
-function voiceHarness() {
+function voiceHarness({recognition = true, recorder = false} = {}) {
   const el = () => ({children: [], className: '', textContent: '', innerHTML: '', attrs: {},
     replaceChildren() { this.children = []; },
     append(...kids) { this.children.push(...kids); },
@@ -74,11 +74,25 @@ function voiceHarness() {
     constructor() { recognitions.push(this); }
     start() {} stop() {} abort() {}
   }
+  const mic = {processor: null};
+  function FakeContext() { this.sampleRate = 48000; this.destination = {}; }
+  FakeContext.prototype.createMediaStreamSource = () => ({connect() {}, disconnect() {}});
+  FakeContext.prototype.createScriptProcessor = () => (mic.processor = {onaudioprocess: null, connect() {}, disconnect() {}});
+  FakeContext.prototype.close = async () => {};
   globalThis.document = {createElement: () => el()};
-  globalThis.window = {SpeechRecognition: FakeRecognition, AudioContext: function () {}};
+  globalThis.window = {AudioContext: FakeContext};
+  if (recognition) globalThis.window.SpeechRecognition = FakeRecognition;
   Object.defineProperty(globalThis, 'navigator', {
-    value: {mediaDevices: {getUserMedia: () => new Promise(() => {})}}, configurable: true, writable: true});
-  return {host: el(), textarea: {value: '', maxLength: -1, dispatchEvent() {}}, recognitions};
+    value: {mediaDevices: {getUserMedia: recorder
+      ? async () => ({getTracks: () => [{stop() {}}]})
+      : () => new Promise(() => {})}}, configurable: true, writable: true});
+  // Feeds one buffer to the live recorder, as the browser's audio graph would.
+  mic.feed = level => mic.processor.onaudioprocess({inputBuffer: {getChannelData: () => {
+    const frame = new Float32Array(4096);
+    for (let i = 0; i < frame.length; i += 1) frame[i] = Math.sin(i / 8) * level;
+    return frame;
+  }}});
+  return {host: el(), textarea: {value: '', maxLength: -1, dispatchEvent() {}}, recognitions, mic};
 }
 
 test('a browser speech failure hands over to server transcription instead of blaming the microphone', async () => {
@@ -102,19 +116,53 @@ test('silence is reported as not heard, not as a broken microphone', async () =>
     const [button, , status] = host.children;
     button.onclick();
     recognitions.at(-1).onerror({error: 'no-speech'});
-    assert.match(status.textContent, /did not catch/);
+    assert.match(status.textContent, /couldn.t hear/i);
   } finally { delete globalThis.document; delete globalThis.window; }
 });
 
-test('a finished transcript is handed to the caller so support can follow from it', async () => {
+test('a finished transcript lands in the box for the person to read, and is not sent for them', async () => {
   const {mountVoice} = await import('../dist/connect.mjs');
   const {host, textarea, recognitions} = voiceHarness();
-  const heard = [];
   try {
-    mountVoice(host, textarea, 'en', value => heard.push(value));
+    const submits = [];
+    textarea.form = {requestSubmit: () => submits.push('requestSubmit'), dispatchEvent: () => submits.push('dispatchEvent')};
+    mountVoice(host, textarea, 'en');
     host.children[0].onclick();
     recognitions.at(-1).onresult({resultIndex: 0, results: [{isFinal: true, 0: {transcript: 'The building is shaking'}}]});
     assert.equal(textarea.value, 'The building is shaking', 'the words appear in the box');
-    assert.deepEqual(heard, ['The building is shaking'], 'and the caller is told, so guidance can run');
+    assert.deepEqual(submits, [], 'and nothing is submitted: pressing send stays the person\u2019s own act');
   } finally { delete globalThis.document; delete globalThis.window; }
+});
+
+// A transcriber asked to caption silence answers with a confident, invented pleasantry
+// ("Thank you."). The recording is judged by its own energy so that never gets asked.
+async function record(level) {
+  const {mountVoice} = await import('../dist/connect.mjs');
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (...args) => { calls.push(args); return Promise.resolve({ok: true, json: async () => ({text: 'Thank you.'})}); };
+  const {host, textarea, mic} = voiceHarness({recognition: false, recorder: true});
+  try {
+    mountVoice(host, textarea, 'en');
+    const [button, , status] = host.children;
+    button.onclick();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    mic.feed(level);
+    button.onclick();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return {sent: calls.length, text: textarea.value, status: status.textContent};
+  } finally { globalThis.fetch = realFetch; delete globalThis.document; delete globalThis.window; }
+}
+
+test('near-silence is never sent for transcription, so no phrase can be invented from it', async () => {
+  const quiet = await record(0.0005);
+  assert.equal(quiet.sent, 0, 'a silent recording never reaches the transcriber');
+  assert.equal(quiet.text, '', 'so an invented transcript never reaches the box');
+  assert.match(quiet.status, /couldn.t hear/i, 'and the person is told plainly, not blamed');
+});
+
+test('speech-level audio is still transcribed', async () => {
+  const spoken = await record(0.3);
+  assert.equal(spoken.sent, 1, 'real speech reaches the transcriber');
+  assert.equal(spoken.text, 'Thank you.', 'and whatever it returns lands in the box to review');
 });
