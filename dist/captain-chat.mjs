@@ -1113,6 +1113,9 @@ export function mountChat(host, lang, getContext) {
     try {
       await answer(message);
     } catch (error) {
+      // Reaching here is a defect, not a provider outage: record it, or the retry card
+      // becomes the same silent dead end the typing dots were.
+      console.error('captain-chat: answer failed', error);
       if (!abort.signal.aborted && livePending?.querySelector('.chat-thinking')) {
         livePending.innerHTML = retryCard(error?.name === 'TimeoutError' || error?.message === 'slow' ? t.slow : t.aiFail, message);
       }
