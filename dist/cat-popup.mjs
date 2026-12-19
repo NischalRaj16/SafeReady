@@ -59,7 +59,7 @@ export function mountCatPopup(host,language='en'){
     guidance.hidden=false;chat.hidden=false;status.textContent='';delete status.dataset.error;title.focus();
     if(lang==='en'){
       const sequence=emotionSequence;emotionAbort=new AbortController();tone.textContent=t.emotionWait;
-      fetch('/api/emotion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,language:'en'}),signal:emotionAbort.signal})
+      fetch('/api/emotion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,language:lang==='zh'?'zh':lang==='vi'?'vi':'en'}),signal:emotionAbort.signal})
         .then(response=>{if(!response.ok)throw Error();return response.json();})
         .then(data=>{if(sequence===emotionSequence&&tone.isConnected&&['Calm','Anger','Sadness','Anxiety','Panic'].includes(data.emotion)){emotion=data.emotion;one('.cat-popup-mood').src=avatar(emotion);tone.textContent=`${t.feeling}: ${emotion}. ${t.emotionNote}`;}})
         .catch(()=>{if(sequence===emotionSequence&&tone.isConnected&&!emotionAbort.signal.aborted)tone.textContent=t.emotionFail;});
