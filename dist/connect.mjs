@@ -13,9 +13,14 @@ const strings = {
     group: 'Separate multiple numbers with commas. In a group message, recipients may see each other’s numbers.',
     rewrite: 'Choose a suggested draft', standard: 'Standard', short: 'Shorter', calm: 'Calmer', useDraft: 'Replace text with suggestion',
     review: 'Review message', reviewed: 'Review before opening Messages', to: 'To',
-    openSms: 'Open Messages', edit: 'Edit draft', copy: 'Copy text',
+    openSms: 'Send your message', edit: 'Edit draft', copy: 'Copy message',
     empty: 'Enter a message first.', invalid: 'Enter a mobile number, including the country code for an overseas recipient.',
-    reviewNote: 'Check the recipient and text. Your messaging app handles sending. If the text does not carry over, copy it here.',
+    reviewNote: 'Opens your messaging app. Tap Send there to complete.',
+    // Shown when the location estimate is attached, so it is never a surprise in the text.
+    reviewGps: 'Your location estimate is included in the text above.',
+    // No browser can be asked whether an SMS handler exists, so this is phrased as a
+    // likelihood and the send action stays available either way.
+    noSmsHandler: 'On a computer there may be no messaging app to open. Use Copy message and paste it into the app you use.',
     copied: 'Text copied.', copyManually: 'Select and copy the reviewed text below.',
     position: 'Your location', gpsInfo: 'Get one location estimate to read to a dispatcher or add to your family message.',
     gpsReset: 'To include a location after changing language, request a new estimate.',
@@ -52,9 +57,11 @@ const strings = {
     group: '多組號碼請用逗號分隔。群組簡訊的收件人可能會看到彼此的號碼。',
     rewrite: '選擇建議草稿', standard: '一般', short: '簡短', calm: '溫和', useDraft: '以建議草稿取代原文',
     review: '預覽訊息', reviewed: '開啟簡訊前請確認內容', to: '收件人',
-    openSms: '開啟簡訊', edit: '編輯草稿', copy: '複製文字',
+    openSms: '送出訊息', edit: '編輯草稿', copy: '複製訊息',
     empty: '請先輸入訊息。', invalid: '請輸入手機號碼。若收件人在海外，請加上國碼。',
-    reviewNote: '請確認收件人和訊息，再到簡訊程式中送出。若文字未帶入，可先在此複製。',
+    reviewNote: '將開啟您的簡訊程式，請在該程式中按下傳送以完成。',
+    reviewGps: '上方內容已包含您的位置估計。',
+    noSmsHandler: '在電腦上可能沒有可開啟的簡訊程式。請使用「複製訊息」，再貼到您慣用的程式中。',
     copied: '已複製文字。', copyManually: '請選取下方已確認的文字並複製。',
     position: '我的位置', gpsInfo: '取得一次定位，可向救援人員口述位置，或將位置加入親友簡訊。',
     gpsReset: '切換語言後，若要在訊息中加入位置，請重新定位。',
@@ -83,7 +90,7 @@ const strings = {
     ready: label => label ? `語音已轉成文字，請確認後按「${label}」。` : '語音已轉成文字，請確認後自行送出。',
   },
 };
-strings.vi = {...strings.en,emergency:'Số khẩn cấp',dialInfo:'Chọn số để mở ứng dụng gọi điện và tự thực hiện cuộc gọi.',rescue:'119 · Cứu hỏa, cấp cứu và cứu hộ',police:'110 · Cảnh sát',family:'Liên hệ gia đình',number:'Số điện thoại người nhận',message:'Nội dung tin nhắn',group:'Phân cách nhiều số bằng dấu phẩy. Người nhận có thể nhìn thấy số của nhau.',rewrite:'Chọn bản nháp gợi ý',standard:'Thông thường',short:'Ngắn hơn',calm:'Nhẹ nhàng',useDraft:'Dùng bản nháp gợi ý',review:'Xem trước tin nhắn',reviewed:'Kiểm tra trước khi mở tin nhắn',to:'Gửi tới',openSms:'Mở tin nhắn',edit:'Sửa tin nhắn',copy:'Sao chép',position:'Vị trí của bạn',gpsInfo:'Lấy một vị trí ước tính để đọc cho cứu hộ hoặc thêm vào tin nhắn.',get:'Lấy vị trí',again:'Cập nhật vị trí',clear:'Xóa vị trí',include:'Thêm vị trí ước tính vào tin nhắn',location:'Vị trí ước tính',accuracy:'Sai số',measured:'Thời điểm đo',evidence:'Xem trước tệp',select:'Chọn ảnh, âm thanh hoặc video',speech:'Nhập bằng giọng nói',stop:'Dừng ghi âm',voicePrivacy:'Giọng nói có thể được gửi tới dịch vụ nhận dạng của trình duyệt.',noSpeech:'Trình duyệt không hỗ trợ nhập giọng nói. Hãy nhập bằng bàn phím.'};
+strings.vi = {...strings.en,emergency:'Số khẩn cấp',dialInfo:'Chọn số để mở ứng dụng gọi điện và tự thực hiện cuộc gọi.',rescue:'119 · Cứu hỏa, cấp cứu và cứu hộ',police:'110 · Cảnh sát',family:'Liên hệ gia đình',number:'Số điện thoại người nhận',message:'Nội dung tin nhắn',group:'Phân cách nhiều số bằng dấu phẩy. Người nhận có thể nhìn thấy số của nhau.',rewrite:'Chọn bản nháp gợi ý',standard:'Thông thường',short:'Ngắn hơn',calm:'Nhẹ nhàng',useDraft:'Dùng bản nháp gợi ý',review:'Xem trước tin nhắn',reviewed:'Kiểm tra trước khi mở tin nhắn',to:'Gửi tới',openSms:'Gửi tin nhắn của bạn',edit:'Sửa tin nhắn',copy:'Sao chép tin nhắn',reviewNote:'Mở ứng dụng nhắn tin của bạn. Nhấn Gửi ở đó để hoàn tất.',reviewGps:'Ước tính vị trí của bạn đã có trong nội dung ở trên.',noSmsHandler:'Trên máy tính có thể không có ứng dụng nhắn tin để mở. Hãy dùng Sao chép tin nhắn rồi dán vào ứng dụng bạn dùng.',position:'Vị trí của bạn',gpsInfo:'Lấy một vị trí ước tính để đọc cho cứu hộ hoặc thêm vào tin nhắn.',get:'Lấy vị trí',again:'Cập nhật vị trí',clear:'Xóa vị trí',include:'Thêm vị trí ước tính vào tin nhắn',location:'Vị trí ước tính',accuracy:'Sai số',measured:'Thời điểm đo',evidence:'Xem trước tệp',select:'Chọn ảnh, âm thanh hoặc video',speech:'Nhập bằng giọng nói',stop:'Dừng ghi âm',voicePrivacy:'Giọng nói có thể được gửi tới dịch vụ nhận dạng của trình duyệt.',noSpeech:'Trình duyệt không hỗ trợ nhập giọng nói. Hãy nhập bằng bàn phím.'};
 const tFor = (lang) => strings[lang] || strings.en;
 const locale = (lang) => lang === 'zh' ? 'zh-TW' : lang === 'vi' ? 'vi-VN' : 'en-US';
 
@@ -165,10 +172,12 @@ export function mountConnect(element, lang = 'en', context, initialDraft) {
             <h3 data-id="reviewTitle" tabindex="-1">${t.reviewed}</h3>
             <strong data-id="reviewPhone"></strong>
             <p data-id="reviewBody" style="white-space:pre-wrap;overflow-wrap:anywhere" tabindex="0"></p>
+            <p class="hint" data-id="reviewGps" hidden>${t.reviewGps}</p>
             <p class="hint">${t.reviewNote}</p>
             <div class="inline"><a class="btn btn-primary" data-id="sms">${t.openSms}</a>
               <button class="btn" type="button" data-id="copy">${t.copy}</button>
               <button class="btn" type="button" data-id="edit">${t.edit}</button></div>
+            <p class="hint" data-id="noSms" hidden>${t.noSmsHandler}</p>
             <p class="hint" role="status" data-id="copyStatus"></p>
           </div>
         </div>
@@ -205,11 +214,16 @@ export function mountConnect(element, lang = 'en', context, initialDraft) {
   let gpsGeneration = 0;
   let previewUrl = null;
   let selectedFile = null;
+  // A review is only ever valid for the exact recipient, text and location it was made
+  // against, so any change to those drops it and the send action goes with it. Without
+  // that, the button would still open the composer carrying content nobody reviewed.
   function discardReview() {
     ui.receipt.hidden = true;
     ui.sms.removeAttribute('href');
     ui.reviewBody.textContent = '';
     ui.reviewPhone.textContent = '';
+    ui.reviewGps.hidden = true;
+    ui.noSms.hidden = true;
     ui.draftStatus.textContent = '';
     ui.copyStatus.textContent = '';
   }
@@ -235,6 +249,13 @@ export function mountConnect(element, lang = 'en', context, initialDraft) {
     }
     ui.reviewPhone.textContent = t.to + ' ' + ui.phone.value.trim();
     ui.reviewBody.textContent = reviewed;
+    // Flag the attached location rather than repeating the coordinates: the text above is
+    // exactly what the composer receives, and showing it twice invites doubt about which
+    // one is real.
+    ui.reviewGps.hidden = !(ui.includeGps.checked && locationText);
+    // Nothing can be asked of the browser about SMS handlers, so this is a likelihood,
+    // and the send action stays available in case the guess is wrong.
+    ui.noSms.hidden = Boolean(navigator.maxTouchPoints) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
     ui.sms.href = href;
     ui.receipt.hidden = false;
     ui.reviewTitle.focus();

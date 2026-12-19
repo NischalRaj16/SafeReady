@@ -10,6 +10,7 @@ import { quickSituations,applyQuickVietnamese } from './quick.mjs';
 import { mountFirstAid } from './firstaid.mjs';
 import { mountLocalBridge } from './local-bridge.mjs';
 import { mountAreaAlerts, mountTriage, mountSafePlaces } from './disaster-flow.mjs';
+import { mountCatResponse } from './cat-response.mjs';
 import { mountAccount } from './account.mjs';
 import { mountProfile } from './profile.mjs';
 import { mountWeather,mountHomeWeather } from './weather.mjs';
@@ -202,7 +203,7 @@ function showResult(focus) {
     <button class="btn" type="button" id="ground">${t.calmStart}</button><p id="ground-text" role="status"></p></section>`;
   const checks=`<section class="guidance-steps"><h3>${lang==='zh'?'現在該做什麼':lang==='vi'?'Làm ngay bây giờ':'Do this now'}</h3><ol class="steps">${r.steps.map(s=>`<li><label><input type="checkbox"><span>${esc(s)}</span></label></li>`).join('')}</ol></section>`;
   const soloTip=profile==='3' ? (lang==='zh'?'獨自旅行時，能安全使用手機再向信任的人告知地點。':lang==='vi'?'Khi đi một mình, hãy cho người tin cậy biết vị trí khi bạn có thể dùng điện thoại an toàn.':'When traveling alone, tell someone you trust where you are when it is safe to use your phone.'):'';
-  el.innerHTML=`<article class="card result-card ${urgent?'urgent':''}"><div class="cat-reply"><img src="./assets/captain-cat-happy.png" alt="" width="64" height="64"><strong>${t.catReply}</strong></div><div class="inline"><span class="tile">${icon('list')}</span><h2 id="result-heading" tabindex="-1">${t.guidance}</h2></div><strong class="urgency">${esc(r.labels.urgency)}</strong>
+  el.innerHTML=`<article class="card result-card ${urgent?'urgent':''}"><div class="cat-reply"><img src="./assets/captain-cat-happy.png" alt="" width="64" height="64"><strong>${t.catReply}</strong></div><section id="cat-response" aria-live="polite"></section><div class="inline"><span class="tile">${icon('list')}</span><h2 id="result-heading" tabindex="-1">${t.guidance}</h2></div><strong class="urgency">${esc(r.labels.urgency)}</strong>
     <div class="reading"><h3>${t.heard}</h3><div class="tags">${(tags.length?tags:[t.unknown]).map(s=>`<span>${esc(s)}</span>`).join('')}</div>
     <button id="edit" class="text-btn">${t.edit}</button></div>${r.clarification?`<p>${esc(r.clarification)}</p>`:''}
     ${urgent?`<div class="inline">${police?`<a class="btn help-btn" href="tel:110">${esc(t.police)} · 110</a>`:`<a class="btn help-btn" href="tel:119">${esc(t.emergency)}</a>`}</div>`:''}<div id="triage"></div>${checks}${support}<section id="safe-places"></section>
@@ -219,6 +220,7 @@ function showResult(focus) {
   $('#edit').onclick=()=>{$('#situation').focus();};
   triage=mountTriage($('#triage'),lang,r,el.querySelector('.guidance-steps'),activeQuick?'':detectMood(draft));
   mountSafePlaces($('#safe-places'),lang,r);
+  const stopCatResponse=mountCatResponse($('#cat-response'),{lang,draft:activeQuick?.input||draft,result:r,mood:activeQuick?'':detectMood(draft)});
   $('#translate-steps').onclick=()=>{prepareTranslation(r.steps.join('\n'));location.hash='#translate';};
   $('#ground').onclick=()=>{$('#ground-text').textContent=t.grounding;};
   $('#steady').onclick=()=>$('#mood').textContent=t.steadyReply;
@@ -264,7 +266,7 @@ function showResult(focus) {
     }catch(error){if(!chatAbort.signal.aborted)status.textContent=error.message==='sign_in_required'?'Sign in with a verified email under Account to use Groq.':error.message==='ai_unconfigured'?'Groq is not configured on this server.':lang==='zh'?'AI 暫時無法使用。上方的安全步驟仍可使用。':`AI unavailable (${error.message}). The safety steps above still work.`;}
     finally{chatBusy=false;if(button.isConnected)button.removeAttribute('aria-busy');}
   };
-  cleanupResult=()=>{chatAbort.abort();chatVoice();if(speaking)stopGuidance();triage?.dispose();triage=null;};
+  cleanupResult=()=>{chatAbort.abort();chatVoice();if(speaking)stopGuidance();triage?.dispose();triage=null;stopCatResponse();};
   showEmotionResult(chatAbort.signal);
   if(focus){
     const heading=$('#result-heading');

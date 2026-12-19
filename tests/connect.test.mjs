@@ -228,3 +228,53 @@ test('the chat microphone types rather than sends', async () => {
   const recorded = source.match(/const data = await res\.json\(\);[\s\S]*?catch \{ if \(!abort/)[0];
   assert.ok(!/answer\(String\(data\.text\)/.test(recorded), 'the transcribed fallback does not send either');
 }, {});
+
+// --- Section 4: the family message must be reviewed before any composer opens ---
+
+const connectSource = () => readFile(new URL('../dist/connect.mjs', import.meta.url), 'utf8');
+
+test('the send action says what it will and will not do', async () => {
+  const source = await connectSource();
+  assert.match(source, /reviewNote: 'Opens your messaging app\. Tap Send there to complete\.'/,
+    'the helper text is the one the brief specifies, word for word');
+  assert.match(source, /openSms: 'Send your message'/, 'and the action is named for what the person is doing');
+
+  // The web app cannot see whether a message left the device, so it must never imply it did.
+  for (const claim of [/\bmessage sent\b/i, /\bdelivered\b/i, /\bwe sent\b/i, /\bsending now\b/i]) {
+    assert.ok(!claim.test(source), `copy must not claim delivery: ${claim}`);
+  }
+});
+
+test('a review is dropped the moment any part of what was reviewed changes', async () => {
+  const source = await connectSource();
+  // Recipient, message and the location toggle.
+  assert.match(source, /for \(const input of \[ui\.phone, ui\.body, ui\.includeGps\]\) input\.addEventListener\('input', discardReview\)/,
+    'the three fields that make up the message all drop the review');
+  // And the send link cannot survive a discard.
+  const discard = source.match(/function discardReview\(\) \{[\s\S]*?\n  \}/)[0];
+  assert.match(discard, /ui\.sms\.removeAttribute\('href'\)/, 'the composer link is removed, not just hidden');
+  assert.match(discard, /ui\.receipt\.hidden = true/, 'and the reviewed block goes with it');
+});
+
+test('the composer receives exactly the recipient and text that were reviewed', () => {
+  const phone = '+886900000000';
+  const body = 'I am safe. I will call you tonight.';
+  const uri = makeSmsUri(phone, body);
+  assert.ok(uri.startsWith('sms:+886900000000?'), 'the number is carried through unchanged');
+  const carried = new URLSearchParams(uri.slice(uri.indexOf('?') + 1)).get('body');
+  assert.equal(carried, body, 'and the text is the reviewed text, character for character');
+});
+
+test('an unusable recipient produces no composer link at all', () => {
+  for (const bad of ['', 'not a number', '12']) {
+    assert.equal(makeSmsUri(bad, 'Hello'), null, `refuses to build a link for ${bad || 'an empty number'}`);
+  }
+  assert.equal(makeSmsUri('+886900000000', '   '), null, 'and refuses an empty message');
+});
+
+test('a group message warns that recipients can see each other', async () => {
+  const source = await connectSource();
+  assert.match(source, /recipients may see each other/i, 'the person is told before they send to several numbers');
+  const uri = makeSmsUri('+886900000000, +886900000001', 'Checking in.');
+  assert.ok(uri.startsWith('sms:+886900000000,+886900000001?'), 'both recipients are carried through');
+});
