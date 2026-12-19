@@ -393,9 +393,9 @@ async function showEmotionResult(signal){
   const moods={panic:'Panic',anxiety:'Anxiety',anger:'Anger',stress:'Anxiety',sadness:'Sadness'};
   const reported=detectMood(draft);
   renderSupport(moods[reported]);
-  if(lang!=='en'||reported)return;
+  if(reported)return;
   try{
-    const response=await fetch('/api/emotion',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(20000)]),body:JSON.stringify({text:draft,language:lang==='zh'?'zh':lang==='vi'?'vi':'en',localOnly:true})});
+    const response=await fetch('/api/emotion',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(20000)]),body:JSON.stringify({text:draft,language:lang==='zh'?'zh':lang==='vi'?'vi':'en'})});
     if(!response.ok)return;
     const {emotion,model}=await response.json();
     if(Object.hasOwn(suggestions,emotion)){renderSupport(emotion);if(model!=='rule-fallback')triage?.update(emotion);}

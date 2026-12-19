@@ -101,3 +101,21 @@ test('a service that cannot be reached is not offered, and a saved-guidance repl
   const dead = app.match(/cat-memory/g);
   assert.equal(dead, null, 'the memory checkbox that was never read is gone');
 });
+
+test('the guide page reads emotion in every language, not English only', async () => {
+  const app = await readFile(new URL('../dist/app.mjs', import.meta.url), 'utf8');
+
+  assert.doesNotMatch(app, /lang!=='en'\|\|reported/,
+    'the server call is no longer gated to English');
+  assert.match(app, /if\(reported\)return;/,
+    'but keyword matches still short-circuit it');
+
+  const call = app.match(/fetch\('\/api\/emotion'[^;]*/)[0];
+  assert.match(call, /language:lang==='zh'\?'zh':lang==='vi'\?'vi':'en'/,
+    'and it sends the page language');
+  assert.doesNotMatch(call, /localOnly/,
+    'without forcing keyword-only inference');
+
+  assert.match(app, /if\(model!=='rule-fallback'\)triage\?\.update\(emotion\)/,
+    'a fallback label still never drives triage');
+});
