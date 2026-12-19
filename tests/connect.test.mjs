@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {makeSmsUri, formatPosition, familyDraft, speakGuidance, stopGuidance} from '../dist/connect.mjs';
 
 test('SMS preserves reviewed text, encodes special characters and normalizes numbers', () => {
@@ -173,3 +174,57 @@ test('speech-level audio is still transcribed', async () => {
   assert.equal(spoken.sent, 1, 'real speech reaches the transcriber');
   assert.equal(spoken.text, 'Thank you.', 'and whatever it returns lands in the box to review');
 });
+
+test('words appear in the box while they are still being spoken', async () => {
+  const {mountVoice} = await import('../dist/connect.mjs');
+  const {host, textarea, recognitions} = voiceHarness();
+  try {
+    textarea.form = {querySelector: () => ({textContent: 'Get guidance'})};
+    mountVoice(host, textarea, 'en');
+    host.children[0].onclick();
+    const recognition = recognitions.at(-1);
+    assert.equal(recognition.interimResults, true, 'interim results are what make it live');
+    assert.equal(recognition.continuous, true, 'and it survives the pauses inside a sentence');
+
+    // Provisional text lands immediately.
+    recognition.onresult({resultIndex: 0, results: [{isFinal: false, 0: {transcript: 'the building is'}}]});
+    assert.equal(textarea.value, 'the building is', 'the words show before they are confirmed');
+
+    // A longer guess replaces the shorter one rather than stacking on it.
+    recognition.onresult({resultIndex: 0, results: [{isFinal: false, 0: {transcript: 'the building is shaking'}}]});
+    assert.equal(textarea.value, 'the building is shaking', 'a revised guess replaces the earlier one');
+
+    // Confirmed text stays after the microphone stops; provisional text does not.
+    recognition.onresult({resultIndex: 0, results: [
+      {isFinal: true, 0: {transcript: 'the building is shaking'}},
+      {isFinal: false, 0: {transcript: ' and I am sc'}}
+    ]});
+    assert.equal(textarea.value, 'the building is shaking and I am sc', 'both show while listening');
+    recognition.onend();
+    assert.equal(textarea.value, 'the building is shaking', 'the half-heard tail is dropped on stop');
+  } finally { delete globalThis.document; delete globalThis.window; }
+});
+
+test('dictation adds to what was already typed instead of replacing it', async () => {
+  const {mountVoice} = await import('../dist/connect.mjs');
+  const {host, textarea, recognitions} = voiceHarness();
+  try {
+    textarea.value = 'I am on the third floor.';
+    textarea.form = {querySelector: () => ({textContent: 'Get guidance'})};
+    mountVoice(host, textarea, 'en');
+    host.children[0].onclick();
+    recognitions.at(-1).onresult({resultIndex: 0, results: [{isFinal: true, 0: {transcript: 'The lift is not working'}}]});
+    assert.equal(textarea.value, 'I am on the third floor. The lift is not working', 'typed text is kept');
+  } finally { delete globalThis.document; delete globalThis.window; }
+});
+
+test('the chat microphone types rather than sends', async () => {
+  const source = await readFile(new URL('../dist/captain-chat.mjs', import.meta.url), 'utf8');
+  const block = source.match(/recognition\.lang = 'en-US';[\s\S]*?recognition\.start\(\);/)[0];
+  assert.match(block, /recognition\.interimResults = true;/, 'the chat mic is live too');
+  assert.ok(!/answer\(words/.test(block), 'speaking no longer posts the message by itself');
+  assert.match(block, /write\(\(finals \+ interim\)\.trim\(\)\)/, 'it writes into the input instead');
+  // The recorded fallback must not send either.
+  const recorded = source.match(/const data = await res\.json\(\);[\s\S]*?catch \{ if \(!abort/)[0];
+  assert.ok(!/answer\(String\(data\.text\)/.test(recorded), 'the transcribed fallback does not send either');
+}, {});

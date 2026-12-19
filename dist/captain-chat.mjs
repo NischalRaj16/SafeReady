@@ -1059,7 +1059,7 @@ export function mountChat(host, lang, getContext) {
     mic.onclick = async () => {
       if (listening) { try { listening.stop(); } catch {} return; }
       if (recorder) { stopRec(); return; }
-      if (canRecord && (brain === 'groq' || !Recognition)) {
+      if (canRecord && !Recognition) {
         try {
           stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg', 'audio/mp4'].find(m => MediaRecorder.isTypeSupported?.(m)) || '';
@@ -1083,7 +1083,13 @@ export function mountChat(host, lang, getContext) {
               note();
               if (!res.ok) throw Error();
               const data = await res.json();
-              if (data.text) answer(String(data.text).trim().slice(0, 500));
+              // Into the box, not into the conversation: sending stays the person's act.
+              if (data.text) {
+                const input = $('#chat-input');
+                const spoken = String(data.text).trim().slice(0, 500);
+                input.value = input.value.trim() ? input.value.trim() + ' ' + spoken : spoken;
+                input.focus();
+              }
             } catch { if (!abort.signal.aborted) $('#chat-note').textContent = t.micFail; }
           };
           abort.signal.addEventListener('abort', stopRec, { once: true });
@@ -1098,15 +1104,36 @@ export function mountChat(host, lang, getContext) {
       try {
         const recognition = listening = new Recognition();
         recognition.lang = 'en-US';
-        recognition.interimResults = false;
-        recognition.continuous = false;
+        // Interim results put the words in the box while they are still being spoken, and
+        // continuous keeps the session open across the pauses inside a sentence.
+        recognition.interimResults = true;
+        recognition.continuous = true;
+        const input = $('#chat-input');
+        const baseline = input.value;
+        let settled = '';
         mic.classList.add('listening'); mic.textContent = '⏹'; $('#chat-note').textContent = t.listening;
+        const write = words => {
+          const space = baseline.trim() ? ' ' : '';
+          input.value = (words ? baseline.trimEnd() + space + words : baseline).slice(0, 500);
+        };
         recognition.onresult = event => {
-          const words = [...event.results].filter(r => r.isFinal).map(r => r[0].transcript).join(' ').trim();
-          if (words) answer(words.slice(0, 500));
+          // Rebuilt from the whole session each time: interim text is provisional and is
+          // replaced, so appending every event would stutter the same words into the box.
+          let finals = '', interim = '';
+          for (const result of event.results) {
+            if (result.isFinal) finals += result[0].transcript; else interim += result[0].transcript;
+          }
+          settled = finals;
+          write((finals + interim).trim());
         };
         recognition.onerror = event => { $('#chat-note').textContent = event.error === 'not-allowed' ? t.micBlocked : t.micFail; };
-        recognition.onend = () => { if (listening === recognition) listening = null; resetMic(); };
+        recognition.onend = () => {
+          if (listening === recognition) listening = null;
+          // Provisional words that never firmed up must not be left as if they had.
+          write(settled.trim());
+          if (input.value.trim()) input.focus();
+          resetMic();
+        };
         abort.signal.addEventListener('abort', () => { try { recognition.abort(); } catch {} });
         recognition.start();
       } catch { listening = null; $('#chat-note').textContent = t.micFail; }

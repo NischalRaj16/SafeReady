@@ -355,6 +355,16 @@ export function mountConnect(element, lang = 'en', context, initialDraft) {
   return cleanup;
 }
 
+// Live dictation rewrites the same stretch of text on every interim result, so it needs
+// to replace rather than append: the baseline is whatever was already in the box when the
+// microphone started, and everything after it belongs to this dictation.
+function showLive(textarea, lang, baseline, words) {
+  const space = baseline.trim() && lang !== 'zh' ? ' ' : '';
+  const combined = words ? baseline.trimEnd() + space + words : baseline;
+  textarea.value = textarea.maxLength >= 0 ? combined.slice(0, textarea.maxLength) : combined;
+  textarea.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 function appendTranscript(textarea, lang, words) {
   const clean = (words || '').trim();
   if (!clean) return;
@@ -500,16 +510,25 @@ export function mountVoice(element, textarea, lang = 'en') {
       const recognition = new Recognition();
       active = recognition;
       recognition.lang = locale(lang);
-      recognition.interimResults = false;
-      recognition.continuous = false;
+      // Interim results are what make the words appear while they are still being spoken;
+      // continuous keeps the session open through the pauses in a sentence, so dictation
+      // ends when the person stops it rather than at the first short silence.
+      recognition.interimResults = true;
+      recognition.continuous = true;
       let failed = false, fallbackStarted = false;
+      const baseline = textarea.value;
+      let settled = '';
       recognition.onresult = event => {
         if (recognition !== active) return;
-        let landed = false;
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) { appendTranscript(textarea, lang, event.results[i][0].transcript); landed = true; }
+        // Rebuild from the whole session: interim text is provisional and gets replaced,
+        // so appending each event would stutter the same words into the box repeatedly.
+        let finals = '', interim = '';
+        for (const result of event.results) {
+          if (result.isFinal) finals += result[0].transcript; else interim += result[0].transcript;
         }
-        if (landed) status.textContent = t.ready(submitLabel());
+        settled = finals;
+        showLive(textarea, lang, baseline, (finals + interim).trim());
+        status.textContent = finals.trim() ? t.ready(submitLabel()) : t.listen;
       };
       recognition.onerror = error => {
         if (recognition !== active) return;
@@ -535,7 +554,9 @@ export function mountVoice(element, textarea, lang = 'en') {
         if (recognition !== active) return;
         active = null;
         setButton(false);
-        if (!failed && !fallbackStarted) status.textContent = t.done;
+        // Provisional words that never firmed up must not be left in the box as if they had.
+        if (settled.trim()) showLive(textarea, lang, baseline, settled.trim());
+        if (!failed && !fallbackStarted) status.textContent = settled.trim() ? t.ready(submitLabel()) : t.noHeard;
       };
       recognition.start();
       setButton(true);
