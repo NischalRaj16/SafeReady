@@ -128,6 +128,13 @@ export const happeningNow = text => {
   return !(PAST_MARKERS.test(f) || HYPOTHETICAL_MARKERS.test(f));
 };
 
+// Fear, or a plea for help, with no situation named - "I'm scared, please help". One short
+// question settles whether this is an emergency before any coping advice is offered.
+const UNCLEAR_URGENCY = /\b(scared|afraid|frightened|terrified|help me|please help|need help)\b|害怕|好怕|幫幫我|救救我|so qua|so lam|giup toi|giup minh/i;
+// Only these count as answering it; anything longer is read as a new situation.
+const URGENCY_ANSWER = /^(?:yes|yeah|yep|yup|i am|i think so|no|nope|not sure|是|對|有|不是|沒有|沒|co|khong|chua|roi)[.!?。！]?$/i;
+const URGENCY_NO = /^(?:no|nope|不是|沒有|沒|khong)[.!?。！]?$/i;
+
 // Personal-safety situations (being followed, harassed, threatened, robbed). These need the police (110), not places.
 const PERSONAL_EN = /\b(follow(s|ed|ing)?\s+(me|us)|stalk\w*|harass\w*|grop\w*|touch(ed|ing)?\s+me|threat\w*|rob(bed|bery|bing)?|mugg\w*|(?<!panic\s+|anxiety\s+|heart\s+|asthma\s+)attack\w*|assault\w*|kidnap\w*|unsafe|not safe|being watched|watching me|(behind|chasing|chased)\s+(me|us)|creep\w*|scam(med)?)\b/;
 const PERSONAL_VI = /(co (nguoi|ai|thang|ke|ga) (dang |cu )?(theo|bam theo|di theo|nhin)|(theo doi|bam theo|di theo|theo sau|rinh) (toi|minh|em|chung toi|tui)|quay roi|sam so|bi cuop|cuop giat|bi trom|de doa|bat coc|tan cong|danh toi|khong an toan|bi lua|so qua co nguoi)/;
@@ -320,7 +327,10 @@ export function understand(message) {
   const order = topics.filter(id => id !== 'indoor').sort((a, b) => at(a) - at(b));
   const times = timesFor(text, order, at);
   const plan = !personal && !transit && (order.length > 1 || PLAN_WORDS.test(text)) && order.length > 0;
-  return { plan, times: personal ? {} : times, unknownFood: personal || transit ? null : unknownFood, order: personal ? [] : order, topics: personal ? [] : topics, foodKinds: personal ? [] : foodKinds, excludedFoodKinds: personal || transit ? [] : excludedFoodKinds, weather, weatherDay, transit, outsideList: !personal && outsideList, michelin: (michelin || starred) && !personal, starred: starred && !personal, place, center, danger: danger && !personal && (safety.urgency === 'immediate' || !mood), personal, mood, near: /\b(near|nearby|close|closest)\b|gần|gan day|附近|最近/.test(text), free: /\bfree\b|miễn phí|mien phi|免費/.test(text) };
+  return { plan, times: personal ? {} : times, unknownFood: personal || transit ? null : unknownFood, order: personal ? [] : order, topics: personal ? [] : topics, foodKinds: personal ? [] : foodKinds, excludedFoodKinds: personal || transit ? [] : excludedFoodKinds, weather, weatherDay, transit, outsideList: !personal && outsideList, michelin: (michelin || starred) && !personal, starred: starred && !personal, place, center, danger: danger && !personal && (safety.urgency === 'immediate' || !mood), personal, mood,
+    // How many concrete hazards the reviewed rules actually identified. Zero plus fear
+    // wording is the "unclear urgency" case: ask one question rather than assume either way.
+    hazards: safety.hazards.length, near: /\b(near|nearby|close|closest)\b|gần|gan day|附近|最近/.test(text), free: /\bfree\b|miễn phí|mien phi|免費/.test(text) };
 }
 
 // The kind of place a Chinese name describes, in the reader's language ("🏖️ Beach"), or a plain "📍 Attraction".
@@ -631,18 +641,18 @@ Object.assign(COPY.en, {
       steps: ['If you have already hurt yourself or might act soon, call 119 in Taiwan now.', 'If you can, get near someone you trust and move away from anything you might use to hurt yourself.', 'You can also call Taiwan’s 24-hour support line at 1925. Are you in immediate danger right now?'] }
   },
   calmHint: 'If a gentle change of scenery helps, or if you need urgent support:',
-  unsafeHint: 'If you feel unsafe or something happened:', call110: 'Call police 110', tellSomeone: 'Message someone',
+  unsafeHint: 'If you feel unsafe or something happened:', call110: 'Call police 110', urgencyAsk: 'Are you in immediate danger right now?', urgencyNo: 'Thank you for telling me. I am here — tell me what is on your mind.', tellSomeone: 'Message someone',
   personal: 'Your safety comes first. If you think someone is following or threatening you:',
   personalSteps: ['If you are in immediate danger, call the police on 110.', 'Go to a busy, well-lit place. A 24-hour convenience store (7-Eleven, FamilyMart) has staff who can help you call the police.',
     'Don’t lead them to your home or hotel.', 'Call or message someone you trust and share where you are.'] });
 Object.assign(COPY.zh, {
   unknown: '嗯，我沒聽懂 🐾 我最擅長幫你找好去處，試試「台北附近的海邊」或「今晚的夜市」。',
-  unsafeHint: '如果你覺得不安全或發生了狀況：', call110: '撥打 110 報警', tellSomeone: '傳訊息給親友',
+  unsafeHint: '如果你覺得不安全或發生了狀況：', call110: '撥打 110 報警', urgencyAsk: '你現在有立即危險嗎？', urgencyNo: '謝謝你告訴我。我在這裡，想聊聊發生什麼事嗎？', tellSomeone: '傳訊息給親友',
   personal: '你的安全最重要。如果你覺得有人跟蹤或威脅你：',
   personalSteps: ['若有立即危險，請撥打 110 報警。', '前往人多、明亮的地方。24 小時便利商店（7-ELEVEN、全家）有店員可協助你報警。', '不要把對方引到你的住處或飯店。', '打電話或傳訊息給信任的人，告訴對方你在哪裡。'] });
 Object.assign(COPY.vi, {
   unknown: 'Hmm, mình chưa hiểu ý bạn 🐾 Mình giỏi nhất là tìm chỗ đi chơi. Thử “biển gần Đài Bắc” hoặc “chợ đêm tối nay” nhé.',
-  unsafeHint: 'Nếu bạn thấy không an toàn hoặc có chuyện xảy ra:', call110: 'Gọi cảnh sát 110', tellSomeone: 'Nhắn cho người thân',
+  unsafeHint: 'Nếu bạn thấy không an toàn hoặc có chuyện xảy ra:', call110: 'Gọi cảnh sát 110', urgencyAsk: 'Bạn có đang gặp nguy hiểm ngay lúc này không?', urgencyNo: 'Cảm ơn bạn đã cho tôi biết. Tôi ở đây — hãy kể tôi nghe nhé.', tellSomeone: 'Nhắn cho người thân',
   personal: 'An toàn của bạn là trên hết. Nếu bạn nghĩ có người đang theo dõi hoặc đe dọa bạn:',
   personalSteps: ['Nếu đang gặp nguy hiểm ngay, hãy gọi cảnh sát 110.', 'Đi đến nơi đông người, sáng đèn. Cửa hàng tiện lợi 24 giờ (7-Eleven, FamilyMart) có nhân viên có thể giúp bạn gọi cảnh sát.',
     'Đừng dẫn họ về nhà hay khách sạn của bạn.', 'Gọi hoặc nhắn cho người bạn tin tưởng và cho họ biết bạn đang ở đâu.'] });
@@ -680,6 +690,9 @@ export const loadMichelin = () => (michelinData ||= loadJson('./assets/michelin-
 export function mountChat(host, lang, getContext) {
   const t = chatText(lang), abort = new AbortController();
   let brain = 'groq', userId = 'safeready-guest', lastRequest = null, lastTransit = null, awaitingCrisisCheck = false;
+  // Holds the original report while one urgency question is outstanding, so an answer of
+  // "yes" carries that report into I need help instead of asking the person to retype it.
+  let awaitingUrgency = null;
   // Every wait needs an end. Without a deadline a request that never settles leaves the
   // person watching typing dots with no way to tell that nothing is coming.
   const deadline = (ms = 20000) => AbortSignal.any([abort.signal, AbortSignal.timeout(ms)]);
@@ -967,7 +980,32 @@ export function mountChat(host, lang, getContext) {
     };
     const personalCard = () => switchToHelp('personal', t.personal);
     const dangerCard = () => switchToHelp('danger', t.danger);
+    // An answer to the urgency question. Only a short yes/no is read as an answer, so a
+    // fresh description is treated as a new situation rather than swallowed as a reply.
+    const urgency = awaitingUrgency;
+    awaitingUrgency = null;
+    if (urgency && URGENCY_ANSWER.test(message.trim())) {
+      if (URGENCY_NO.test(message.trim())) {
+        add('bot', `<p>${esc(t.urgencyNo)}</p>`);
+        return answerMood(urgency.mood, urgency.message, add('bot', `<div class="chat-thinking" aria-label="${esc(t.thinking)}"><span></span><span></span><span></span></div>`));
+      }
+      // Danger established: hand the original report over, not the word "yes".
+      message = urgency.message;
+      return switchToHelp('danger', t.danger);
+    }
     if (request.personal) { personalCard(); return; }
+    // Unclear urgency: fear or a plea for help with NO hazard identified by the reviewed
+    // rules - "I'm scared, please help". Ask one short question and stop; no coping
+    // checklist yet, and both call options stay on screen. This runs before the danger
+    // branch because such wording is currently classified as danger on its own, which
+    // sends someone to the emergency page without anyone knowing what is happening. Any
+    // message that does name a hazard skips this entirely and escalates as before.
+    if (request.mood !== 'crisis' && !request.hazards && !request.topics.length && UNCLEAR_URGENCY.test(message)) {
+      awaitingUrgency = { message, mood: request.mood || 'anxiety' };
+      add('bot', `<p><strong>${esc(t.urgencyAsk)}</strong></p>
+        <p class="inline"><a class="btn help-btn" href="tel:119">${esc(t.call)}</a><a class="btn" href="tel:110">${esc(t.call110)}</a></p>`);
+      return;
+    }
     if (request.danger) { dangerCard(); return; }
     const pending = add('bot', `<div class="chat-thinking" aria-label="${esc(t.thinking)}"><span></span><span></span><span></span></div>`);
     livePending = pending;

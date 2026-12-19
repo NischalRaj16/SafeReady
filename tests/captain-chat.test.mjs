@@ -585,3 +585,45 @@ test('a crisis disclosure is never de-escalated by a past marker', () => {
   assert.equal(happeningNow('a fire right now'), true, 'and a present one wins');
   assert.equal(happeningNow('the building is shaking'), true, 'with no marker, assume now');
 });
+
+test('fear with no hazard named asks one urgency question instead of guessing', async () => {
+  const chat = await readFile(new URL('../dist/captain-chat.mjs', import.meta.url), 'utf8');
+
+  // understand() now reports how many hazards the reviewed rules actually found.
+  assert.equal(understand('I am scared, please help').hazards, 0, 'no hazard in a bare plea');
+  assert.ok(understand('The building is shaking').hazards > 0, 'but a named hazard is counted');
+
+  // The question fires only when nothing concrete was identified...
+  assert.match(chat, /if \(request\.mood !== 'crisis' && !request\.hazards && !request\.topics\.length && UNCLEAR_URGENCY\.test\(message\)\)/,
+    'the question is gated on zero hazards');
+  // ...and the danger branch still follows it, so a named hazard escalates as before.
+  const order = chat.indexOf('awaitingUrgency = { message');
+  assert.ok(order > 0 && chat.indexOf('if (request.danger) { dangerCard(); return; }') > order,
+    'the danger branch is still present, after the question');
+  assert.ok(chat.indexOf('if (request.personal) { personalCard(); return; }') < order,
+    'and personal safety is still checked first');
+
+  // Both call options stay on screen while the question is outstanding.
+  const block = chat.match(/awaitingUrgency = \{ message[\s\S]*?return;\n    \}/)[0];
+  assert.match(block, /tel:119/, '119 stays reachable');
+  assert.match(block, /tel:110/, 'and 110');
+});
+
+test('the urgency answer escalates on yes and supports on no', async () => {
+  const chat = await readFile(new URL('../dist/captain-chat.mjs', import.meta.url), 'utf8');
+  const handler = chat.match(/if \(urgency && URGENCY_ANSWER[\s\S]*?\n    \}/)[0];
+
+  assert.match(handler, /message = urgency\.message;/,
+    'a yes carries the original report over, not the word "yes"');
+  assert.match(handler, /switchToHelp\('danger'/, 'and hands off to I need help');
+  assert.match(handler, /answerMood\(urgency\.mood/, 'a no gives the supportive reply instead');
+
+  // Only a short answer counts, so a new description is a new situation.
+  assert.equal(/^(?:yes|yeah|yep|yup|i am|i think so|no|nope|not sure|是|對|有|不是|沒有|沒|co|khong|chua|roi)[.!?。！]?$/i
+    .test('There is a fire in my building'), false, 'a fresh report is not swallowed as an answer');
+
+  // Copy exists in all three languages.
+  for (const key of ['urgencyAsk', 'urgencyNo']) {
+    assert.ok(chat.split(`${key}:`).length - 1 >= 3, `${key} is localized in en, zh and vi`);
+  }
+});
