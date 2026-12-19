@@ -19,8 +19,19 @@ const paths = {
   stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',
   lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
   compass:'<circle cx="12" cy="12" r="9"/><path d="m16 7-2 7-6 3 2-7z"/>',
-  chevron:'<path d="m9 5 7 7-7 7"/>'
+  chevron:'<path d="m9 5 7 7-7 7"/>',
+  // The main navigation has asked for "heart" since it was written; without it the
+  // Wellness tracker item rendered an empty 20x20 box on every page.
+  heart:'<path d="M12 20s-7-4.4-9.2-8.4A5.4 5.4 0 0 1 12 6.2a5.4 5.4 0 0 1 9.2 5.4C19 15.6 12 20 12 20z"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 5v6h-6"/>',
+  alert:'<path d="M12 4 2.8 19.2A1 1 0 0 0 3.7 21h16.6a1 1 0 0 0 .9-1.8z"/><path d="M12 10v4"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/>',
+  close:'<path d="M6 6l12 12M18 6 6 18"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
 export function icon(name) {
-  return '<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name] || '')+'</svg>';
+  const path = paths[name];
+  // An unknown name used to render a blank SVG that looked like a styling bug and gave
+  // nothing to search for. In development it says what is missing.
+  if (!path && typeof console !== 'undefined') console.warn('icon: no glyph named "' + name + '"');
+  return '<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(path || '')+'</svg>';
 }

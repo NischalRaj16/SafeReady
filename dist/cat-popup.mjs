@@ -1,4 +1,5 @@
 import {classify} from './engine.mjs';
+import {open as revealPanel} from './motion.mjs';
 import {mountVoice,canSpeak,speakGuidance,stopGuidance} from './connect.mjs';
 import {streamAiChat} from './ai-stream.mjs';
 import {reachable,savedGuidanceLabel} from './reachable.mjs';
@@ -36,7 +37,7 @@ export function mountCatPopup(host,language='en'){
   let reportText='',result=null,emotion='',emotionAbort,chatAbort,emotionSequence=0,chatHistory=[],memoryBusy=false,chatBusy=false;
   let stopReportVoice=()=>{},stopQuestionVoice=()=>{};
   function stopInputs(){stopReportVoice();stopQuestionVoice();stopReportVoice=stopQuestionVoice=()=>{};stopGuidance();}
-  function open(){panel.hidden=false;launch.setAttribute('aria-expanded','true');stopReportVoice=mountVoice(one('.cat-popup-report-voice'),report,lang==='vi'?'en':lang);stopQuestionVoice=mountVoice(one('.cat-popup-question-voice'),question,lang);(result?guidance.querySelector('h3'):report).focus();}
+  function open(){panel.hidden=false;launch.setAttribute('aria-expanded','true');revealPanel(panel);stopReportVoice=mountVoice(one('.cat-popup-report-voice'),report,lang==='vi'?'en':lang);stopQuestionVoice=mountVoice(one('.cat-popup-question-voice'),question,lang);(result?guidance.querySelector('h3'):report).focus();}
   function close(){panel.hidden=true;launch.setAttribute('aria-expanded','false');stopInputs();chatAbort?.abort();launch.focus();}
   launch.onclick=()=>panel.hidden?open():close();
   one('.cat-popup-close').onclick=close;

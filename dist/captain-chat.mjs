@@ -2,6 +2,7 @@
 // from the official attraction list. The rule layer always works offline; an optional AI layer (Ollama or
 // CGU through /api/assist) only rewrites the answer and may only talk about the places found here.
 import { classify } from './engine.mjs';
+import { enter } from './motion.mjs';
 import { distanceKm } from './geo.mjs';
 
 const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
@@ -719,7 +720,13 @@ export function mountChat(host, lang, getContext) {
     window.removeEventListener('offline', showStatus);
   });
   $('#chat-brain').onchange = e => { brain = e.target.value; try { localStorage.setItem('sr-chat-brain', brain); } catch {} note(); showStatus(); };
-  const add = (who, html) => { const li = document.createElement('li'); li.className = 'msg ' + who; li.innerHTML = html; log.append(li); log.scrollTop = log.scrollHeight; return li; };
+  const add = (who, html) => {
+    const li = document.createElement('li'); li.className = 'msg ' + who; li.innerHTML = html;
+    log.append(li); log.scrollTop = log.scrollHeight;
+    // The bubble is already in the log and readable; this only replays its arrival.
+    enter(li, { y: 8 });
+    return li;
+  };
   add('bot', `<p>${esc(t.hello)}</p>`);
 
   const suggestions = () => `<div class="chat-examples">${['😮‍💨 I feel anxious', '💓 Having a panic attack', '😤 Feeling stressed', '🌧️ I feel sad', '🌿 ' + t.what.nature].map(label => `<button type="button" class="chip" data-ask="${esc(label)}">${esc(label)}</button>`).join('')}</div>

@@ -1,3 +1,13 @@
+/* Motion tokens. Durations are limited to these four values so the interface moves at
+   one speed; enter eases out, exit eases in. Only transform and opacity animate. */
+:root {
+  --motion-100: 100ms;
+  --motion-150: 150ms;
+  --motion-200: 200ms;
+  --motion-300: 300ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+}
 :root {
   color-scheme:light;
   --ink:#172e35; --secondary:#405860; --muted:#53686f; --line:#81999d;
