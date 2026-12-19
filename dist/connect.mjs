@@ -41,7 +41,7 @@ const strings = {
     noHeard: 'I couldn’t hear that. Try again or type your message.',
     localListening: 'Listening… tap stop when you finish.',
     transcribing: 'Transcribing…',
-    ready: 'Transcript ready. Check the text, then send it yourself.',
+    ready: label => label ? `Transcript ready. Check the text, then press “${label}”.` : 'Transcript ready. Check the text, then send it yourself.',
   },
   zh: {
     emergency: '緊急聯絡電話', dialInfo: '點選號碼開啟撥號畫面，再由您撥出。',
@@ -80,7 +80,7 @@ const strings = {
     noHeard: '我沒有聽到聲音，請再試一次或改用文字輸入。',
     localListening: '錄音中…說完請再按一次停止。',
     transcribing: '正在辨識語音…',
-    ready: '語音已轉成文字，請確認後自行送出。',
+    ready: label => label ? `語音已轉成文字，請確認後按「${label}」。` : '語音已轉成文字，請確認後自行送出。',
   },
 };
 strings.vi = {...strings.en,emergency:'Số khẩn cấp',dialInfo:'Chọn số để mở ứng dụng gọi điện và tự thực hiện cuộc gọi.',rescue:'119 · Cứu hỏa, cấp cứu và cứu hộ',police:'110 · Cảnh sát',family:'Liên hệ gia đình',number:'Số điện thoại người nhận',message:'Nội dung tin nhắn',group:'Phân cách nhiều số bằng dấu phẩy. Người nhận có thể nhìn thấy số của nhau.',rewrite:'Chọn bản nháp gợi ý',standard:'Thông thường',short:'Ngắn hơn',calm:'Nhẹ nhàng',useDraft:'Dùng bản nháp gợi ý',review:'Xem trước tin nhắn',reviewed:'Kiểm tra trước khi mở tin nhắn',to:'Gửi tới',openSms:'Mở tin nhắn',edit:'Sửa tin nhắn',copy:'Sao chép',position:'Vị trí của bạn',gpsInfo:'Lấy một vị trí ước tính để đọc cho cứu hộ hoặc thêm vào tin nhắn.',get:'Lấy vị trí',again:'Cập nhật vị trí',clear:'Xóa vị trí',include:'Thêm vị trí ước tính vào tin nhắn',location:'Vị trí ước tính',accuracy:'Sai số',measured:'Thời điểm đo',evidence:'Xem trước tệp',select:'Chọn ảnh, âm thanh hoặc video',speech:'Nhập bằng giọng nói',stop:'Dừng ghi âm',voicePrivacy:'Giọng nói có thể được gửi tới dịch vụ nhận dạng của trình duyệt.',noSpeech:'Trình duyệt không hỗ trợ nhập giọng nói. Hãy nhập bằng bàn phím.'};
@@ -431,6 +431,14 @@ export function mountVoice(element, textarea, lang = 'en') {
   status.className = 'hint';
   status.setAttribute('role','status');
   element.append(button, notice, status);
+  // The transcript now stops in the box, so this line is the only instruction the person
+  // gets. Name the button actually in front of them: it reads "Get guidance" on the help
+  // page, "Get safety steps" in the popup and "Send" in the chat.
+  const submitLabel = () => {
+    const button = textarea?.form?.querySelector('button[type="submit"], input[type="submit"]');
+    const label = (button?.textContent || button?.value || '').trim();
+    return label && label.length <= 40 ? label : '';
+  };
   let active = null, localRecorder = null, preferLocal = !Recognition, generation = 0;
 
   async function startLocalRecording(autoNotice) {
@@ -466,7 +474,7 @@ export function mountVoice(element, textarea, lang = 'en') {
           const data = await res.json();
           if (mine !== generation) return;
           if (data.text) appendTranscript(textarea, lang, data.text);
-          status.textContent = data.text ? t.ready : t.noHeard;
+          status.textContent = data.text ? t.ready(submitLabel()) : t.noHeard;
         } catch {
           if (mine === generation) status.textContent = t.micError;
         }
@@ -501,7 +509,7 @@ export function mountVoice(element, textarea, lang = 'en') {
         for (let i = event.resultIndex; i < event.results.length; i++) {
           if (event.results[i].isFinal) { appendTranscript(textarea, lang, event.results[i][0].transcript); landed = true; }
         }
-        if (landed) status.textContent = t.ready;
+        if (landed) status.textContent = t.ready(submitLabel());
       };
       recognition.onerror = error => {
         if (recognition !== active) return;

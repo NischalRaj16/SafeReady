@@ -125,12 +125,19 @@ test('a finished transcript lands in the box for the person to read, and is not 
   const {host, textarea, recognitions} = voiceHarness();
   try {
     const submits = [];
-    textarea.form = {requestSubmit: () => submits.push('requestSubmit'), dispatchEvent: () => submits.push('dispatchEvent')};
+    textarea.form = {
+      requestSubmit: () => submits.push('requestSubmit'),
+      dispatchEvent: () => submits.push('dispatchEvent'),
+      querySelector: () => ({textContent: 'Get guidance'})
+    };
     mountVoice(host, textarea, 'en');
+    const [, , status] = host.children;
     host.children[0].onclick();
     recognitions.at(-1).onresult({resultIndex: 0, results: [{isFinal: true, 0: {transcript: 'The building is shaking'}}]});
     assert.equal(textarea.value, 'The building is shaking', 'the words appear in the box');
     assert.deepEqual(submits, [], 'and nothing is submitted: pressing send stays the person\u2019s own act');
+    // That status line is now the only instruction, so it must name the real button.
+    assert.match(status.textContent, /Get guidance/, 'and it says which button sends it');
   } finally { delete globalThis.document; delete globalThis.window; }
 });
 
