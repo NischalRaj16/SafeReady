@@ -55,16 +55,16 @@ test('shelter directory filters city aliases, traditional names and sorts by str
   assert.equal(distanceKm(25,121,25,121),0);
   assert.equal(searchShelters(rows,'nonsense').length,0);
 });
-test('the field guide mounts the safety-report popup, and only one floating button shows at a time',async()=>{
-  const [app,worker]=await Promise.all([
-    readFile(new URL('../dist/app.mjs',import.meta.url),'utf8'),
-    readFile(new URL('../dist/sw.js',import.meta.url),'utf8')
-  ]);
-  assert.match(app,/from '\.\/cat-popup\.mjs'/,'the shell imports the popup');
-  assert.ok((app.match(/mountCatPopup/g)||[]).length>1,'the popup is mounted, not merely imported');
-  assert.match(app,/route\(\)==='guide'/,'the popup is tied to the guide route');
-  assert.match(app,/root\.style\.display/,'the mental-health widget steps aside rather than stacking');
-  assert.match(worker,/'\.\/cat-popup\.mjs'/,'the popup is cached for offline use');
+test('the help page has one chat, not a floating copy of itself',async()=>{
+  const app=await readFile(new URL('../dist/app.mjs',import.meta.url),'utf8');
+  // The floating safety popup was a second copy of this whole page - its own report box,
+  // its own Get steps button, its own question box - stacked on top of the real one.
+  // The inline Captain Cat panel replaces it.
+  assert.doesNotMatch(app,/mountCatPopup/,'the floating safety popup is no longer mounted');
+  assert.doesNotMatch(app,/from '\.\/cat-popup\.mjs'/,'nor imported, so nothing is left dangling');
+  assert.match(app,/guideHost\.hidden=true;/,'its host stays hidden');
+  assert.match(app,/stopGuideChat=mountChat\(chatHost,lang,/,'the inline panel is what the page uses');
+  assert.match(app,/root\.style\.display=onGuide\?'none':'';/,'and the mental-health button still steps aside here');
 });
 test('the version shown in the footer matches the cache the service worker fills',async()=>{
   const [html,worker]=await Promise.all([

@@ -18,7 +18,6 @@ import { mountExplore, loadAtlas, loadOfficial, readCity, weatherFor } from './e
 import { mountChat, takeHandoff, detectMood } from './captain-chat.mjs';
 import { mountWellness, saveMoodEntry } from './wellness.mjs';
 import { streamAiChat } from './ai-stream.mjs';
-import { mountCatPopup } from './cat-popup.mjs';
 import { reachable, probeReachable } from './reachable.mjs';
 
 const copy = {
@@ -226,7 +225,7 @@ function showResult(focus) {
     <button id="edit" class="text-btn">${t.edit}</button></div>${r.clarification?`<p>${esc(r.clarification)}</p>`:''}
     ${urgent?`<div class="inline">${police?`<a class="btn help-btn" href="tel:110">${esc(t.police)} · 110</a>`:`<a class="btn help-btn" href="tel:119">${esc(t.emergency)}</a>`}</div>`:''}<div id="triage"></div>${checks}${support}<section id="safe-places"></section>
     <section class="emotion-result" id="emotion-result" aria-live="polite"></section>
-    <section class="cat-chat stack"><h3>${lang==='zh'?'問問貓隊長':lang==='vi'?'Hỏi Captain Cat':'Ask Captain Cat'}</h3><p class="hint">${lang==='zh'?'可以詢問上述步驟。AI 回覆可能出錯；緊急時請先遵照安全步驟並撥打 119。':lang==='vi'?'Hỏi về các bước ở trên. Câu trả lời AI có thể sai; khi khẩn cấp, làm theo các bước an toàn và gọi 119.':'Ask about the steps above. AI can be wrong; in immediate danger follow the safety steps and call 119.'}</p><label for="cat-question">${lang==='zh'?'你的問題':lang==='vi'?'Câu hỏi của bạn':'Your question'}</label><textarea id="cat-question" maxlength="1000" rows="2" placeholder="${lang==='zh'?'下一步該做什麼？':lang==='vi'?'Tôi nên làm gì tiếp theo?':'What should I do next?'}"></textarea><div id="cat-voice"></div><div class="inline"><label>${lang==='zh'?'AI 服務':lang==='vi'?'Dịch vụ AI':'AI service'} <select id="cat-provider"><option value="basic">${lang==='zh'?'離線 · 已儲存指引':lang==='vi'?'Ngoại tuyến · Hướng dẫn đã lưu':'Offline · Saved guidance'}</option>${reachable.localAi?'<option value="local">Local Ollama</option>':''}<option value="gemini">Google Gemini</option><option value="groq" selected>Groq · verified account</option></select></label><button class="btn" id="cat-send" type="button">${lang==='zh'?'詢問':lang==='vi'?'Hỏi':'Ask'}</button></div><p id="cat-groq-note" class="hint" hidden>${lang==='zh'?'Groq 會收到您的描述與問題。':lang==='vi'?'Groq nhận mô tả và câu hỏi của bạn.':'Groq receives your report and question.'}</p><p id="cat-status" role="status"></p><div id="cat-answer" class="cat-answer" aria-live="polite"></div></section>
+    <section class="cat-chat stack"><h3>${lang==='zh'?'詢問這些步驟':lang==='vi'?'Hỏi về các bước này':'Ask about these steps'}</h3><p class="hint">${lang==='zh'?'可以詢問上述步驟。AI 回覆可能出錯；緊急時請先遵照安全步驟並撥打 119。':lang==='vi'?'Hỏi về các bước ở trên. Câu trả lời AI có thể sai; khi khẩn cấp, làm theo các bước an toàn và gọi 119.':'Ask about the steps above. AI can be wrong; in immediate danger follow the safety steps and call 119.'}</p><label for="cat-question">${lang==='zh'?'你的問題':lang==='vi'?'Câu hỏi của bạn':'Your question'}</label><textarea id="cat-question" maxlength="1000" rows="2" placeholder="${lang==='zh'?'下一步該做什麼？':lang==='vi'?'Tôi nên làm gì tiếp theo?':'What should I do next?'}"></textarea><div id="cat-voice"></div><div class="inline"><label>${lang==='zh'?'AI 服務':lang==='vi'?'Dịch vụ AI':'AI service'} <select id="cat-provider"><option value="basic">${lang==='zh'?'離線 · 已儲存指引':lang==='vi'?'Ngoại tuyến · Hướng dẫn đã lưu':'Offline · Saved guidance'}</option>${reachable.localAi?'<option value="local">Local Ollama</option>':''}<option value="gemini">Google Gemini</option><option value="groq" selected>Groq · verified account</option></select></label><button class="btn" id="cat-send" type="button">${lang==='zh'?'詢問':lang==='vi'?'Hỏi':'Ask'}</button></div><p id="cat-groq-note" class="hint" hidden>${lang==='zh'?'Groq 會收到您的描述與問題。':lang==='vi'?'Groq nhận mô tả và câu hỏi của bạn.':'Groq receives your report and question.'}</p><p id="cat-status" role="status"></p><div id="cat-answer" class="cat-answer" aria-live="polite"></div></section>
     ${soloTip?`<p>${soloTip}</p>`:''}
     ${r.hazards.includes('medical')?`<a class="btn" href="#firstaid">${lang==='zh'?'急救與中文求助卡':lang==='vi'?'Sơ cứu và thẻ tiếng Trung':'First aid and Chinese phrase card'}</a>`:''}
     ${r.needs.includes('official_updates')?`<a href="#updates">${t.updates}</a>`:''}
@@ -542,11 +541,13 @@ render();
   guideHost.id='guide-cat-popup';
   guideHost.hidden=true;
   document.body.append(guideHost);
-  let guideLang=null;
   const syncGuidePopup=()=>{
     const onGuide=route()==='guide';
-    if(onGuide && guideLang!==lang){mountCatPopup(guideHost,lang);guideLang=lang;}
-    guideHost.hidden=!onGuide;
+    // The help page carries the Captain Cat panel inline now, so the floating safety popup
+    // is no longer mounted: it was a second copy of this whole page - its own report box,
+    // its own Get steps button, its own question box - sitting on top of the real one.
+    // One conversation per page. The mental-health button still covers every other screen.
+    guideHost.hidden=true;
     root.style.display=onGuide?'none':'';
   };
   syncGuidePopup();
