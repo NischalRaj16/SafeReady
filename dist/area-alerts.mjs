@@ -1,7 +1,7 @@
 // Official disaster alerts from the NCDR public CAP feed, filtered by county.
+export const FEED_URL = 'https://alerts.ncdr.nat.gov.tw/RssAtomFeed.ashx';
 // Pure functions: the server parses the feed with them, the page filters and explains with them.
 
-export const FEED_URL = 'https://alerts.ncdr.nat.gov.tw/RssAtomFeed.ashx';
 export const FEED_HOME = 'https://alerts.ncdr.nat.gov.tw/';
 
 // zh: official name, stem: shorter form used in bulletins ("新北地區", "臺北山區").

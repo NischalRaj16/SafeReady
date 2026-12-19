@@ -111,7 +111,10 @@ test('the request leaves the output budget for the answer, not the reasoning', a
   const source = await readFile(new URL('../assist.mjs', import.meta.url), 'utf8');
 
   const geminiBody = source.match(/body:JSON\.stringify\(\{systemInstruction[^\n]*/)[0];
-  assert.match(geminiBody, /thinkingConfig:\{thinkingBudget:0\}/, 'Gemini is asked not to spend the budget thinking');
+  // The parameter differs by family (2.5: thinkingBudget, 3.x+: thinkingLevel), so the
+  // body carries the chosen config and the choice itself is asserted below.
+  assert.match(geminiBody, /thinkingConfig\}/, 'Gemini is asked not to spend the budget thinking');
+  assert.match(source, /const thinkingConfig=.*\{thinkingLevel:'low'\}:\{thinkingBudget:0\}/, 'and the parameter is picked for the model family');
   assert.match(geminiBody, /maxOutputTokens:Math\.max\(words\*6,1024\)/, 'and the budget has a floor, so a short prompt still has room to answer');
 
   const groqBody = source.match(/body:JSON\.stringify\(\{model,messages:[\s\S]*?\n\s*signal:/)[0];
@@ -147,4 +150,38 @@ test('crisis wording never reaches a model, in any of the three languages', asyn
     assert.equal(isCrisis(ordinary), false, `"${ordinary}" is distress, not crisis`);
   }
   assert.match(crisisOptions.message, /119/, 'the reply carries the emergency number');
+});
+
+test('Gemini is pinned to a model, and the thinking parameter matches its family', async () => {
+  const assist = await readFile(new URL('../assist.mjs', import.meta.url), 'utf8');
+
+  // A floating alias is re-pointed by Google: gemini-flash-latest moved to a Gemini 3
+  // preview on 2026-01-21, which changes which thinking parameter is legal.
+  assert.doesNotMatch(assist, /\|\|'gemini-flash-latest'/,
+    'the default is not a floating alias');
+  assert.match(assist, /process\.env\.GEMINI_MODEL\|\|'gemini-2\.5-flash'/,
+    'it is a pinned model');
+
+  // 2.5 takes thinkingBudget; 3.x and later take thinkingLevel; both together is a 400.
+  const pick = m => /^gemini-(3|4|[5-9])/.test(m) ? 'thinkingLevel' : 'thinkingBudget';
+  assert.equal(pick('gemini-2.5-flash'), 'thinkingBudget');
+  assert.equal(pick('gemini-3-flash-preview'), 'thinkingLevel');
+  assert.equal(pick('gemini-4-neon'), 'thinkingLevel');
+  assert.match(assist, /\/\^gemini-\(3\|4\|\[5-9\]\)\/\.test\(model\)\?\{thinkingLevel:'low'\}:\{thinkingBudget:0\}/,
+    'and the server chooses between them by model family');
+  assert.doesNotMatch(assist, /thinkingLevel:[^}]*thinkingBudget/,
+    'never both in one request');
+});
+
+test('a Gemini failure reports its status instead of a bare error', async () => {
+  const assist = await readFile(new URL('../assist.mjs', import.meta.url), 'utf8');
+  // Only the Gemini branch is asserted here; the other providers still throw bare,
+  // which is a known gap recorded below rather than a claim that it is fixed.
+  const geminiBranch = assist.match(/if\(google\)\{[\s\S]*?provider='Gemini';/)[0];
+  assert.doesNotMatch(geminiBranch, /if\(!response\.ok\)throw Error\(\);/,
+    'no bare throw that hides why Gemini failed');
+  assert.match(assist, /console\.warn\('assist: gemini '\+response\.status/,
+    'the status is logged');
+  assert.doesNotMatch(assist, /console\.warn\('assist: gemini[^)]*GEMINI_API_KEY/,
+    'and the key is never logged');
 });

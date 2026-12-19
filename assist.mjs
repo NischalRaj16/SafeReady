@@ -372,17 +372,30 @@ export async function handleAssist(req,res){
   try{
     let model, text, provider;
     if(google){
-      model=process.env.GEMINI_MODEL||'gemini-flash-latest';
+      // Pinned, not 'gemini-flash-latest': that alias is re-pointed by Google (it moved to
+      // gemini-3-flash-preview on 2026-01-21), so a floating name silently changes the model
+      // - and with it which thinking parameter is legal - under a deployed app.
+      model=process.env.GEMINI_MODEL||'gemini-2.5-flash';
+      // Gemini is a thinking model and thought tokens come out of the same output budget, so
+      // left alone it can spend the budget reasoning, stop at MAX_TOKENS and return an empty
+      // answer with a 200 that reaches the person as a plain "AI unavailable". The parameter
+      // that turns thinking down differs by family: 2.5 takes thinkingBudget, 3.x and later
+      // take thinkingLevel, and sending both is a 400.
+      const thinkingConfig=/^gemini-(3|4|[5-9])/.test(model)?{thinkingLevel:'low'}:{thinkingBudget:0};
       const response=await fetch(gemini+encodeURIComponent(model)+':generateContent',{
         method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':process.env.GEMINI_API_KEY},
-        // gemini-2.5-flash is a thinking model, and thought tokens are drawn from the same
-      // output budget. Left to itself it can spend the whole budget reasoning, stop at
-      // MAX_TOKENS and return an empty answer with a 200, which reaches the person as a
-      // plain "AI unavailable". Thinking off, budget floored: the answer gets the tokens.
-      body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{role:'user',parts:[{text:prompt[1]}]}],generationConfig:{temperature:0.3,maxOutputTokens:Math.max(words*6,1024),thinkingConfig:{thinkingBudget:0}}}),
+      body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{role:'user',parts:[{text:prompt[1]}]}],generationConfig:{temperature:0.3,maxOutputTokens:Math.max(words*6,1024),thinkingConfig}}),
         signal:AbortSignal.timeout(60000)
       });
-      if(!response.ok)throw Error();
+      // Say why it failed. Throwing a bare Error turned every Gemini fault into an
+      // indistinguishable "reason: model", which is why this took a web search to diagnose.
+      // Status and the API's own message only - never the key, never the user's report.
+      if(!response.ok){
+        let detail='';
+        try{detail=String((await response.json())?.error?.message||'').slice(0,200);}catch{}
+        console.warn('assist: gemini '+response.status+' model='+model+(detail?' '+detail:''));
+        throw Error('gemini '+response.status);
+      }
       const result=await response.json();
       text=(result.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
       provider='Gemini';
