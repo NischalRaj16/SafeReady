@@ -162,9 +162,30 @@ test('the I feel good chat panel is mounted on I need help too', async () => {
   assert.ok(form < result && result < chat, 'the form and the saved steps come before the chat');
 
   // One conversation per page: the floating button hides where the panel is inline.
-  // In render(), so it is correct on first load and not only after a hash change.
-  assert.match(app, /if\(fabEl\)fabEl\.hidden=page==='guide';/, 'the floating button is hidden on the guide page');
+  // Hidden by route via CSS, not a DOM lookup: the button is mounted into
+  // #cat-popup-root after render() runs, so looking it up there finds nothing.
+  assert.match(app, /document\.body\.dataset\.route=page;/, 'render marks the route on body');
   const renderStart = app.indexOf('function render()');
-  assert.ok(app.indexOf("if(fabEl)fabEl.hidden=page==='guide';") > renderStart, 'and that happens inside render');
+  assert.ok(app.indexOf('document.body.dataset.route=page;') > renderStart, 'inside render');
+  assert.doesNotMatch(app, /getElementById\('chat-fab'\)/, 'and never by looking the button up');
   assert.match(app, /if\(route\(\)==='guide'\)window\.__closeCaptainChat\?\.\(\);/, 'with the popup closed as before');
+});
+
+test('the floating chat button is hidden by route, in CSS', async () => {
+  const css = await readFile(new URL('../dist/style.css', import.meta.url), 'utf8');
+  assert.match(css, /body\[data-route="guide"\] \.chat-fab \{ display: none !important; \}/,
+    'the rule exists and is scoped to the help page only');
+});
+
+test('every versioned asset the page requests is the one the service worker caches', async () => {
+  const index = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+  const sw = await readFile(new URL('../dist/sw.js', import.meta.url), 'utf8');
+
+  // The fetch handler matches on the full href including the query string, so a page
+  // asking for style.css?v=71 while the cache holds ?v=51 simply misses the cache and
+  // falls through to a network that is not there when offline.
+  const wanted = [...index.matchAll(/\.\/([A-Za-z0-9_.-]+\?v=\d+)/g)].map(m => m[1]);
+  assert.ok(wanted.length >= 2, 'the page requests versioned assets');
+  for (const asset of wanted)
+    assert.ok(sw.includes(asset), `the service worker precaches the exact URL ${asset}`);
 });

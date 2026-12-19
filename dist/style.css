@@ -630,3 +630,7 @@ progress{width:100%;height:12px;accent-color:var(--primary-solid)}
 .panic-autocall .panic-call-now,.panic-autocall a.btn-primary{background:var(--emergency);border-color:var(--emergency);color:var(--on-emergency)}
 .panic-autocall .panic-call-now:hover,.panic-autocall a.btn-primary:hover{filter:brightness(.92)}
 .panic-autocall .panic-cancel{background:var(--panel-soft);border-color:var(--line);color:var(--ink)}
+
+/* The help page has the Captain Cat panel inline, so the floating button would open a
+   second copy of the same conversation. Hidden by route, set on <body> in render(). */
+body[data-route="guide"] .chat-fab { display: none !important; }

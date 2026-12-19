@@ -92,10 +92,11 @@ function status() {
 function render() {
   dispose(); cleanupResult(); popupDispose(); stopGuidance(); dispose=()=>{}; cleanupResult=()=>{};
   const page=route(), t=copy[lang], main=$('#main');
-  // Here rather than in showRoute, so it is right on first load too, not only after a
-  // hash change: the help page mounts the chat inline, so its floating twin stays hidden.
-  const fabEl=document.getElementById('chat-fab');
-  if(fabEl)fabEl.hidden=page==='guide';
+  // The help page mounts the chat inline, so its floating twin must not also be there.
+  // Marking the route on <body> and letting CSS hide it, rather than looking the button up:
+  // the button is mounted into #cat-popup-root after this runs, so a lookup here finds
+  // nothing on first load - which is exactly what happened.
+  document.body.dataset.route=page;
   if(watchLanguage!==lang){stopWatch();stopWatch=mountAlertWatch($('#alert-watch'),lang)||(()=>{});stopArea();stopArea=mountAreaAlerts($('#area-alerts'),lang);watchLanguage=lang;}
   document.documentElement.lang=lang==='zh'?'zh-Hant':lang;
   $('#screen-languages').hidden=true;
