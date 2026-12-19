@@ -5,7 +5,7 @@ export function mountAssistant(el,lang,mode){
   el.innerHTML=`<section class="card stack"><h2>${support?t('Emotional check-in','情緒關懷'):t('Translate a message or bulletin','翻譯訊息或公告')}</h2>
   ${support?`<label><input type="checkbox" id="safe"> ${t('I am out of immediate danger','我已脫離眼前危險')}</label><label>${t('How do you feel?','目前的感受')} <select id="mood">${['frightened','overwhelmed','lonely','shaken'].map((s,i)=>'<option value="'+s+'">'+(zh?['害怕','不知所措','孤單','心有餘悸'][i]:s)+'</option>').join('')}</select></label>`:`<label>${t('Original text','原文')}<textarea maxlength="3500"></textarea></label>`}
   <label>${t('Response language (type any language name)','回覆語言（可輸入語言名稱）')}<input class="field" id="target" list="langs" maxlength="60" value="${zh?'繁體中文':'English'}"><datalist id="langs">${['English','繁體中文','Tiếng Việt','日本語','한국어','हिन्दी','Bahasa Indonesia','Thai','Filipino','French','Spanish','Arabic'].map(s=>'<option>'+s+'</option>').join('')}</datalist></label>
-  <label>${t('Model service','模型服務')} <select id="provider"><option value="groq" selected>Groq</option><option value="gemini">Google Gemini</option><option value="local">Local Ollama</option></select></label>
+  <label>${t('Model service','模型服務')} <select id="provider"><option value="groq" selected>Groq</option><option value="gemini">Google Gemini</option></select></label>
   <small>${t('Local uses this computer. Machine translations may contain errors. Keep the original when speaking with a dispatcher.','本機模式使用此電腦。機器翻譯可能有誤。與救援人員通話時請保留原文。')}</small><button class="btn btn-primary">${t('Generate','產生')}</button><p role="status"></p></section>`;
   const $=s=>el.querySelector(s);
   if(!support && requestedTranslation){$('textarea').value=requestedTranslation;requestedTranslation='';}
