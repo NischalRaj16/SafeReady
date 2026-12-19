@@ -119,3 +119,28 @@ test('the guide page reads emotion in every language, not English only', async (
   assert.match(app, /if\(model!=='rule-fallback'\)triage\?\.update\(emotion\)/,
     'a fallback label still never drives triage');
 });
+
+test('the I need help Ask offers the same providers as the chat, and guards crisis', async () => {
+  const app = await readFile(new URL('../dist/app.mjs', import.meta.url), 'utf8');
+  const select = app.match(/<select id="cat-provider">[\s\S]*?<\/select>/)[0];
+
+  // Parity with the chat on the I feel good side: offline, local, Gemini, Groq.
+  for (const v of ['basic', 'local', 'gemini', 'groq'])
+    assert.match(select, new RegExp(`value="${v}"`), `the ${v} option exists`);
+  assert.match(select, /value="groq" selected/, 'Groq stays the default');
+
+  // The surface that previously called a provider for any wording now answers crisis itself.
+  assert.match(app, /if\(detectMood\(question\)==='crisis'\)\{/, 'crisis is checked before any request');
+  const guard = app.match(/if\(detectMood\(question\)==='crisis'\)\{[\s\S]*?return;\n    \}/)[0];
+  assert.match(guard, /tel:119/, '119 is offered');
+  assert.match(guard, /tel:1925/, 'and the 24-hour mental health line');
+  assert.match(guard, /not sent to an AI provider/, 'and it says no provider was asked');
+  assert.ok(guard.indexOf('fetch(') === -1, 'no provider call on the crisis path');
+
+  // Offline keeps the saved steps instead of calling out.
+  assert.match(app, /if\(chatProvider\.value==='basic'\)\{/, 'offline answers without a provider');
+
+  // Whichever remote provider is chosen is named, not Groq alone.
+  assert.match(app, /chatProvider\.value==='groq'\|\|chatProvider\.value==='gemini'/, 'both remote providers trigger the notice');
+  assert.match(app, /Google Gemini':'Groq'/, 'and it names the one selected');
+});

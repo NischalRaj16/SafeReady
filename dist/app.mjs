@@ -208,7 +208,7 @@ function showResult(focus) {
     <button id="edit" class="text-btn">${t.edit}</button></div>${r.clarification?`<p>${esc(r.clarification)}</p>`:''}
     ${urgent?`<div class="inline">${police?`<a class="btn help-btn" href="tel:110">${esc(t.police)} · 110</a>`:`<a class="btn help-btn" href="tel:119">${esc(t.emergency)}</a>`}</div>`:''}<div id="triage"></div>${checks}${support}<section id="safe-places"></section>
     <section class="emotion-result" id="emotion-result" aria-live="polite"></section>
-    <section class="cat-chat stack"><h3>${lang==='zh'?'問問貓隊長':lang==='vi'?'Hỏi Captain Cat':'Ask Captain Cat'}</h3><p class="hint">${lang==='zh'?'可以詢問上述步驟。AI 回覆可能出錯；緊急時請先遵照安全步驟並撥打 119。':lang==='vi'?'Hỏi về các bước ở trên. Câu trả lời AI có thể sai; khi khẩn cấp, làm theo các bước an toàn và gọi 119.':'Ask about the steps above. AI can be wrong; in immediate danger follow the safety steps and call 119.'}</p><label for="cat-question">${lang==='zh'?'你的問題':lang==='vi'?'Câu hỏi của bạn':'Your question'}</label><textarea id="cat-question" maxlength="1000" rows="2" placeholder="${lang==='zh'?'下一步該做什麼？':lang==='vi'?'Tôi nên làm gì tiếp theo?':'What should I do next?'}"></textarea><div id="cat-voice"></div><div class="inline"><label>${lang==='zh'?'AI 服務':lang==='vi'?'Dịch vụ AI':'AI service'} <select id="cat-provider">${reachable.localAi?'<option value="local">Local Ollama</option>':''}<option value="groq">Groq · verified account</option></select></label><button class="btn" id="cat-send" type="button">${lang==='zh'?'詢問':lang==='vi'?'Hỏi':'Ask'}</button></div><p id="cat-groq-note" class="hint" hidden>${lang==='zh'?'Groq 會收到您的描述與問題。':lang==='vi'?'Groq nhận mô tả và câu hỏi của bạn.':'Groq receives your report and question.'}</p><p id="cat-status" role="status"></p><div id="cat-answer" class="cat-answer" aria-live="polite"></div></section>
+    <section class="cat-chat stack"><h3>${lang==='zh'?'問問貓隊長':lang==='vi'?'Hỏi Captain Cat':'Ask Captain Cat'}</h3><p class="hint">${lang==='zh'?'可以詢問上述步驟。AI 回覆可能出錯；緊急時請先遵照安全步驟並撥打 119。':lang==='vi'?'Hỏi về các bước ở trên. Câu trả lời AI có thể sai; khi khẩn cấp, làm theo các bước an toàn và gọi 119.':'Ask about the steps above. AI can be wrong; in immediate danger follow the safety steps and call 119.'}</p><label for="cat-question">${lang==='zh'?'你的問題':lang==='vi'?'Câu hỏi của bạn':'Your question'}</label><textarea id="cat-question" maxlength="1000" rows="2" placeholder="${lang==='zh'?'下一步該做什麼？':lang==='vi'?'Tôi nên làm gì tiếp theo?':'What should I do next?'}"></textarea><div id="cat-voice"></div><div class="inline"><label>${lang==='zh'?'AI 服務':lang==='vi'?'Dịch vụ AI':'AI service'} <select id="cat-provider"><option value="basic">${lang==='zh'?'離線 · 已儲存指引':lang==='vi'?'Ngoại tuyến · Hướng dẫn đã lưu':'Offline · Saved guidance'}</option>${reachable.localAi?'<option value="local">Local Ollama</option>':''}<option value="gemini">Google Gemini</option><option value="groq" selected>Groq · verified account</option></select></label><button class="btn" id="cat-send" type="button">${lang==='zh'?'詢問':lang==='vi'?'Hỏi':'Ask'}</button></div><p id="cat-groq-note" class="hint" hidden>${lang==='zh'?'Groq 會收到您的描述與問題。':lang==='vi'?'Groq nhận mô tả và câu hỏi của bạn.':'Groq receives your report and question.'}</p><p id="cat-status" role="status"></p><div id="cat-answer" class="cat-answer" aria-live="polite"></div></section>
     ${soloTip?`<p>${soloTip}</p>`:''}
     ${r.hazards.includes('medical')?`<a class="btn" href="#firstaid">${lang==='zh'?'急救與中文求助卡':lang==='vi'?'Sơ cứu và thẻ tiếng Trung':'First aid and Chinese phrase card'}</a>`:''}
     ${r.needs.includes('official_updates')?`<a href="#updates">${t.updates}</a>`:''}
@@ -248,12 +248,48 @@ function showResult(focus) {
   const chatAbort=new AbortController();
   const chatProvider=$('#cat-provider');
   let chatBusy=false;
-  chatProvider.onchange=()=>{$('#cat-groq-note').hidden=chatProvider.value!=='groq';};
+  // Name whichever remote provider will receive the report, not Groq alone.
+  chatProvider.onchange=()=>{
+    const note=$('#cat-groq-note'),remote=chatProvider.value==='groq'||chatProvider.value==='gemini';
+    note.hidden=!remote;
+    if(remote){
+      const name=chatProvider.value==='gemini'?'Google Gemini':'Groq';
+      note.textContent=lang==='zh'?`${name} 會收到您的描述與問題。`:lang==='vi'?`${name} nhận mô tả và câu hỏi của bạn.`:`${name} receives your report and question.`;
+    }
+  };
   chatProvider.onchange();
   $('#cat-send').onclick=async()=>{
     const question=$('#cat-question').value.trim(),button=$('#cat-send'),status=$('#cat-status'),answer=$('#cat-answer');
     if(chatBusy)return;
     if(!question){$('#cat-question').focus();return;}
+    // Crisis wording is answered here from reviewed guidance and never sent to a provider,
+    // the same rule the chat already follows. This surface had no such check at all.
+    if(detectMood(question)==='crisis'){
+      answer.replaceChildren();
+      const lead=document.createElement('p');
+      lead.innerHTML='<strong>'+(lang==='zh'?'如果你可能傷害自己，或正處於立即危險，請立刻撥打 119。請遠離可能用來傷害自己的物品，並聯繫你信任的人陪著你。'
+        :lang==='vi'?'Nếu bạn có thể hành động theo những suy nghĩ này hoặc đang gặp nguy hiểm ngay lúc này, hãy gọi 119 ngay. Hãy tránh xa những vật có thể gây hại và liên hệ người bạn tin tưởng.'
+        :'If you may act on these thoughts or are in immediate danger in Taiwan, call 119 now. Move away from anything you could use to hurt yourself and contact someone you trust who can stay with you.')+'</strong>';
+      const calls=document.createElement('p');
+      calls.className='inline';
+      calls.innerHTML='<a class="btn help-btn" href="tel:119">119</a><a class="btn" href="tel:1925">1925</a><a class="btn" href="tel:110">110</a>';
+      const note=document.createElement('small');
+      note.textContent=lang==='zh'?'已儲存指引 · 未傳送給 AI':lang==='vi'?'Hướng dẫn đã lưu · Không gửi tới AI':'Saved guidance · not sent to an AI provider';
+      answer.append(lead,calls,note);
+      status.textContent='';
+      return;
+    }
+    // Offline keeps the saved steps on screen rather than asking any provider.
+    if(chatProvider.value==='basic'){
+      answer.replaceChildren();
+      const p=document.createElement('p');
+      p.textContent=lang==='zh'?'已選擇離線模式。上方的安全步驟來自已儲存的官方指引。':lang==='vi'?'Đang ở chế độ ngoại tuyến. Các bước an toàn ở trên đến từ hướng dẫn đã lưu.':'Offline mode is selected. The safety steps above come from the saved official guidance.';
+      const meta=document.createElement('small');
+      meta.textContent=lang==='zh'?'已儲存指引':lang==='vi'?'Hướng dẫn đã lưu':'Saved guidance';
+      answer.append(p,meta);
+      status.textContent='';
+      return;
+    }
     if(lang==='vi'&&!activeQuick){status.textContent='Free-form Vietnamese disaster classification is not supported yet. Choose a quick situation first.';return;}
     chatBusy=true;button.setAttribute('aria-busy','true');answer.replaceChildren();status.textContent=lang==='zh'?'貓隊長正在思考…':'Captain Cat is thinking…';
     try{
