@@ -865,7 +865,10 @@ export function mountChat(host, lang, getContext) {
       pending.innerHTML = `${lead}${extras}${stops.length < Math.min(request.order.length, 3) ? `<p class="hint">${esc(t.planPart)}</p>` : ''}${list}${after}`;
       if (ctx.showPlan) {
         if (publish) ctx.showPlan(stops, message, [warning, ...notes].filter(Boolean));
-        pending.querySelector('.see-plan').onclick = () => document.querySelector('.plan-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Guarded: this runs again when the AI reply replaces the card, and a missing
+        // button threw straight out of answer(), which left the typing dots up for good.
+        const see = pending.querySelector('.see-plan');
+        if (see) see.onclick = () => document.querySelector('.plan-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
     show(`<p>${esc(t.planMade)}</p>`, true);
