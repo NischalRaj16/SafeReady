@@ -529,3 +529,27 @@ test('a map link can be built for a plan stop, and honours the travel mode asked
     assert.ok(Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)), 'every other stop has coordinates to link to');
   }
 });
+
+test('danger in the chat hands off to I need help — the demo pivot', async () => {
+  const chat = await readFile(new URL('../dist/captain-chat.mjs', import.meta.url), 'utf8');
+
+  // The mind-map's red arrow: Danger talk -> I need help, automatically.
+  assert.match(chat, /if \(request\.danger\) \{ dangerCard\(\); return; \}/,
+    'a danger request switches instead of answering in the chat');
+  assert.match(chat, /if \(request\.personal\) \{ personalCard\(\); return; \}/,
+    'and so does a personal-safety request');
+
+  const handoff = chat.match(/const switchToHelp[\s\S]*?\n    \};/)[0];
+  assert.match(handoff, /handOff\(kind, message\)/,
+    'the report the person already typed is carried over, not retyped');
+  assert.match(handoff, /location\.hash = '#guide'/,
+    'and the page actually moves to I need help');
+  assert.match(handoff, /sr-guide-handoff/,
+    'including when the guide page is already open');
+  assert.match(handoff, /tel:\$\{kind === 'personal' \? 110 : 119\}/,
+    'with the right emergency number stayed on screen: 110 personal, 119 rescue');
+
+  // understand() must actually classify a plain danger sentence as danger.
+  const danger = understand('There is a fire in my building and I am trapped');
+  assert.ok(danger.danger, 'a trapped-in-a-fire report reads as danger');
+});
