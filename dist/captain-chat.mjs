@@ -115,6 +115,19 @@ export function displayName(result, topic, lang) {
 const EXTRA_DANGER = ['cuu toi', 'cứu tôi', 'cứu với', 'cuu voi', 'cứu giúp', 'cap cuu', 'cấp cứu', 'bi thuong', 'bị thương', 'lac duong', 'lạc đường',
   'chay mau', 'chảy máu', 'tai nan', 'tai nạn', 'dong dat', 'động đất', 'chay nha', 'cháy nhà', 'hỏa hoạn', 'hoa hoan', 'đám cháy', 'dam chay', 'đuối nước', 'duoi nuoc'];
 
+// A hazard named in the past ("there was an earthquake last year") or as a hypothetical
+// ("what would I do if there were a fire") is not an emergency. Safety-first: any sign that
+// it is happening now wins, so a message that mentions both is still treated as danger.
+const PAST_MARKERS = /\b(last (year|week|month|night)|(year|month|week|day)s? ago|yesterday|back in \d{4}|in 20\d\d|used to|since the)\b|去年|上個月|上週|昨天|以前|之前|nam ngoai|tuan truoc|thang truoc|hom qua|truoc day/;
+const HYPOTHETICAL_MARKERS = /\b(if (there|a|an|it|we|i|you)|what if|what would i|what should i do if|in case of|suppose|hypothetical\w*|practice for)\b|如果|假如|萬一|neu co|gia su/;
+const PRESENT_MARKERS = /\b(right now|now|currently|happening|trapped|stuck|cannot get out|can ?'?t get out|help me|still (inside|shaking|burning|here))\b|現在|正在|受困|救命|bay gio|dang bi|mac ket|cuu toi/;
+// Exported so the acceptance cases can assert on it directly.
+export const happeningNow = text => {
+  const f = fold(text);
+  if (PRESENT_MARKERS.test(f)) return true;
+  return !(PAST_MARKERS.test(f) || HYPOTHETICAL_MARKERS.test(f));
+};
+
 // Personal-safety situations (being followed, harassed, threatened, robbed). These need the police (110), not places.
 const PERSONAL_EN = /\b(follow(s|ed|ing)?\s+(me|us)|stalk\w*|harass\w*|grop\w*|touch(ed|ing)?\s+me|threat\w*|rob(bed|bery|bing)?|mugg\w*|(?<!panic\s+|anxiety\s+|heart\s+|asthma\s+)attack\w*|assault\w*|kidnap\w*|unsafe|not safe|being watched|watching me|(behind|chasing|chased)\s+(me|us)|creep\w*|scam(med)?)\b/;
 const PERSONAL_VI = /(co (nguoi|ai|thang|ke|ga) (dang |cu )?(theo|bam theo|di theo|nhin)|(theo doi|bam theo|di theo|theo sau|rinh) (toi|minh|em|chung toi|tui)|quay roi|sam so|bi cuop|cuop giat|bi trom|de doa|bat coc|tan cong|danh toi|khong an toan|bi lua|so qua co nguoi)/;
@@ -285,8 +298,11 @@ export function understand(message) {
   let place = null, center = null;
   for (const [city, words, point] of PLACES) if (words.some(w => says(text, w))) { place = city; center = point || null; break; }
   const safety = classify(guideInput(text), 'en');
-  const danger = EXTRA_DANGER.some(w => says(text, w)) || distress(text, topics.length > 0)
+  const rawDanger = EXTRA_DANGER.some(w => says(text, w)) || distress(text, topics.length > 0)
     || safety.hazards.length > 0 || safety.needs.includes('rescue') || safety.needs.includes('immediate_safety');
+  // Past and hypothetical hazards drop out of the emergency path, so someone describing
+  // what they lived through gets support instead of "call 119". Crisis is never de-escalated.
+  const danger = rawDanger && (detectMood(text) === 'crisis' || happeningNow(text));
   const personal = personalSafety(message);
   const mood = personal ? null : detectMood(text);
   const foldedText = fold(text);

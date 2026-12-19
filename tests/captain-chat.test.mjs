@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { once } from 'node:events';
-import { understand, detectMood, recommend, tipsFor, personalSafety, displayName, guessType, guideInput, recommendFood, foodKindOf, buildChatPlan } from '../dist/captain-chat.mjs';
+import { happeningNow, understand, detectMood, recommend, tipsFor, personalSafety, displayName, guessType, guideInput, recommendFood, foodKindOf, buildChatPlan } from '../dist/captain-chat.mjs';
 import { distanceKm } from '../dist/geo.mjs';
 
 test('a request with several activities becomes a day plan, in order, each stop near the last', () => {
@@ -552,4 +552,36 @@ test('danger in the chat hands off to I need help — the demo pivot', async () 
   // understand() must actually classify a plain danger sentence as danger.
   const danger = understand('There is a fire in my building and I am trapped');
   assert.ok(danger.danger, 'a trapped-in-a-fire report reads as danger');
+});
+
+test('a hazard in the past or as a hypothetical is not an emergency', () => {
+  // Someone describing what they lived through should get support, not "call 119".
+  for (const text of [
+    'There was an earthquake last year',
+    'I keep feeling shaky since the earthquake',
+    'If there were an earthquake what would I do',
+    'What should I do if there is a fire',
+    'We had a typhoon last week'
+  ]) assert.equal(understand(text).danger, false, `not an emergency: ${text}`);
+});
+
+test('anything happening now still escalates, even beside a past mention', () => {
+  for (const text of [
+    'The building is shaking',
+    'There is a fire in my building and I am trapped',
+    'Help me, the building is on fire right now',
+    // The guard must not be defeated by mentioning the past first.
+    'There was an earthquake last year and now the building is shaking again',
+    '地震了，我在三樓',
+    'Toi bi mac ket trong thang may'
+  ]) assert.equal(understand(text).danger, true, `still an emergency: ${text}`);
+});
+
+test('a crisis disclosure is never de-escalated by a past marker', () => {
+  // The one case where happeningNow() must not be allowed to downgrade anything.
+  const past = understand('I tried to kill myself last year and I want to again');
+  assert.ok(past.mood === 'crisis' || past.danger, 'crisis survives a past marker');
+  assert.equal(happeningNow('a fire last year'), false, 'the helper reads a past marker');
+  assert.equal(happeningNow('a fire right now'), true, 'and a present one wins');
+  assert.equal(happeningNow('the building is shaking'), true, 'with no marker, assume now');
 });
