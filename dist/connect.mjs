@@ -12,7 +12,7 @@ const strings = {
     family: 'Check in with family', number: 'Recipient mobile number(s)', message: 'Your message',
     group: 'Separate multiple numbers with commas. In a group message, recipients may see each other’s numbers.',
     rewrite: 'Choose a suggested draft', standard: 'Standard', short: 'Shorter', calm: 'Calmer', useDraft: 'Replace text with suggestion',
-    review: 'Review message', reviewed: 'Review before opening Messages', to: 'To',
+    review: 'Review message', reviewHint: 'Step 1 of 2. Next you’ll check the text, then a Send button opens your messaging app.', reviewed: 'Review before opening Messages', to: 'To',
     openSms: 'Send your message', edit: 'Edit draft', copy: 'Copy message',
     empty: 'Enter a message first.', invalid: 'Enter a mobile number, including the country code for an overseas recipient.',
     reviewNote: 'Opens your messaging app. Tap Send there to complete.',
@@ -56,7 +56,7 @@ const strings = {
     family: '向親友報平安', number: '收件人手機號碼', message: '訊息內容',
     group: '多組號碼請用逗號分隔。群組簡訊的收件人可能會看到彼此的號碼。',
     rewrite: '選擇建議草稿', standard: '一般', short: '簡短', calm: '溫和', useDraft: '以建議草稿取代原文',
-    review: '預覽訊息', reviewed: '開啟簡訊前請確認內容', to: '收件人',
+    review: '預覽訊息', reviewHint: '第 1 步，共 2 步。接著確認內容，然後「送出訊息」會開啟您的簡訊程式。', reviewed: '開啟簡訊前請確認內容', to: '收件人',
     openSms: '送出訊息', edit: '編輯草稿', copy: '複製訊息',
     empty: '請先輸入訊息。', invalid: '請輸入手機號碼。若收件人在海外，請加上國碼。',
     reviewNote: '將開啟您的簡訊程式，請在該程式中按下傳送以完成。',
@@ -90,7 +90,7 @@ const strings = {
     ready: label => label ? `語音已轉成文字，請確認後按「${label}」。` : '語音已轉成文字，請確認後自行送出。',
   },
 };
-strings.vi = {...strings.en,emergency:'Số khẩn cấp',dialInfo:'Chọn số để mở ứng dụng gọi điện và tự thực hiện cuộc gọi.',rescue:'119 · Cứu hỏa, cấp cứu và cứu hộ',police:'110 · Cảnh sát',family:'Liên hệ gia đình',number:'Số điện thoại người nhận',message:'Nội dung tin nhắn',group:'Phân cách nhiều số bằng dấu phẩy. Người nhận có thể nhìn thấy số của nhau.',rewrite:'Chọn bản nháp gợi ý',standard:'Thông thường',short:'Ngắn hơn',calm:'Nhẹ nhàng',useDraft:'Dùng bản nháp gợi ý',review:'Xem trước tin nhắn',reviewed:'Kiểm tra trước khi mở tin nhắn',to:'Gửi tới',openSms:'Gửi tin nhắn của bạn',edit:'Sửa tin nhắn',copy:'Sao chép tin nhắn',reviewNote:'Mở ứng dụng nhắn tin của bạn. Nhấn Gửi ở đó để hoàn tất.',reviewGps:'Ước tính vị trí của bạn đã có trong nội dung ở trên.',noSmsHandler:'Trên máy tính có thể không có ứng dụng nhắn tin để mở. Hãy dùng Sao chép tin nhắn rồi dán vào ứng dụng bạn dùng.',position:'Vị trí của bạn',gpsInfo:'Lấy một vị trí ước tính để đọc cho cứu hộ hoặc thêm vào tin nhắn.',get:'Lấy vị trí',again:'Cập nhật vị trí',clear:'Xóa vị trí',include:'Thêm vị trí ước tính vào tin nhắn',location:'Vị trí ước tính',accuracy:'Sai số',measured:'Thời điểm đo',evidence:'Xem trước tệp',select:'Chọn ảnh, âm thanh hoặc video',speech:'Nhập bằng giọng nói',stop:'Dừng ghi âm',voicePrivacy:'Giọng nói có thể được gửi tới dịch vụ nhận dạng của trình duyệt.',noSpeech:'Trình duyệt không hỗ trợ nhập giọng nói. Hãy nhập bằng bàn phím.'};
+strings.vi = {...strings.en,emergency:'Số khẩn cấp',dialInfo:'Chọn số để mở ứng dụng gọi điện và tự thực hiện cuộc gọi.',rescue:'119 · Cứu hỏa, cấp cứu và cứu hộ',police:'110 · Cảnh sát',family:'Liên hệ gia đình',number:'Số điện thoại người nhận',message:'Nội dung tin nhắn',group:'Phân cách nhiều số bằng dấu phẩy. Người nhận có thể nhìn thấy số của nhau.',rewrite:'Chọn bản nháp gợi ý',standard:'Thông thường',short:'Ngắn hơn',calm:'Nhẹ nhàng',useDraft:'Dùng bản nháp gợi ý',review:'Xem trước tin nhắn',reviewHint:'Bước 1/2. Tiếp theo bạn kiểm tra nội dung, rồi nút Gửi sẽ mở ứng dụng nhắn tin.',reviewed:'Kiểm tra trước khi mở tin nhắn',to:'Gửi tới',openSms:'Gửi tin nhắn của bạn',edit:'Sửa tin nhắn',copy:'Sao chép tin nhắn',reviewNote:'Mở ứng dụng nhắn tin của bạn. Nhấn Gửi ở đó để hoàn tất.',reviewGps:'Ước tính vị trí của bạn đã có trong nội dung ở trên.',noSmsHandler:'Trên máy tính có thể không có ứng dụng nhắn tin để mở. Hãy dùng Sao chép tin nhắn rồi dán vào ứng dụng bạn dùng.',position:'Vị trí của bạn',gpsInfo:'Lấy một vị trí ước tính để đọc cho cứu hộ hoặc thêm vào tin nhắn.',get:'Lấy vị trí',again:'Cập nhật vị trí',clear:'Xóa vị trí',include:'Thêm vị trí ước tính vào tin nhắn',location:'Vị trí ước tính',accuracy:'Sai số',measured:'Thời điểm đo',evidence:'Xem trước tệp',select:'Chọn ảnh, âm thanh hoặc video',speech:'Nhập bằng giọng nói',stop:'Dừng ghi âm',voicePrivacy:'Giọng nói có thể được gửi tới dịch vụ nhận dạng của trình duyệt.',noSpeech:'Trình duyệt không hỗ trợ nhập giọng nói. Hãy nhập bằng bàn phím.'};
 const tFor = (lang) => strings[lang] || strings.en;
 const locale = (lang) => lang === 'zh' ? 'zh-TW' : lang === 'vi' ? 'vi-VN' : 'en-US';
 
@@ -165,7 +165,8 @@ export function mountConnect(element, lang = 'en', context, initialDraft) {
           <p class="hint" role="status" data-id="gpsStatus"></p>
           <div data-id="gpsOption" hidden><label><input data-id="includeGps" type="checkbox"> ${t.include}</label></div>
         </div>
-        <div><button class="btn btn-primary" type="button" data-id="review">${t.review}</button></div>
+        <div><button class="btn btn-primary" type="button" data-id="review">${t.review}</button>
+          <p class="hint">${t.reviewHint}</p></div>
         <p class="hint" role="status" data-id="draftStatus"></p>
         <div data-id="receipt" hidden>
           <div class="stack">

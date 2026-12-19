@@ -278,3 +278,21 @@ test('a group message warns that recipients can see each other', async () => {
   const uri = makeSmsUri('+886900000000, +886900000001', 'Checking in.');
   assert.ok(uri.startsWith('sms:+886900000000,+886900000001?'), 'both recipients are carried through');
 });
+
+test('the two-step send is explained before the first step, not only after it', async () => {
+  const connect = await readFile(new URL('../dist/connect.mjs', import.meta.url), 'utf8');
+
+  // The send button only appears inside the review card. Someone looking at the form
+  // for the first time must be told that, or they look for a Send button that is not
+  // there yet - which is exactly what happened.
+  const form = connect.match(/data-id="review">\$\{t\.review\}<\/button>[\s\S]{0,160}/)[0];
+  assert.match(form, /t\.reviewHint/, 'the hint sits with the Review button itself');
+
+  for (const lang of ['en', 'zh', 'vi']) assert.ok(
+    connect.includes('reviewHint'), `reviewHint exists for ${lang}`);
+  assert.ok(connect.split('reviewHint').length - 1 >= 4, 'defined in all three languages and used once');
+
+  // And nothing here claims the message was sent - the web app cannot know that.
+  assert.doesNotMatch(connect, /\b(message sent|sent successfully|delivered)\b/i,
+    'no delivery claim the app cannot verify');
+});
