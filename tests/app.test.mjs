@@ -85,12 +85,11 @@ test('a service that cannot be reached is not offered, and a saved-guidance repl
     readFile(new URL('../dist/cat-popup.mjs', import.meta.url), 'utf8'),
     readFile(new URL('../assist.mjs', import.meta.url), 'utf8')]);
 
-  for (const [name, source] of [['the guide page', app], ['the popup', popup]]) {
-    // Every local option in the source must sit behind the reachability check.
-    const offers = source.match(/<option value="local">/g) || [];
-    assert.equal(offers.length, 1, `${name} declares the local option exactly once`);
-    assert.match(source, /reachable\.localAi\s*\?\s*['"`]<option value="local">/, `${name} offers it only when it is reachable`);
-  }
+  // The guide page no longer declares its own service list - the chat panel owns it now.
+  assert.doesNotMatch(app, /<option value="local">/, 'the guide page declares no service list of its own');
+  const offers = popup.match(/<option value="local">/g) || [];
+  assert.equal(offers.length, 1, 'the popup declares the local option exactly once');
+  assert.match(popup, /reachable\.localAi\s*\?\s*['"`]<option value="local">/, 'and offers it only when it is reachable');
   assert.match(popup, /savedGuidanceLabel\(lang\)/, 'the popup names a saved-guidance reply for what it is');
   assert.ok(!/Local Ollama is used for AI replies/.test(popup), 'and no longer promises Ollama regardless');
 
@@ -120,29 +119,27 @@ test('the guide page reads emotion in every language, not English only', async (
     'a fallback label still never drives triage');
 });
 
-test('the I need help Ask offers the same providers as the chat, and guards crisis', async () => {
+test('the follow-up about the steps lives in the one chat, not a second box', async () => {
   const app = await readFile(new URL('../dist/app.mjs', import.meta.url), 'utf8');
-  const select = app.match(/<select id="cat-provider">[\s\S]*?<\/select>/)[0];
+  const chat = await readFile(new URL('../dist/captain-chat.mjs', import.meta.url), 'utf8');
 
-  // Parity with the chat on the I feel good side: offline, local, Gemini, Groq.
-  for (const v of ['basic', 'local', 'gemini', 'groq'])
-    assert.match(select, new RegExp(`value="${v}"`), `the ${v} option exists`);
-  assert.match(select, /value="groq" selected/, 'Groq stays the default');
+  // The separate Ask box and its handler are gone, with nothing left dangling.
+  for (const id of ['cat-question', 'cat-send', 'cat-provider', 'cat-answer'])
+    assert.ok(!app.includes(id), `the ${id} box is gone`);
 
-  // The surface that previously called a provider for any wording now answers crisis itself.
-  assert.match(app, /if\(detectMood\(question\)==='crisis'\)\{/, 'crisis is checked before any request');
-  const guard = app.match(/if\(detectMood\(question\)==='crisis'\)\{[\s\S]*?return;\n    \}/)[0];
-  assert.match(guard, /tel:119/, '119 is offered');
-  assert.match(guard, /tel:1925/, 'and the 24-hour mental health line');
-  assert.match(guard, /not sent to an AI provider/, 'and it says no provider was asked');
-  assert.ok(guard.indexOf('fetch(') === -1, 'no provider call on the crisis path');
+  // The report is handed to the chat instead, so a follow-up is grounded in those steps.
+  assert.match(app, /report:result\?\(activeQuick\?\.input\|\|draft\):''/, 'the report reaches the chat only once steps exist');
+  assert.match(chat, /if \(typeof grounding === 'string' && grounding\.trim\(\)\) return answerGrounded\(grounding, message, pending\);/,
+    'and the chat answers it against that report');
+  assert.match(chat, /mode: 'chat', provider: brain/, 'through the grounded chat mode');
 
-  // Offline keeps the saved steps instead of calling out.
-  assert.match(app, /if\(chatProvider\.value==='basic'\)\{/, 'offline answers without a provider');
+  // It must not jump the safety checks: grounding is read after them.
+  const groundedAt = chat.indexOf('return answerGrounded(grounding');
+  for (const earlier of ["if (request.personal) { personalCard(); return; }", "if (request.danger) { dangerCard(); return; }", 'awaitingUrgency = { message'])
+    assert.ok(chat.indexOf(earlier) < groundedAt, `${earlier.slice(0, 28)} is still checked first`);
 
-  // Whichever remote provider is chosen is named, not Groq alone.
-  assert.match(app, /chatProvider\.value==='groq'\|\|chatProvider\.value==='gemini'/, 'both remote providers trigger the notice');
-  assert.match(app, /Google Gemini':'Groq'/, 'and it names the one selected');
+  // And a provider failure says the saved steps still stand, in all three languages.
+  assert.ok(chat.split('savedOnly:').length - 1 >= 3, 'the fallback line is localized');
 });
 
 test('the I feel good chat panel is mounted on I need help too', async () => {
