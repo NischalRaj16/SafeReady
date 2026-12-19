@@ -92,6 +92,10 @@ function status() {
 function render() {
   dispose(); cleanupResult(); popupDispose(); stopGuidance(); dispose=()=>{}; cleanupResult=()=>{};
   const page=route(), t=copy[lang], main=$('#main');
+  // Here rather than in showRoute, so it is right on first load too, not only after a
+  // hash change: the help page mounts the chat inline, so its floating twin stays hidden.
+  const fabEl=document.getElementById('chat-fab');
+  if(fabEl)fabEl.hidden=page==='guide';
   if(watchLanguage!==lang){stopWatch();stopWatch=mountAlertWatch($('#alert-watch'),lang)||(()=>{});stopArea();stopArea=mountAreaAlerts($('#area-alerts'),lang);watchLanguage=lang;}
   document.documentElement.lang=lang==='zh'?'zh-Hant':lang;
   $('#screen-languages').hidden=true;
@@ -476,10 +480,7 @@ window.addEventListener('appinstalled',()=>{installPrompt=null;$('#install').hid
 function showRoute(){
   // On the help page the chat is mounted inline, so the floating button would be a second
   // copy of the same conversation. Close the popup and hide its button while we are here.
-  const onGuide=route()==='guide';
-  if(onGuide)window.__closeCaptainChat?.();
-  const fab=document.getElementById('chat-fab');
-  if(fab)fab.hidden=onGuide;
+  if(route()==='guide')window.__closeCaptainChat?.();
   render();
   if($('#result[data-handoff]'))return;
   $('#main').focus({preventScroll:true});

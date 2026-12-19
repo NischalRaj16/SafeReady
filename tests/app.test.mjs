@@ -162,7 +162,9 @@ test('the I feel good chat panel is mounted on I need help too', async () => {
   assert.ok(form < result && result < chat, 'the form and the saved steps come before the chat');
 
   // One conversation per page: the floating button hides where the panel is inline.
-  assert.match(app, /const onGuide=route\(\)==='guide';/, 'the guide route is detected');
-  assert.match(app, /if\(fab\)fab\.hidden=onGuide;/, 'and the floating button is hidden there');
-  assert.match(app, /if\(onGuide\)window\.__closeCaptainChat\?\.\(\);/, 'with the popup closed as before');
+  // In render(), so it is correct on first load and not only after a hash change.
+  assert.match(app, /if\(fabEl\)fabEl\.hidden=page==='guide';/, 'the floating button is hidden on the guide page');
+  const renderStart = app.indexOf('function render()');
+  assert.ok(app.indexOf("if(fabEl)fabEl.hidden=page==='guide';") > renderStart, 'and that happens inside render');
+  assert.match(app, /if\(route\(\)==='guide'\)window\.__closeCaptainChat\?\.\(\);/, 'with the popup closed as before');
 });
