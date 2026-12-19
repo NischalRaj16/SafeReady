@@ -247,7 +247,7 @@ export function mountLocalBridge(host, appLang = 'en') {
   function wireSpeak() {
     host.querySelectorAll('[data-speak]').forEach(b => { b.onclick = () => speakGuidance(b.dataset.speak, 'zh'); });
   }
-  const providerSelect = t => `<label>${esc(t.service)} <select id="bridge-provider"><option value="groq">Groq</option><option value="gemini">Google Gemini</option></select></label>`;
+  const providerSelect = t => `<label>${esc(t.service)} <select id="bridge-provider"><option value="groq">Groq</option><option value="gemini">Google Gemini</option><option value="local">Local Ollama</option></select></label>`;
 
   function talkView(t) {
     const history = log.length ? `<section class="card stack"><div class="bridge-row"><h3>${esc(t.history)}</h3><button type="button" class="btn" id="bridge-clear">${esc(t.clear)}</button></div>

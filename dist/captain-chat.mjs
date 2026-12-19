@@ -1,5 +1,5 @@
 // "Ask Captain Cat": understands travel requests such as "I want to go to the beach" and recommends places
-// from the official attraction list. The rule layer always works offline; an optional AI layer (a hosted model or
+// from the official attraction list. The rule layer always works offline; an optional AI layer (Ollama or
 // CGU through /api/assist) only rewrites the answer and may only talk about the places found here.
 import { classify } from './engine.mjs';
 import { distanceKm } from './geo.mjs';
@@ -561,16 +561,19 @@ COPY.en.one = { food: 'Place to eat', beach: 'Beach', hiking: 'Trail / mountain'
 COPY.vi.one = { food: 'Quán ăn', beach: 'Bãi biển', hiking: 'Đường mòn / núi', nightmarket: 'Chợ đêm', museum: 'Bảo tàng', hotspring: 'Suối nước nóng', temple: 'Chùa / miếu', oldstreet: 'Phố cổ', waterfall: 'Thác nước', lake: 'Hồ', nature: 'Công viên / thiên nhiên', farm: 'Nông trại', kids: 'Chỗ cho gia đình', art: 'Không gian nghệ thuật', cycling: 'Đường đạp xe', indoor: 'Địa điểm trong nhà' };
 COPY.zh.one = { food: '餐廳', beach: '海灘', hiking: '步道／登山', nightmarket: '夜市', museum: '博物館', hotspring: '溫泉', temple: '寺廟', oldstreet: '老街', waterfall: '瀑布', lake: '湖泊', nature: '公園／自然', farm: '農場', kids: '親子景點', art: '藝文空間', cycling: '自行車道', indoor: '室內景點' };
 for (const [lang, show, place] of [['en', 'Chinese name, to show locals or taxi drivers', 'Attraction'], ['vi', 'Tên tiếng Trung, đưa cho người địa phương hoặc tài xế taxi xem', 'Điểm tham quan'], ['zh', '', '景點']]) Object.assign(COPY[lang], { showLocals: show, place });
-// Three brains: saved guidance on the device, Google Gemini, Groq.
+// Four brains: saved guidance on the device, Ollama on this computer, Google Gemini, Groq.
 // "Saved guidance" rather than "keywords": what it answers from is Taiwan government
 // guidance cached on the device, which is the honest description and the useful one.
-Object.assign(COPY.en, { basic: 'Offline · Saved guidance', gemini: 'AI · Google Gemini', groq: 'AI · Groq',
+Object.assign(COPY.en, { basic: 'Offline · Saved guidance', ollama: 'AI · Ollama (on this computer)', gemini: 'AI · Google Gemini', groq: 'AI · Groq',
+  aiNote: 'Ollama runs on this computer: your message stays here. Places always come from the official lists; the AI only reads your request and writes the answer.',
   geminiNote: 'Gemini sends your message, the places found and the weather to Google (and Mem0 if enabled; no location is sent). On the free tier Google may use this to improve its products. Recommendations use the app’s lists first. Groq may search online for additional options or directions.',
   groqNote: 'Groq sends your message, the places found and the weather to Groq (and Mem0 if enabled; no location is sent). Recommendations use the app’s lists first. Groq may search online for additional options or directions.' });
-Object.assign(COPY.vi, { basic: 'Ngoại tuyến · Hướng dẫn đã lưu', gemini: 'AI · Google Gemini', groq: 'AI · Groq',
+Object.assign(COPY.vi, { basic: 'Ngoại tuyến · Hướng dẫn đã lưu', ollama: 'AI · Ollama (trên máy này)', gemini: 'AI · Google Gemini', groq: 'AI · Groq',
+  aiNote: 'Ollama chạy trên máy này: tin nhắn không gửi đi đâu. Địa điểm luôn lấy từ danh sách chính thức; AI chỉ đọc yêu cầu và viết câu trả lời.',
   geminiNote: 'Gemini gửi tin nhắn, các địa điểm tìm được và thời tiết tới Google (và Mem0 nếu bật; không gửi vị trí). Với gói miễn phí, Google có thể dùng dữ liệu này để cải thiện sản phẩm. Địa điểm luôn lấy từ danh sách chính thức.',
   groqNote: 'Groq gửi tin nhắn, các địa điểm tìm được và thời tiết tới Groq (và Mem0 nếu bật; không gửi vị trí). Địa điểm luôn lấy từ danh sách chính thức.' });
-Object.assign(COPY.zh, { basic: '離線・已儲存的指引', gemini: 'AI・Google Gemini', groq: 'AI・Groq',
+Object.assign(COPY.zh, { basic: '離線・已儲存的指引', ollama: 'AI・Ollama（本機）', gemini: 'AI・Google Gemini', groq: 'AI・Groq',
+  aiNote: 'Ollama 在這台電腦上執行，訊息不會傳出。景點一律來自官方資料，AI 只負責理解需求與撰寫回答。',
   geminiNote: 'Gemini 會把你的訊息、找到的地點與天氣傳給 Google（若有啟用 Mem0 也會同步記憶，不含位置）。免費方案下 Google 可能用這些資料改善產品。景點一律來自官方資料。',
   groqNote: 'Groq 會把你的訊息、找到的地點與天氣傳給 Groq（若有啟用 Mem0 也會同步記憶，不含位置）。景點一律來自官方資料。' });
 Object.assign(COPY.en, { foodFallback: k => `I couldn’t find ${k} food near there in my lists, so here is the nearest place to eat instead.`,
@@ -685,7 +688,7 @@ export function mountChat(host, lang, getContext) {
           <span class="chat-status" id="chat-status" role="status"><span class="chat-online-dot" id="chat-dot" aria-hidden="true"></span> <span id="chat-status-text"></span></span>
         </div>
       </div>
-      <label class="chat-brain">${esc(t.ai)} <select id="chat-brain"><option value="basic">${esc(t.basic)}</option><option value="gemini">${esc(t.gemini)}</option><option value="groq">${esc(t.groq)}</option></select></label>
+      <label class="chat-brain">${esc(t.ai)} <select id="chat-brain"><option value="basic">${esc(t.basic)}</option><option value="local">${esc(t.ollama)}</option><option value="gemini">${esc(t.gemini)}</option><option value="groq">${esc(t.groq)}</option></select></label>
     </div>
     <ol class="chat-log" id="chat-log" aria-live="polite"></ol>
     <div class="chat-examples" id="chat-examples">${t.examples.map(x => `<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>
@@ -695,13 +698,13 @@ export function mountChat(host, lang, getContext) {
     <small class="chat-note" id="chat-note"></small></section>`;
   const $ = s => host.querySelector(s), log = $('#chat-log');
   $('#chat-brain').value = brain;
-  if (!['basic', 'gemini', 'groq'].includes(brain)) brain = 'basic';  // e.g. a removed option still in storage
+  if (!['basic', 'local', 'gemini', 'groq'].includes(brain)) brain = 'basic';  // e.g. the removed CGU Cloud option
   $('#chat-brain').value = brain;
-  const note = () => { $('#chat-note').textContent = brain === 'gemini' ? t.geminiNote : brain === 'groq' ? t.groqNote : ''; };
+  const note = () => { $('#chat-note').textContent = brain === 'basic' ? '' : brain === 'gemini' ? t.geminiNote : brain === 'groq' ? t.groqNote : t.aiNote; };
   // The badge used to read "Online" whatever was selected and whatever the network was
   // doing, which is the one thing it must never do: it is the person's only cue to whether
   // an answer can reach a model or comes from the guidance saved on the device.
-  const brainNames = { basic: t.savedReply, gemini: 'Google Gemini', groq: 'Groq' };
+  const brainNames = { basic: t.savedReply, local: 'Ollama', gemini: 'Google Gemini', groq: 'Groq' };
   const showStatus = () => {
     const saved = brain === 'basic' || !navigator.onLine;
     $('#chat-status-text').textContent = saved ? t.offlineNow : t.onlineWith(brainNames[brain]);

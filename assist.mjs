@@ -296,6 +296,14 @@ function allowedHost(req){
 export async function handleAssist(req,res){
   if(req.url!=='/api/assist')return false;
   const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));return true;};
+  // The client asks what this deployment can actually reach, so it never offers a service
+  // that is not there. On Render there is no Ollama, and a local option would only fail.
+  if(req.method==='GET'){
+    if(!allowedHost(req))return reply(403,{});
+    let localAi=false;
+    try{localAi=Boolean((await localModels()).length);}catch{}
+    return reply(200,{localAi,groq:Boolean(process.env.SAFEREADY_GROQ_API_KEY||process.env.GROQ_API_KEY),gemini:Boolean(process.env.GEMINI_API_KEY)});
+  }
   if(req.method!=='POST')return reply(405,{});
   if(!req.headers['content-type']?.startsWith('application/json') || !allowedHost(req) || (req.headers.origin && req.headers.origin!=='http://'+req.headers.host && req.headers.origin!=='https://'+req.headers.host))return reply(403,{});
   let body='';

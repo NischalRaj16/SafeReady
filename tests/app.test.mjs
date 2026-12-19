@@ -77,19 +77,27 @@ test('the version shown in the footer matches the cache the service worker fills
   assert.equal(shown,cached,'a reviewer reading the footer sees the build that is actually cached');
 });
 
-// Ollama was offered on a deployment that has none, and the request then fell back to
-// keyword rules whose reply was presented as an AI answer. The option is gone entirely.
-test('no surface offers a local model, and a saved-guidance reply still says what it is', async () => {
-  const files = ['../dist/app.mjs', '../dist/cat-popup.mjs', '../dist/captain-chat.mjs',
-    '../dist/local-bridge.mjs', '../dist/assistant-tools.mjs'];
-  for (const file of files) {
-    const source = await readFile(new URL(file, import.meta.url), 'utf8');
-    assert.ok(!/Ollama/i.test(source), `${file} still mentions Ollama`);
-    assert.ok(!/<option value="local">/.test(source), `${file} still offers a local option`);
-  }
-  const popup = await readFile(new URL('../dist/cat-popup.mjs', import.meta.url), 'utf8');
-  assert.match(popup, /savedGuidanceLabel\(lang\)/, 'a saved-guidance reply is still named for what it is');
+// The hosted build has no Ollama, so offering it could only ever fail, and the request
+// then fell back to keyword rules whose reply was presented as an AI answer.
+test('a service that cannot be reached is not offered, and a saved-guidance reply says so', async () => {
+  const [app, popup, assist] = await Promise.all([
+    readFile(new URL('../dist/app.mjs', import.meta.url), 'utf8'),
+    readFile(new URL('../dist/cat-popup.mjs', import.meta.url), 'utf8'),
+    readFile(new URL('../assist.mjs', import.meta.url), 'utf8')]);
 
-  const app = await readFile(new URL('../dist/app.mjs', import.meta.url), 'utf8');
-  assert.equal(app.match(/cat-memory/g), null, 'the memory checkbox that was never read is gone');
+  for (const [name, source] of [['the guide page', app], ['the popup', popup]]) {
+    // Every local option in the source must sit behind the reachability check.
+    const offers = source.match(/<option value="local">/g) || [];
+    assert.equal(offers.length, 1, `${name} declares the local option exactly once`);
+    assert.match(source, /reachable\.localAi\s*\?\s*['"`]<option value="local">/, `${name} offers it only when it is reachable`);
+  }
+  assert.match(popup, /savedGuidanceLabel\(lang\)/, 'the popup names a saved-guidance reply for what it is');
+  assert.ok(!/Local Ollama is used for AI replies/.test(popup), 'and no longer promises Ollama regardless');
+
+  // The server is what decides, so it has to report it.
+  assert.match(assist, /if\(req\.method==='GET'\)\{/, 'the server answers a capability probe');
+  assert.match(assist, /localAi=Boolean\(\(await localModels\(\)\)\.length\)/, 'and reports local availability from a real check');
+
+  const dead = app.match(/cat-memory/g);
+  assert.equal(dead, null, 'the memory checkbox that was never read is gone');
 });
