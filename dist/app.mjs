@@ -157,7 +157,8 @@ function showGuide(main,t) {
       <div id="voice"></div><p class="error" id="validation" role="alert"></p>
       <div class="input-bottom"><button class="btn btn-primary" type="submit">${icon('compass')}${t.go}</button><small>${icon('lock')}${t.privacy}</small></div>
       <div class="samples"><span>${t.quick}</span>${quickSituations.slice(0,3).map((q,i)=>`<button class="chip" type="button" data-sample="${i}">${esc(q.label[lang==='zh'?1:lang==='vi'?2:0])}</button>`).join('')}</div><details class="more-situations"><summary>${t.moreSituations}</summary><div class="samples">${quickSituations.slice(3).map((q,i)=>`<button class="chip" type="button" data-sample="${i+3}">${esc(q.label[lang==='zh'?1:lang==='vi'?2:0])}</button>`).join('')}</div></details>
-      </form></section><div id="result"></div></div>
+      </form></section><div id="result"></div>
+      <section class="card" id="guide-chat"></section></div>
     <aside><section class="card contacts-card"><div class="form-heading"><span class="tile amber">${icon('phone')}</span><h2>${t.numbers}</h2></div>
       ${[[119,t.rescue,'plus'],[110,t.police,'badge']].map(([n,label,i])=>`<a class="number-row" href="tel:${n}"><span class="number-icon">${icon(i)}</span><span>${label}</span><strong>${n}</strong></a>`).join('')}
       <small>${t.dialer}</small></section><section class="card panic-autocall" id="urgent-contact"></section>
@@ -171,7 +172,19 @@ function showGuide(main,t) {
   input.addEventListener('input',()=>{emotionSequence++;draft=input.value; activeQuick=null; result=null; detectedEmotion=''; $('#validation').textContent=''; cleanupResult(); cleanupResult=()=>{}; stopGuidance(); $('#result').replaceChildren();});
   const stopVoice=mountVoice($('#voice'),input,lang);
   const stopDialer=mountTrustedDialer($('#urgent-contact'));
-  dispose=()=>{stopVoice();stopDialer();};
+  // The same Captain Cat panel the "I feel good" page mounts, now on this page too. It sits
+  // below the form and the safety steps on purpose: the steps are saved guidance and must
+  // never wait on a model. Everything the panel brings with it - the four providers, voice,
+  // the urgency question, the danger handoff and the crisis answer - comes along unchanged.
+  let stopGuideChat=()=>{};
+  const chatHost=$('#guide-chat');
+  if(chatHost)stopGuideChat=mountChat(chatHost,lang,async()=>{
+    const atlas=await loadAtlas();
+    const city=atlas.cities.find(item=>item.id===readCity())||atlas.cities[0];
+    return {rows:loadOfficial().catch(()=>({rows:[]})),picks:atlas.places,from:city,cityName:city.name[0],located:false,day:null,
+      forecast:(request,options)=>weatherFor(atlas,city,request,options)};
+  });
+  dispose=()=>{stopVoice();stopDialer();stopGuideChat();};
   $('#situation-form').addEventListener('submit',e=>{e.preventDefault(); draft=activeQuick?activeQuick.input:input.value.trim(); if(!draft){$('#validation').textContent=t.blank; input.focus();return;} result=classify(draft,lang);if(lang==='vi'&&activeQuick)result=applyQuickVietnamese(result,activeQuick);showResult(true);});
   if(lang==='vi'){const notice=document.createElement('p');notice.className='hint';notice.textContent='Chọn tình huống để nhận hướng dẫn tiếng Việt ngoại tuyến. Nhập tự do hiện được nhận diện bằng tiếng Anh hoặc tiếng Trung.';$('#voice').after(notice);}
   document.querySelectorAll('[data-sample]').forEach(button=>button.onclick=()=>{
@@ -461,7 +474,12 @@ $('#install').onclick=async()=>{
 };
 window.addEventListener('appinstalled',()=>{installPrompt=null;$('#install').hidden=true;});
 function showRoute(){
-  if(route()==='guide')window.__closeCaptainChat?.();
+  // On the help page the chat is mounted inline, so the floating button would be a second
+  // copy of the same conversation. Close the popup and hide its button while we are here.
+  const onGuide=route()==='guide';
+  if(onGuide)window.__closeCaptainChat?.();
+  const fab=document.getElementById('chat-fab');
+  if(fab)fab.hidden=onGuide;
   render();
   if($('#result[data-handoff]'))return;
   $('#main').focus({preventScroll:true});

@@ -144,3 +144,25 @@ test('the I need help Ask offers the same providers as the chat, and guards cris
   assert.match(app, /chatProvider\.value==='groq'\|\|chatProvider\.value==='gemini'/, 'both remote providers trigger the notice');
   assert.match(app, /Google Gemini':'Groq'/, 'and it names the one selected');
 });
+
+test('the I feel good chat panel is mounted on I need help too', async () => {
+  const app = await readFile(new URL('../dist/app.mjs', import.meta.url), 'utf8');
+  const explore = await readFile(new URL('../dist/explore.mjs', import.meta.url), 'utf8');
+
+  // Same mountChat the Explore page uses, now with a host on the guide page.
+  assert.match(explore, /mountChat\(outer\.querySelector\('#ex-chat'\)/, 'Explore mounts it');
+  assert.match(app, /<section class="card" id="guide-chat"><\/section>/, 'the guide page has a host for it');
+  assert.match(app, /stopGuideChat=mountChat\(chatHost,lang,/, 'and mounts the same panel, in the page language');
+  assert.match(app, /dispose=\(\)=>\{stopVoice\(\);stopDialer\(\);stopGuideChat\(\);\}/, 'and tears it down with the page');
+
+  // Safety steps must not sit below an AI panel.
+  const form = app.indexOf('id="situation-form"');
+  const result = app.indexOf('<div id="result"></div>');
+  const chat = app.indexOf('id="guide-chat"');
+  assert.ok(form < result && result < chat, 'the form and the saved steps come before the chat');
+
+  // One conversation per page: the floating button hides where the panel is inline.
+  assert.match(app, /const onGuide=route\(\)==='guide';/, 'the guide route is detected');
+  assert.match(app, /if\(fab\)fab\.hidden=onGuide;/, 'and the floating button is hidden there');
+  assert.match(app, /if\(onGuide\)window\.__closeCaptainChat\?\.\(\);/, 'with the popup closed as before');
+});
