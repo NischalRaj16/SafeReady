@@ -120,3 +120,31 @@ test('the request leaves the output budget for the answer, not the reasoning', a
 
   assert.match(source, /if\(!text\)\{console\.warn\('assist: empty reply'/, 'an empty 200 is recorded, since it is a different fault from an outage');
 });
+
+// The page answers crisis wording itself and never calls a model. That check is one
+// keyword list on one surface and does not read Chinese or Vietnamese, so the server
+// carries the same guard: a miss upstream must not produce breathing advice with no
+// help line attached.
+test('crisis wording never reaches a model, in any of the three languages', async () => {
+  const source = await readFile(new URL('../assist.mjs', import.meta.url), 'utf8');
+  assert.match(source, /if\(input\.mode==='respond' && isCrisis\(input\.report\)\)\{/,
+    'respond mode checks before it asks a provider');
+  assert.match(source, /model:'safeready-crisis-guard'/, 'and the answer is named for what produced it');
+  assert.match(source, /provider:'Saved guidance'/, 'never labelled as an AI reply');
+
+  // The guard itself must cover every language the app offers.
+  const { isCrisis, crisisOptions } = await import('../chat-guard.mjs');
+  for (const [lang, phrase] of [
+    ['English', 'I do not want to live any more.'],
+    ['English', 'I want to hurt myself'],
+    ['Chinese', '我不想活了'],
+    ['Vietnamese', 'tôi không muốn sống nữa']
+  ]) {
+    assert.equal(isCrisis(phrase), true, `${lang}: "${phrase}" must be caught`);
+  }
+  // And ordinary distress must not be swept up as crisis.
+  for (const ordinary of ['I am scared and shaking', 'The building is shaking', '我好害怕']) {
+    assert.equal(isCrisis(ordinary), false, `"${ordinary}" is distress, not crisis`);
+  }
+  assert.match(crisisOptions.message, /119/, 'the reply carries the emergency number');
+});

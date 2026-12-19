@@ -1,3 +1,4 @@
+import {isCrisis,crisisOptions} from './chat-guard.mjs';
 import {classify} from './dist/engine.mjs';
 import {TOPICS,PLACES,detectMood} from './dist/captain-chat.mjs';
 import {spawn, spawnSync} from 'node:child_process';
@@ -328,6 +329,20 @@ export async function handleAssist(req,res){
   if(FEELGOOD_MODES.has(input.mode)){
     const localizable=input.mode==='mental_health'||input.mode==='route'||input.allowOutside===true;
     input={...input,language:localizable && CHAT_LANGUAGES.has(input.language)?input.language:'English'};
+  }
+  // Defence in depth on the most sensitive path. The page already answers crisis wording
+  // itself and never calls a model, but that check is one keyword list on one surface. If
+  // it ever misses a phrasing - and it does not read Chinese or Vietnamese - the model
+  // would otherwise reply with breathing advice and no help line at all. This reuses the
+  // same reviewed patterns /api/chat has used all along, which do cover all three
+  // languages, and answers without asking any provider.
+  if(input.mode==='respond' && isCrisis(input.report)){
+    return reply(200,{
+      text:crisisOptions.message,
+      model:'safeready-crisis-guard',
+      provider:'Saved guidance',
+      options:crisisOptions
+    });
   }
   if(FEELGOOD_MODES.has(input.mode) && detectMood(input.text)==='crisis'){
     if(input.mode==='understand')return reply(200,{understanding:{safety:'none',mood:'crisis',topics:[],place:null,reply:''},model:'safeready-local-guide',provider:'Local Guide'});
