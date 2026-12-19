@@ -496,3 +496,36 @@ test('every network wait has a deadline, so nothing can hang on a sleeping serve
   }
   assert.match(source, /retryCard\(t\.slow, message\)/, 'a timeout offers the same question again rather than a dead end');
 });
+
+// The day plan threw a ReferenceError on its first stop, which rejected out of answer()
+// and left the typing dots up: the reported hang, and nothing to do with any AI provider.
+test('a map link can be built for a plan stop, and honours the travel mode asked for', async () => {
+  const source = await chatSource();
+  const directions = source.match(/^const directions = .*$/m)[0];
+  assert.match(directions, /\(lat, lon, mode = 'transit'\)/, 'the travel mode is a parameter, not a free variable');
+  assert.ok(!/const directions = \(lat, lon\) =>/.test(source), 'the version that read an undefined mode is gone');
+
+  const directionsTo = source.match(/^const directionsTo = .*$/m)[0];
+  assert.match(directionsTo, /travelmode=\$\{mode\}/, 'and a requested mode is used rather than silently replaced with transit');
+  assert.ok(!/travelmode=transit`/.test(directionsTo), 'no hardcoded transit behind a mode parameter');
+
+  // Prove it by running the real plan builder over the real data: every stop must yield a link.
+  const { readFileSync } = await import('node:fs');
+  const J = f => JSON.parse(readFileSync(new URL('../dist/assets/' + f, import.meta.url), 'utf8'));
+  const request = understand('I want to go hiking and then eat Japanese food');
+  assert.equal(request.plan, true, 'the reported sentence is a plan request');
+  const built = buildChatPlan({ rows: J('attractions-official.json').rows, picks: J('attractions.json').places,
+    restaurants: J('restaurants-official.json').rows, michelin: J('michelin-picks.json').picks,
+    request, from: { lat: 25.04, lon: 121.53 } });
+  assert.ok(built.length, 'it produces stops');
+  for (const stop of built) {
+    const r = stop.result;
+    if (r.kind === 'michelin') {
+      // These carry no coordinates, so they are linked by name and must have one.
+      assert.ok(r.pick.name && r.pick.city, 'a MICHELIN stop has the name and city its link is built from');
+      continue;
+    }
+    const [lat, lon] = r.kind === 'pick' ? [r.pick.lat, r.pick.lon] : [r.row[4], r.row[5]];
+    assert.ok(Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)), 'every other stop has coordinates to link to');
+  }
+});

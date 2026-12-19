@@ -649,8 +649,11 @@ export function tipsFor(request, day, lang = 'en', month = new Date().getMonth()
 }
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const directions = (lat, lon) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=${mode}`;
-const directionsTo = (text, origin = '', mode = 'transit') => `https://www.google.com/maps/dir/?api=1${origin ? `&origin=${encodeURIComponent(origin)}` : ''}&destination=${encodeURIComponent(text)}&travelmode=transit`;
+// `mode` was read here without being a parameter or in scope, so every plan stop threw a
+// ReferenceError out of stopView: that was the hang. Its sibling took a mode and then
+// hardcoded transit, so asking to walk somewhere still returned transit directions.
+const directions = (lat, lon, mode = 'transit') => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=${mode}`;
+const directionsTo = (text, origin = '', mode = 'transit') => `https://www.google.com/maps/dir/?api=1${origin ? `&origin=${encodeURIComponent(origin)}` : ''}&destination=${encodeURIComponent(text)}&travelmode=${mode}`;
 let restaurantData, michelinData;
 const loadJson = url => fetch(url).then(r => { if (!r.ok) throw Error(url); return r.json(); });
 export const loadRestaurants = () => (restaurantData ||= loadJson('./assets/restaurants-official.json').catch(e => { restaurantData = null; throw e; }));
