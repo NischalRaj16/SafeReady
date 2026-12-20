@@ -468,6 +468,8 @@ export async function handleAssist(req,res){
     // without reading the server log. The status and the model name only - never the key,
     // never the provider's own message text, never the user's report.
     const status=/^gemini (\d{3})$/.exec(String(error?.message||''))?.[1];
-    return reply(503,{reason:search?'search':'model',...(status?{failed:'gemini',status:Number(status),model}:{})});
+    // 'from' says whether the model name came from Render's environment or this file's
+    // default, which is the difference between a stale deploy and a GEMINI_MODEL override.
+    return reply(503,{reason:search?'search':'model',...(status?{failed:'gemini',status:Number(status),model,from:process.env.GEMINI_MODEL?'env':'default'}:{})});
   }
 }
