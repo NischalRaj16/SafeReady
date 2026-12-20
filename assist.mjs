@@ -455,9 +455,13 @@ export async function handleAssist(req,res){
         ((input.mode==='concierge' || input.mode==='plan') && !conciergeReplyOk(text,input)))return reply(503,{reason:'quality'});
     if(useMem0)saveMemory(input.text.trim(),text,userId);
     return reply(200,{text,model,provider});
-  }catch{
+  }catch(error){
     const fallback=localFallbackReply(input);
     if(fallback)return reply(200,{text:fallback,model:'safeready-local-guide',provider:'Local Guide'});
-    return reply(503,{reason:search?'search':'model'});
+    // Say which provider failed and with what HTTP status, so a failure can be diagnosed
+    // without reading the server log. The status and the model name only - never the key,
+    // never the provider's own message text, never the user's report.
+    const status=/^gemini (\d{3})$/.exec(String(error?.message||''))?.[1];
+    return reply(503,{reason:search?'search':'model',...(status?{failed:'gemini',status:Number(status),model}:{})});
   }
 }

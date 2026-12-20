@@ -185,3 +185,15 @@ test('a Gemini failure reports its status instead of a bare error', async () => 
   assert.doesNotMatch(assist, /console\.warn\('assist: gemini[^)]*GEMINI_API_KEY/,
     'and the key is never logged');
 });
+
+test('a Gemini failure reports its status to the caller, but nothing secret', async () => {
+  const assist = await readFile(new URL('../assist.mjs', import.meta.url), 'utf8');
+  const block = assist.match(/\}catch\(error\)\{[\s\S]*?\n  \}/)[0];
+
+  assert.match(block, /failed:'gemini',status:Number\(status\),model/, 'status and model are reported');
+  assert.doesNotMatch(block, /API_KEY|GEMINI_API_KEY|apiKey/, 'no key is reported');
+  assert.doesNotMatch(block, /detail|error\.message\b(?!\|\|)/, "and not the provider's own message text");
+  assert.doesNotMatch(block, /input\.report|input\.text/, "nor the user's report");
+  // The saved-guidance fallback still comes first, so a failure never leaves the person empty-handed.
+  assert.ok(block.indexOf('localFallbackReply') < block.indexOf('failed:'), 'the fallback is tried before reporting');
+});
