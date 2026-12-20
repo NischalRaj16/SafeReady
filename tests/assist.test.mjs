@@ -197,3 +197,30 @@ test('a Gemini failure reports its status to the caller, but nothing secret', as
   // The saved-guidance fallback still comes first, so a failure never leaves the person empty-handed.
   assert.ok(block.indexOf('localFallbackReply') < block.indexOf('failed:'), 'the fallback is tried before reporting');
 });
+
+test('a provider failure returns saved guidance or a 503, never an unhandled crash', async () => {
+  // Runtime, not a regex over the source: the bug this guards against was a variable
+  // declared inside the try and read in the catch. That reads fine and throws at runtime,
+  // turning every Gemini request into a 500 with an empty body instead of a fallback.
+  const key = process.env.GEMINI_API_KEY, fetchBefore = globalThis.fetch;
+  process.env.GEMINI_API_KEY = 'test-key-not-a-real-one';
+  globalThis.fetch = async () => ({ ok: false, status: 404, async json(){ return { error: { message: 'model not found' } }; } });
+  try {
+    const { status, data } = await postAssist({
+      mode: 'respond', language: 'English', report: 'The building is shaking',
+      reportLanguage: 'en', state: 'danger', personal: false, provider: 'gemini'
+    });
+    assert.ok(status === 200 || status === 503, `handled, got ${status}`);
+    if (status === 503) {
+      assert.equal(data.failed, 'gemini', 'it names the provider that failed');
+      assert.equal(data.status, 404, 'and the status the provider returned');
+      assert.ok(!JSON.stringify(data).includes('test-key-not-a-real-one'), 'and never the key');
+      assert.ok(!JSON.stringify(data).includes('model not found'), "nor the provider's own message");
+    } else {
+      assert.ok(data.text, 'or saved guidance answered instead');
+    }
+  } finally {
+    globalThis.fetch = fetchBefore;
+    if (key === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = key;
+  }
+});

@@ -369,8 +369,11 @@ export async function handleAssist(req,res){
     if(memories.length)systemPrompt+=' Known user preferences from past chats (use only to personalize tone and fit; never invent places or numbers from them): '+memories.join('; ').slice(0,400)+'.';
   }
   const words=input.mode==='support'?100:input.mode==='chat'||input.mode==='respond'?240:input.mode==='general'?360:input.mode==='concierge'||input.mode==='mental_health'?320:input.mode==='plan'?420:input.mode==='understand'?220:1400;
+  // Declared outside the try so the catch can name the model that failed. Inside it, the
+  // catch's reference was a ReferenceError: every Gemini request became a 500 with an empty
+  // body instead of falling back to saved guidance.
+  let model, text, provider;
   try{
-    let model, text, provider;
     if(google){
       // Pinned, not 'gemini-flash-latest': that alias is re-pointed by Google (it moved to
       // gemini-3-flash-preview on 2026-01-21), so a floating name silently changes the model
