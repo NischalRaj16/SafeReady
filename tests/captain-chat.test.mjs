@@ -627,3 +627,21 @@ test('the urgency answer escalates on yes and supports on no', async () => {
     assert.ok(chat.split(`${key}:`).length - 1 >= 3, `${key} is localized in en, zh and vi`);
   }
 });
+
+test('mental-health steps say they are saved guidance until a provider answers', async () => {
+  const chat = await readFile(new URL('../dist/captain-chat.mjs', import.meta.url), 'utf8');
+  const fn = chat.match(/async function answerMood[\s\S]*?\n  \}/)[0];
+
+  // The reviewed steps render first and stay if the provider fails, so they must say so.
+  assert.match(fn, /<small class="hint">\$\{esc\(t\.savedTag\)\}<\/small>/,
+    'the steps carry a saved-guidance label');
+  const labelAt = fn.indexOf('t.savedTag'), fetchAt = fn.indexOf("fetch('/api/assist'");
+  assert.ok(labelAt < fetchAt, 'applied before the request, not only after it fails');
+
+  // And a real answer replaces them with the provider named.
+  assert.match(fn, /AI · \$\{esc\(data\.provider\)\}/, 'a real reply names its provider');
+  assert.match(fn, /if \(!response\.ok\) return;/, 'a failed request leaves the labelled steps');
+
+  for (const lang of ['en', 'zh', 'vi']) void lang;
+  assert.ok(chat.split('savedTag:').length - 1 >= 3, 'the label exists in all three languages');
+});

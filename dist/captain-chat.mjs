@@ -521,7 +521,7 @@ const COPY = {
     },
     distance: km => km < 1 ? 'under 1 km' : `${Math.round(km)} km`, maps: 'Directions', more: 'Ask again', ai: 'Captain Cat’s brain', basic: 'Basic (offline)',
     aiNote: 'AI mode sends your message and the places found here to the selected model service. Places always come from the official list.',
-    aiFail: 'The AI service is unavailable, so here is my basic answer.', thinking: 'Captain Cat is thinking…', savedOnly: 'I can’t reach the AI service right now. The safety steps above still apply — they come from saved official guidance.',
+    aiFail: 'The AI service is unavailable, so here is my basic answer.', thinking: 'Captain Cat is thinking…', savedOnly: 'I can’t reach the AI service right now. The safety steps above still apply — they come from saved official guidance.', savedTag: 'Saved guidance',
     slow: 'That took too long, so I stopped waiting. The safety steps still work offline.', retry: 'Try again',
     savedMode: 'Offline · Saved guidance', savedReply: 'Saved guidance', offlineNow: 'Offline · Saved guidance', onlineWith: brain => `Online · ${brain}`
   },
@@ -536,7 +536,7 @@ const COPY = {
       beachWind: '今天風大，浪可能很危險，請遠離水邊。', wet: '這天很可能下雨，可以改天或改室內行程。', storm: '預報有雷雨，這天請改室內行程。',
       hike: '早點出發、帶水，並告訴別人你的路線。', hot: '天氣熱，早點出發並帶水。', cool: '天氣涼，很適合泡溫泉。', market: '晚上 7 點後人潮多，包包請背在前面。', free: '我無法確認每個地方的票價，出發前請查看網站。' },
     distance: km => km < 1 ? '1 公里內' : `${Math.round(km)} 公里`, maps: '路線', more: '再問一次', ai: '船長貓的大腦', basic: '基本（離線）',
-    aiNote: 'AI 模式會把你的訊息與找到的景點送到所選的模型服務。景點一律來自官方資料。', aiFail: 'AI 服務暫時無法使用，先給你基本回答。', thinking: '船長貓思考中…', savedOnly: '目前無法連線到 AI 服務。上方的安全步驟仍然適用，它們來自已儲存的官方指引。',
+    aiNote: 'AI 模式會把你的訊息與找到的景點送到所選的模型服務。景點一律來自官方資料。', aiFail: 'AI 服務暫時無法使用，先給你基本回答。', thinking: '船長貓思考中…', savedOnly: '目前無法連線到 AI 服務。上方的安全步驟仍然適用，它們來自已儲存的官方指引。', savedTag: '已儲存指引',
     slow: '等太久了，我先停下來。離線的安全步驟仍可使用。', retry: '再試一次',
     savedMode: '離線 · 已儲存的指引', savedReply: '已儲存的指引', offlineNow: '離線 · 已儲存的指引', onlineWith: brain => `線上 · ${brain}`
   }
@@ -553,7 +553,7 @@ COPY.vi = { ...COPY.en,
     hike: 'Đi sớm, mang nước và báo cho người khác lộ trình của bạn.', hot: 'Trời nóng: đi sớm và mang nước.', cool: 'Trời mát, rất hợp để tắm suối nước nóng.', market: 'Chợ đêm đông sau 19:00. Đeo túi phía trước nhé.', free: 'Mình không kiểm tra được giá vé từng nơi; xem trang web trước khi đi.' },
   distance: km => km < 1 ? 'dưới 1 km' : `${Math.round(km)} km`, maps: 'Chỉ đường', more: 'Hỏi lại', ai: 'Bộ não của Captain Cat', basic: 'Cơ bản (ngoại tuyến)',
   aiNote: 'Chế độ AI gửi tin nhắn của bạn và các địa điểm tìm được tới dịch vụ model đã chọn. Địa điểm luôn lấy từ danh sách chính thức.',
-  aiFail: 'Dịch vụ AI chưa sẵn sàng, đây là câu trả lời cơ bản của mình.', thinking: 'Captain Cat đang suy nghĩ…', savedOnly: 'Hiện không kết nối được dịch vụ AI. Các bước an toàn ở trên vẫn đúng — chúng đến từ hướng dẫn chính thức đã lưu.',
+  aiFail: 'Dịch vụ AI chưa sẵn sàng, đây là câu trả lời cơ bản của mình.', thinking: 'Captain Cat đang suy nghĩ…', savedOnly: 'Hiện không kết nối được dịch vụ AI. Các bước an toàn ở trên vẫn đúng — chúng đến từ hướng dẫn chính thức đã lưu.', savedTag: 'Hướng dẫn đã lưu',
   slow: 'Chờ quá lâu nên mình đã dừng. Các bước an toàn vẫn dùng được khi ngoại tuyến.', retry: 'Thử lại',
   savedMode: 'Ngoại tuyến · Hướng dẫn đã lưu', savedReply: 'Hướng dẫn đã lưu', offlineNow: 'Ngoại tuyến · Hướng dẫn đã lưu', onlineWith: brain => `Trực tuyến · ${brain}`
 };
@@ -957,7 +957,9 @@ export function mountChat(host, lang, getContext) {
     const actions = mood === 'crisis'
       ? '<p class="inline"><a class="btn help-btn" href="tel:119">Call 119</a><a class="btn" href="tel:1925">Call 1925</a></p>'
       : `<p class="inline">${trusted}<a class="btn" href="#connect">${esc(t.tellSomeone)}</a><a class="btn" href="#guide">${esc(t.helpBtn)}</a></p>`;
-    pending.innerHTML = `<p><strong>${esc(mh.lead)}</strong></p><ul class="chat-tips">${mh.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>${actions}`;
+    // Labelled from the start: these steps are saved guidance, and if no provider answers
+    // they stay on screen. Unlabelled, the person could not tell that nothing was asked.
+    pending.innerHTML = `<p><strong>${esc(mh.lead)}</strong></p><ul class="chat-tips">${mh.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul><small class="hint">${esc(t.savedTag)}</small>${actions}`;
     if (mood === 'crisis') awaitingCrisisCheck = true;
     if (brain === 'basic' || mood === 'crisis') return;
     try {
