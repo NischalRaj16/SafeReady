@@ -159,12 +159,14 @@ test('Gemini is pinned to a model, and the thinking parameter matches its family
   // preview on 2026-01-21, which changes which thinking parameter is legal.
   assert.doesNotMatch(assist, /\|\|'gemini-flash-latest'/,
     'the default is not a floating alias');
-  assert.match(assist, /process\.env\.GEMINI_MODEL\|\|'gemini-2\.5-flash'/,
-    'it is a pinned model');
+  assert.match(assist, /process\.env\.GEMINI_MODEL\|\|'gemini-3\.8-flash'/,
+    'it is a pinned model a new key can actually reach');
 
   // 2.5 takes thinkingBudget; 3.x and later take thinkingLevel; both together is a 400.
   const pick = m => /^gemini-(3|4|[5-9])/.test(m) ? 'thinkingLevel' : 'thinkingBudget';
   assert.equal(pick('gemini-2.5-flash'), 'thinkingBudget');
+  assert.equal(pick('gemini-3.8-flash'), 'thinkingLevel');
+  assert.equal(pick('gemini-3.5-flash-lite'), 'thinkingLevel');
   assert.equal(pick('gemini-3-flash-preview'), 'thinkingLevel');
   assert.equal(pick('gemini-4-neon'), 'thinkingLevel');
   assert.match(assist, /\/\^gemini-\(3\|4\|\[5-9\]\)\/\.test\(model\)\?\{thinkingLevel:'low'\}:\{thinkingBudget:0\}/,

@@ -378,7 +378,10 @@ export async function handleAssist(req,res){
       // Pinned, not 'gemini-flash-latest': that alias is re-pointed by Google (it moved to
       // gemini-3-flash-preview on 2026-01-21), so a floating name silently changes the model
       // - and with it which thinking parameter is legal - under a deployed app.
-      model=process.env.GEMINI_MODEL||'gemini-2.5-flash';
+      // gemini-2.5-flash 404s on a new key: Google limits 2.5 access to projects that
+      // already used it, and points new projects at 3.8 Flash or 3.5 Flash-Lite. There is
+      // no 'gemini-3.5-flash' - the Flash-Lite one is 'gemini-3.5-flash-lite'.
+      model=process.env.GEMINI_MODEL||'gemini-3.8-flash';
       // Gemini is a thinking model and thought tokens come out of the same output budget, so
       // left alone it can spend the budget reasoning, stop at MAX_TOKENS and return an empty
       // answer with a 200 that reaches the person as a plain "AI unavailable". The parameter
