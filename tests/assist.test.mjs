@@ -78,8 +78,16 @@ test('Groq browser search is required for routes and outside recommendations and
   const userMessage=JSON.parse(JSON.parse(fetcher.mock.calls[1].arguments[1].body).messages[1].content);
   assert.deepEqual(userMessage,{request:'Japanese food without seafood',area:'Taipei',places:[]});
   message={content:'This is a plausible answer with no source https://example.com/menu'};
-  assert.deepEqual(await postAssist(outside),{status:503,data:{reason:'search'}});
-  assert.deepEqual(await postAssist({...route,provider:'local'}),{status:503,data:{reason:'search'}});
+  // 'at' says which of the two search failures happened: no citations came back, or the
+  // provider was wrong. Asserted by field so adding a diagnostic cannot silently pass.
+  const noCitations=await postAssist(outside);
+  assert.equal(noCitations.status,503);
+  assert.equal(noCitations.data.reason,'search');
+  assert.equal(noCitations.data.at,'citations','a reply without sources is reported as such');
+  const wrongProvider=await postAssist({...route,provider:'local'});
+  assert.equal(wrongProvider.status,503);
+  assert.equal(wrongProvider.data.reason,'search');
+  assert.equal(wrongProvider.data.at,'provider','and a provider that cannot search is not confused with it');
   assert.equal(fetcher.mock.callCount(),3);
 });
 
