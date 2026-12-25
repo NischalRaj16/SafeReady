@@ -372,7 +372,9 @@ export async function handleAssist(req,res){
   if(input.mode==='mental_health' && input.mood==='crisis')return reply(200,{text:prompt[1],model:'safeready-local-guide',provider:'Local Guide'});
   const groqKey=process.env.GROQ_API_KEY||process.env.SAFEREADY_GROQ_API_KEY;
   const search=input.mode==='route'||input.mode==='live_check'||(input.mode==='concierge' && input.allowOutside===true);
-  if(search && (!useGroq||!groqKey))return reply(503,{reason:'search'});
+  // 'at' separates the two ways a search can fail: no Groq provider or key, versus a reply
+  // that came back without citations. They used to be the same opaque string.
+  if(search && (!useGroq||!groqKey))return reply(503,{reason:'search',at:'provider'});
   if(remote && !process.env.CGU_API_KEY)return reply(503,{reason:'key'});
   if(google && !process.env.GEMINI_API_KEY)return reply(503,{reason:'key'});
   if(useGroq && !groqKey)return reply(503,{reason:'key'});
@@ -439,7 +441,7 @@ export async function handleAssist(req,res){
       const message=result.choices?.[0]?.message;
       if(search){
         const sourced=browserReply(message);
-        return sourced?reply(200,{...sourced,model,provider:'Groq'}):reply(503,{reason:'search'});
+        return sourced?reply(200,{...sourced,model,provider:'Groq'}):reply(503,{reason:'search',at:'citations'});
       }
       text=String(message?.content||'').trim();
       provider='Groq';
