@@ -229,6 +229,7 @@ function showResult(focus) {
     <button id="edit" class="text-btn">${t.edit}</button></div>${r.clarification?`<p>${esc(r.clarification)}</p>`:''}
     ${urgent?`<div class="inline">${police?`<a class="btn help-btn" href="tel:110">${esc(t.police)} · 110</a>`:`<a class="btn help-btn" href="tel:119">${esc(t.emergency)}</a>`}</div>`:''}<div id="triage"></div>${checks}${support}<section id="safe-places"></section>
     <section class="emotion-result" id="emotion-result" aria-live="polite"></section>
+    <section class="card live-check" id="live-check" hidden></section>
     <p class="hint" id="ask-here">${lang==='zh'?'想追問這些步驟嗎？請用下方的「問問貓隊長」。':lang==='vi'?'Muốn hỏi thêm về các bước này? Dùng khung Captain Cat bên dưới.':'Want to ask about these steps? Use the Ask Captain Cat box below.'}</p>
     ${soloTip?`<p>${soloTip}</p>`:''}
     ${r.hazards.includes('medical')?`<a class="btn" href="#firstaid">${lang==='zh'?'急救與中文求助卡':lang==='vi'?'Sơ cứu và thẻ tiếng Trung':'First aid and Chinese phrase card'}</a>`:''}
@@ -267,6 +268,66 @@ function showResult(focus) {
   }
   // The emotion read is the only thing left here that needs cancelling when the result is
   // replaced; the follow-up question box it used to share a controller with is gone.
+  // Live check: what official sources say right now, beside the saved steps and never in
+  // place of them. It needs signal, so it offers itself only when online and removes itself
+  // the moment signal goes - the steps above are what has to survive that.
+  const liveAbort=new AbortController();
+  const live=$('#live-check');
+  const liveCopy=lang==='zh'
+    ? {ask:'查看官方最新狀況',working:'正在查詢官方來源…',none:'官方來源目前沒有相關的最新資訊。',fail:'現在無法查詢官方來源。上方的安全步驟仍然適用。',tag:'即時查詢',at:'查詢時間'}
+    : lang==='vi'
+    ? {ask:'Kiểm tra nguồn chính thức ngay',working:'Đang kiểm tra nguồn chính thức…',none:'Nguồn chính thức hiện không có thông tin mới về việc này.',fail:'Hiện không kiểm tra được nguồn chính thức. Các bước an toàn ở trên vẫn đúng.',tag:'Kiểm tra trực tiếp',at:'Đã kiểm tra lúc'}
+    : {ask:'Check official sources now',working:'Checking official sources\u2026',none:'Official sources have nothing current on this right now.',fail:'Official sources cannot be checked right now. The safety steps above still apply.',tag:'Live check',at:'Checked'};
+  const showLiveOffer=()=>{
+    if(!live)return;
+    if(!navigator.onLine){live.hidden=true;live.replaceChildren();return;}
+    live.hidden=false;
+    live.replaceChildren();
+    const button=document.createElement('button');
+    button.type='button';button.className='btn';button.id='live-go';button.textContent=liveCopy.ask;
+    button.onclick=()=>runLiveCheck(button);
+    live.append(button);
+  };
+  async function runLiveCheck(button){
+    button.disabled=true;
+    const status=document.createElement('p');
+    status.className='hint';status.textContent=liveCopy.working;
+    live.append(status);
+    try{
+      const response=await fetch('/api/assist',{method:'POST',headers:{'Content-Type':'application/json'},signal:liveAbort.signal,
+        body:JSON.stringify({mode:'live_check',provider:'groq',language:lang==='zh'?'繁體中文':lang==='vi'?'Tiếng Việt':'English',
+          report:(activeQuick?.input||draft||'').slice(0,2000),reportLanguage:lang==='zh'?'zh':lang==='vi'?'vi':'en',
+          shelter:Boolean(r?.needs?.includes?.('shelter'))})});
+      const data=response.ok?await response.json():null;
+      live.replaceChildren();
+      const body=document.createElement('p');
+      body.textContent=data?.text||liveCopy.none;
+      live.append(body);
+      if(Array.isArray(data?.sources)&&data.sources.length){
+        const list=document.createElement('ul');
+        for(const source of data.sources.slice(0,5)){
+          const item=document.createElement('li'),link=document.createElement('a');
+          link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';
+          link.textContent=source.title||source.url;
+          item.append(link);list.append(item);
+        }
+        live.append(list);
+      }
+      const tag=document.createElement('small');
+      tag.className='hint';
+      tag.textContent=`${liveCopy.tag} · ${data?.provider||'Groq'} · ${liveCopy.at} ${new Date().toLocaleTimeString(lang==='zh'?'zh-TW':lang==='vi'?'vi-VN':'en-GB',{hour:'2-digit',minute:'2-digit'})}`;
+      live.append(tag);
+    }catch(error){
+      if(liveAbort.signal.aborted)return;
+      live.replaceChildren();
+      const failed=document.createElement('p');
+      failed.textContent=liveCopy.fail;
+      live.append(failed);
+    }
+  }
+  showLiveOffer();
+  const onSignal=()=>showLiveOffer();
+  addEventListener('online',onSignal);addEventListener('offline',onSignal);
   const emotionAbort=new AbortController();
   cleanupResult=()=>{emotionAbort.abort();if(speaking)stopGuidance();triage?.dispose();triage=null;stopCatResponse();};
   showEmotionResult(emotionAbort.signal);

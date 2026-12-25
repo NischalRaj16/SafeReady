@@ -634,3 +634,8 @@ progress{width:100%;height:12px;accent-color:var(--primary-solid)}
 /* The help page has the Captain Cat panel inline, so the floating button would open a
    second copy of the same conversation. Hidden by route, set on <body> in render(). */
 body[data-route="guide"] .chat-fab { display: none !important; }
+
+/* Live check: current official information, beside the saved steps and never instead of
+   them. Hidden entirely when there is no signal, because the steps must survive that. */
+.live-check ul { margin: var(--space-2) 0 0; padding-left: 1.1rem; }
+.live-check li { margin-bottom: 2px; }
