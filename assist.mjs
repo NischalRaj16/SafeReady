@@ -434,9 +434,16 @@ export async function handleAssist(req,res){
           // tokens come out of max_completion_tokens, so a long reasoning pass can leave
           // content empty. Low effort on the ordinary calls, as the search call already does.
           ...(search?{tools:[{type:'browser_search'}],tool_choice:'required'}:{}),reasoning_effort:'low'}),
-        signal:AbortSignal.timeout(search?15000:60000)
+        // A browser search really does go and read pages, so 15s aborted most of them
+        // before they could answer - the abort then looked identical to any other fault.
+        signal:AbortSignal.timeout(search?45000:60000)
       });
-      if(!response.ok)throw Error();
+      if(!response.ok){
+        let detail='';
+        try{detail=String((await response.json())?.error?.message||'').slice(0,200);}catch{}
+        console.warn('assist: groq '+response.status+' model='+model+(detail?' '+detail:''));
+        throw Error('groq '+response.status);
+      }
       const result=await response.json();
       const message=result.choices?.[0]?.message;
       if(search){
@@ -486,9 +493,16 @@ export async function handleAssist(req,res){
     // Say which provider failed and with what HTTP status, so a failure can be diagnosed
     // without reading the server log. The status and the model name only - never the key,
     // never the provider's own message text, never the user's report.
-    const status=/^gemini (\d{3})$/.exec(String(error?.message||''))?.[1];
+    const message=String(error?.message||'');
+    const status=/^gemini (\d{3})$/.exec(message)?.[1];
+    // Name a Groq fault too, and say when the cause was the request timing out.
+    const groqStatus=/^groq (\d{3})$/.exec(message)?.[1];
+    const timedOut=error?.name==='TimeoutError'||error?.name==='AbortError';
     // 'from' says whether the model name came from Render's environment or this file's
     // default, which is the difference between a stale deploy and a GEMINI_MODEL override.
-    return reply(503,{reason:search?'search':'model',...(status?{failed:'gemini',status:Number(status),model,from:process.env.GEMINI_MODEL?'env':'default'}:{})});
+    return reply(503,{reason:search?'search':'model',
+      ...(status?{failed:'gemini',status:Number(status),model,from:process.env.GEMINI_MODEL?'env':'default'}:{}),
+      ...(groqStatus?{failed:'groq',status:Number(groqStatus),model}:{}),
+      ...(timedOut?{at:'timeout',model}:{})});
   }
 }
