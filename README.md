@@ -1,5 +1,52 @@
 # SafeReady Taiwan
 
+**An offline-first emergency and emotional-support companion for students, visitors and residents in Taiwan.**
+
+[**Open the live app**](https://safeready-taiwan.onrender.com/) · [Final report (PPTX)](SafeReady_Final_Project_Report.pptx) · [Data sources](SOURCES.md)
+
+![SafeReady home screen with Captain Cat, the in-app guide](docs/img/home.png)
+
+## What it does
+
+- **Safety steps first.** Rules on the device recognise the hazard and show sourced steps, even with no network.
+- **AI only explains and supports.** A language model never decides whether something is an emergency. Crisis messages get reviewed text and 119 / 110 / 1925.
+- **4,339 earthquake shelters** searchable offline, plus a Taiwan map with areas you can save.
+- **Captain Cat**, a calm in-app guide you can type or talk to, using Groq or Gemini when online.
+- **Family message** that you review and send yourself.
+- Interface in **English, 繁體中文 and Tiếng Việt**. Rule-based hazard detection covers English and Chinese.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Your message] --> B[On-device triage<br/>rules, not a model]
+  B --> C[Sourced safety steps<br/>work offline]
+  C --> D[AI explanation and support<br/>Groq or Gemini]
+  C --> E[Shelters and family message]
+  B -->|crisis wording| F[Reviewed reply<br/>119 / 110 / 1925]
+```
+
+**Stack:** Node.js 22+ with no runtime npm packages, JavaScript modules, service worker, Groq, Gemini, Whisper, Supabase Auth, Render.
+
+## Quick start
+
+```sh
+git clone https://github.com/NischalRaj16/SafeReady
+cd SafeReady
+node server.mjs      # then open http://127.0.0.1:4173
+node --test          # run the tests
+```
+
+## Team
+
+Term project by Team 10, Generative Artificial Intelligence, Fall 2026, Chang Gung University.
+Nischal Sadashivaiah (Raj) was responsible for the architecture, AI provider integration, triage engine, test suite and deployment.
+The [component table](#code-and-team-integration) lists the parts by team member.
+
+---
+
+# Detailed documentation
+
 ## Open the current v29 preview
 
 On Windows, open `SafeReady.exe` from this folder. The launcher checks the app build before reusing an existing server and opens a fresh `?preview=v29` URL, so an old v26/v27 server or service-worker cache cannot be mistaken for the current build. Confirm the footer says **v29** and the Captain Cat greeting is visible. `node server.mjs` also serves the app locally, then open `http://127.0.0.1:4173/?preview=v29` in Edge or Chrome.
